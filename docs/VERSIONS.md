@@ -9,6 +9,8 @@ Locked by `uv.lock`, regenerated 2026-12-09 with `make versions`.
 
 | Package | Locked version | Declared by |
 | --- | --- | --- |
+| alembic | 1.20.1 | hooklab-core |
+| argon2-cffi | 25.1.0 | hooklab-core |
 | fastapi | 0.166.0 | hooklab-api |
 | faster-whisper | 1.2.1 | hooklab-core |
 | httpx2 | 2.18.1 | hooklab |
@@ -21,14 +23,16 @@ Locked by `uv.lock`, regenerated 2026-12-09 with `make versions`.
 | opencv-python-headless | 5.1.0.95 | hooklab-core |
 | piper-tts | 1.9.0 | hooklab-core |
 | pre-commit | 4.7.0 | hooklab |
-| psycopg | 3.3.10 | hooklab |
+| psycopg | 3.3.10 | hooklab-core |
 | pydantic | 2.14.4 | hooklab-core |
 | pydantic-settings | 2.16.4 | hooklab-core |
 | pytest | 9.2.0 | hooklab |
 | pytest-cov | 7.1.0 | hooklab |
 | pytest-timeout | 2.4.0 | hooklab |
+| python-multipart | 0.0.34 | hooklab-api |
 | rapidocr | 3.10.1 | hooklab-core |
 | ruff | 0.17.6 | hooklab |
+| sqlalchemy | 2.1.10 | hooklab-core |
 | typer | 0.29.3 | hooklab-core |
 | uvicorn | 0.56.0 | hooklab-api |
 <!-- END GENERATED: python -->

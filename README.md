@@ -4,7 +4,7 @@
 
 Hook Lab predicts the share of viewers who keep watching a Reel or YouTube Short past the first 5 seconds, shows where in those seconds they are likely to drop and why, and recommends only the edits its model has re-scored and verified. Built Hinglish first, for Indian creators, small agencies and D2C brands.
 
-> **Status:** early build. The scaffold (M0), competitor research (M1) and the perception pipeline (M2) are done; there is no trained model yet, so there is no Hook Score yet. The live checklist is in [PLAN.md](PLAN.md).
+> **Status:** early build. The scaffold (M0), competitor research (M1), the perception pipeline (M2) and the API with its Postgres job queue (M4) are done. There is no trained model yet (M3 waits on the training data's licence check), so reports carry no Hook Score yet and say so. The live checklist is in [PLAN.md](PLAN.md).
 
 Demo GIF: coming with the web app (M5). Live demo: coming with the deployment (M14).
 
@@ -50,12 +50,25 @@ The first `perceive` downloads the pinned local models (Whisper small, RapidOCR,
 
 The result is a `timeline.json` with ten 0.5 s windows over the first 5 s, dead moments flagged, and evidence chips with stable IDs that later explanations must cite. Schema: [docs/schemas/timeline.schema.json](docs/schemas/timeline.schema.json) (`uv run hooklab schema --write`). Stages that need a missing engine are marked degraded or skipped, never silently faked. Stage wall times: [evals/results/perception_timings.md](evals/results/perception_timings.md). OCR engine choice: [ADR 0003](docs/adr/0003-ocr-engine.md), from [evals/results/ocr_benchmark.md](evals/results/ocr_benchmark.md).
 
+## API and worker (M4)
+
+Upload a video over HTTP, follow each stage live over Server-Sent Events, and read the report. Postgres is the job queue, the stage cache and the report store; a worker claims jobs with `SKIP LOCKED`, retries with backoff, and any worker requeues a job whose worker died. Re-uploading the same file reuses every cached stage.
+
+```bash
+export HOOKLAB_DATABASE_URL=postgresql://hooklab:hooklab-dev-only@127.0.0.1:5432/hooklab
+make dev        # API on http://127.0.0.1:8000 (docs at /docs); migrates on start
+make worker     # in a second terminal
+uv run python scripts/api_roundtrip.py tests/fixtures/generated/hindi_text.mp4
+```
+
+Measured on a CPU laptop with the real engines: [evals/results/api_roundtrip.md](evals/results/api_roundtrip.md). Design and failure handling: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [ADR 0006](docs/adr/0006-postgres-queue-and-report-store.md).
+
 `make help` lists every target. Targets for milestones that are not built yet exit with an error that names the milestone.
 
 ## Repository layout
 
 ```text
-apps/api            FastAPI service            apps/worker      Postgres queue workers (M4)
+apps/api            FastAPI service            apps/worker      Postgres queue workers
 apps/scorer         model inference (M6)       apps/mcp_server  MCP server (M8)
 apps/web            Next.js app (M5)           packages/hooklab_core  shared library and CLI
 ml/                 data, training, eval (M3)  evals/           red team, scenarios, results
@@ -64,6 +77,7 @@ infra/              Dockerfiles, Bicep, SQL    docs/            spec, ADRs, card
 
 ## Limitations (honest, and updated as the build moves)
 
-* No model has been trained yet, so there is no Hook Score yet.
+* No model has been trained yet, so there is no Hook Score yet: reports show `score.status: unavailable` with the reason, never a placeholder number.
+* Sign in is email and password only; rate limits, quotas and OAuth come in M11 and M13.
 * The training data (SnapUGC) is mostly non-Indian content; how well predictions transfer to Indian creators is unmeasured until the Prediction Ledger (M12) has real channel data.
 * Predictions describe what tends to hold viewers on average. They are predicted, not guaranteed.

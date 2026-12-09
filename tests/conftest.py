@@ -4,8 +4,14 @@ from __future__ import annotations
 
 import os
 import shutil
+import uuid
+from collections.abc import Iterator
+from typing import TYPE_CHECKING
 
 import pytest
+
+if TYPE_CHECKING:
+    from sqlalchemy import Engine
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
@@ -25,3 +31,26 @@ def database_url() -> str:
     if not url:
         pytest.skip("HOOKLAB_DATABASE_URL is not set")
     return url
+
+
+@pytest.fixture
+def pg_engine(database_url: str) -> Iterator[Engine]:
+    """A migrated, throwaway Postgres schema per test, dropped afterwards."""
+    from sqlalchemy import text
+
+    from hooklab_core.db.engine import make_engine
+    from hooklab_core.db.migrate import upgrade
+
+    schema = f"t_{uuid.uuid4().hex[:12]}"
+    admin = make_engine(database_url)
+    with admin.begin() as conn:
+        conn.execute(text(f'CREATE SCHEMA "{schema}"'))
+    engine = make_engine(database_url, schema=schema)
+    try:
+        upgrade(engine)
+        yield engine
+    finally:
+        engine.dispose()
+        with admin.begin() as conn:
+            conn.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
+        admin.dispose()

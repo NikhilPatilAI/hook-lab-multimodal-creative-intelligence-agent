@@ -1,7 +1,8 @@
 """Stage cache: one JSON file per (video_sha256, stage, version).
 
 Re-uploading the same file reuses every stage whose engine version is unchanged (spec, job
-pipeline). M4 moves this behind Postgres; the key and the idempotence contract stay the same.
+pipeline). The API and workers use the Postgres store with the same key and contract
+(``hooklab_core.db.stage_cache.PgStageCache``); the CLI keeps this file cache.
 """
 
 from __future__ import annotations
@@ -10,13 +11,31 @@ import os
 import re
 import tempfile
 from pathlib import Path
-from typing import Final, TypeVar
+from typing import Final, Protocol, TypeVar, runtime_checkable
 
 from pydantic import BaseModel, ValidationError
 
 M = TypeVar("M", bound=BaseModel)
 _SHA: Final = re.compile(r"^[0-9a-f]{64}$")
 _PART: Final = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
+
+
+def check_stage_key(sha256: str, stage: str, version: str) -> None:
+    """Raise ``ValueError`` unless every key part is safe to use in a path or a query."""
+    if (
+        not (_SHA.match(sha256) and _PART.match(stage) and _PART.match(version))
+        or ".." in stage + version
+    ):
+        raise ValueError(f"unsafe cache key: {sha256!r}, {stage!r}, {version!r}")
+
+
+@runtime_checkable
+class StageStore(Protocol):
+    """Where stage results live, keyed by (video_sha256, stage, version)."""
+
+    def get(self, sha256: str, stage: str, version: str, model: type[M]) -> M | None: ...
+
+    def put(self, sha256: str, stage: str, version: str, value: BaseModel) -> object: ...
 
 
 class StageCache:
@@ -26,11 +45,7 @@ class StageCache:
         self.root = Path(root)
 
     def path(self, sha256: str, stage: str, version: str) -> Path:
-        if (
-            not (_SHA.match(sha256) and _PART.match(stage) and _PART.match(version))
-            or ".." in stage + version
-        ):
-            raise ValueError(f"unsafe cache key: {sha256!r}, {stage!r}, {version!r}")
+        check_stage_key(sha256, stage, version)
         return self.root / sha256[:2] / sha256 / f"{stage}@{version}.json"
 
     def get(self, sha256: str, stage: str, version: str, model: type[M]) -> M | None:

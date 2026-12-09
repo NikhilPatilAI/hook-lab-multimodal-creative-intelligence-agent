@@ -1,0 +1,64 @@
+{
+  "measured_at": "2026-12-09T16:49:12+00:00",
+  "machine": "Windows AMD64",
+  "video": "hindi_text.mp4",
+  "video_bytes": 386210,
+  "readyz": {
+    "status": "ready",
+    "checks": {
+      "database": "ok",
+      "storage": "ok"
+    }
+  },
+  "first_upload": {
+    "job_id": "50e6466d-cc07-42e7-880b-08eae96412d4",
+    "reused_video": false,
+    "status": "succeeded",
+    "upload_accepted_s": 0.23,
+    "report_ready_s": 41.18,
+    "events": [
+      "job:queued",
+      "job:running",
+      "validate:ok",
+      "normalize:ok",
+      "audio:ok",
+      "visual:ok",
+      "asr:ok",
+      "keyframes:ok",
+      "score:unavailable",
+      "job:succeeded"
+    ],
+    "cached_stages": [],
+    "score_status": "unavailable",
+    "evidence": 12,
+    "transcript": ""
+  },
+  "re_upload": {
+    "job_id": "637c0d4b-8cd3-4dd3-ba97-4bf877f450c4",
+    "reused_video": true,
+    "status": "succeeded",
+    "upload_accepted_s": 0.36,
+    "report_ready_s": 2.49,
+    "events": [
+      "job:queued",
+      "job:running",
+      "validate:ok",
+      "normalize:ok",
+      "visual:ok (cached)",
+      "audio:ok (cached)",
+      "asr:ok (cached)",
+      "keyframes:ok (cached)",
+      "score:unavailable",
+      "job:succeeded"
+    ],
+    "cached_stages": [
+      "asr",
+      "audio",
+      "keyframes",
+      "visual"
+    ],
+    "score_status": "unavailable",
+    "evidence": 12,
+    "transcript": ""
+  }
+}

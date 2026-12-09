@@ -4,8 +4,8 @@ Spec: `docs/BUILD_PROMPT.md`. Rules: `AGENTS.md`. Milestones run in order; a box
 
 ## Current state / Next step
 
-* **State (2026-12-09):** M0, M1 and M2 done. `hooklab perceive` produces a valid timeline for every synthetic fixture with the real local engines (Whisper small, RapidOCR, YuNet) on a CPU; 28 slow tests check it against the rendered ground truth. OCR chosen by measurement (ADR 0003). Stage timings in `evals/results/perception_timings.md`: the keyframe (OCR) stage dominates.
-* **Next step:** M3. It needs the SnapUGC terms (blocked on Nikhil): build the data card, split and eval harness interfaces against a mock dataset first, then download once the terms are cleared. Speed up the keyframe stage when M4 puts perception behind the worker.
+* **State (2026-12-09):** M0, M1, M2 and M4 done, except M4's scores (blocked on M3). Upload over HTTP to a stored report works with the real engines: 41.2 s from upload to report, 2.5 s on re-upload from the Postgres stage cache (`evals/results/api_roundtrip.md`). Reports say the score is unavailable until a trained model exists.
+* **Next step:** M5 web app, built against the M4 API. It opens with 2 or 3 live visual directions for Nikhil to pick (open decision below); the build follows his pick. M3 starts the moment Nikhil clears the SnapUGC terms. Local runs need `HOOKLAB_DATABASE_URL` at 127.0.0.1 and the WSL Postgres keepalive.
 
 ## Blocked on Nikhil
 
@@ -79,8 +79,11 @@ DoD: `make eval` produces real metrics with confidence intervals on the test spl
 
 DoD: an upload through the API produces a full Hook X-Ray report with Tier 0 and Tier 1, and a re-upload hits the cache.
 
-* [ ] FastAPI upload, reports, SSE progress; Postgres queue (SKIP LOCKED, retries, backoff, dead letter, reaper)
-* [ ] Idempotent persisted stages; storage interface (local, Azure Blob); Alembic migrations; basic auth and workspaces
+* [x] FastAPI upload, reports, SSE progress; Postgres queue (SKIP LOCKED, retries, backoff, dead letter, reaper)
+* [x] Idempotent persisted stages (Postgres stage cache); storage interface (local); Alembic migrations; basic auth and workspaces
+* [x] Real run over HTTP with the real engines: `evals/results/api_roundtrip.md`; design in `docs/ARCHITECTURE.md`, ADR 0006
+* [ ] TODO(blocked on M3): Tier 0 and Tier 1 in the report. Today `NoModelScorer` marks the score unavailable with the reason
+* [ ] Azure Blob storage adapter (lands with deploy, M14)
 
 ### M5. Web app v1 (MVP cut line)
 

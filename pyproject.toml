@@ -5,8 +5,9 @@ description = "Hook Lab: know whether your first 5 seconds will hold viewers, be
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "hooklab-core[perception]",
+    "hooklab-core[perception,server]",
     "hooklab-api",
+    "hooklab-worker",
 ]
 
 [dependency-groups]
@@ -18,7 +19,6 @@ dev = [
     "jsonschema>=4.26",
     "mypy>=2.4",
     "pre-commit>=4.7",
-    "psycopg[binary]>=3.3.10",
     "pytest>=9.2",
     "pytest-cov>=7.1",
     "pytest-timeout>=2.4",
@@ -30,17 +30,18 @@ package = false
 default-groups = ["dev"]
 
 [tool.uv.workspace]
-members = ["packages/hooklab_core", "apps/api"]
+members = ["packages/hooklab_core", "apps/api", "apps/worker"]
 
 [tool.uv.sources]
 hooklab-core = { workspace = true }
 hooklab-api = { workspace = true }
+hooklab-worker = { workspace = true }
 
 # Ruff: lint and format for every Python file in the repo.
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["packages/hooklab_core/src", "apps/api/src", "tests", "scripts"]
+src = ["packages/hooklab_core/src", "apps/api/src", "apps/worker/src", "tests", "scripts"]
 extend-exclude = ["tests/fixtures/generated", "apps/web"]
 
 [tool.ruff.lint]
@@ -60,7 +61,7 @@ ignore = [
 "scripts/**" = ["T20"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["hooklab_core", "hooklab_api"]
+known-first-party = ["hooklab_core", "hooklab_api", "hooklab_worker"]
 
 # mypy: strict on hooklab_core (spec requirement) and on the API.
 [tool.mypy]
@@ -68,8 +69,12 @@ python_version = "3.12"
 strict = true
 warn_unreachable = true
 pretty = true
-files = ["packages/hooklab_core/src/hooklab_core", "apps/api/src/hooklab_api"]
-mypy_path = ["packages/hooklab_core/src", "apps/api/src"]
+files = [
+    "packages/hooklab_core/src/hooklab_core",
+    "apps/api/src/hooklab_api",
+    "apps/worker/src/hooklab_worker",
+]
+mypy_path = ["packages/hooklab_core/src", "apps/api/src", "apps/worker/src"]
 plugins = ["pydantic.mypy"]
 
 # faster-whisper ships no type information; its two calls are wrapped and typed in asr.py.
@@ -94,7 +99,7 @@ markers = [
 timeout = 600
 
 [tool.coverage.run]
-source = ["hooklab_core"]
+source = ["hooklab_core", "hooklab_api", "hooklab_worker"]
 branch = true
 
 [tool.coverage.report]

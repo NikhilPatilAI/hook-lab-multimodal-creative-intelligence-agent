@@ -6,7 +6,8 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.166",
-    "hooklab-core",
+    "hooklab-core[server]",
+    "python-multipart>=0.0.34",
     "uvicorn[standard]>=0.56",
 ]
 

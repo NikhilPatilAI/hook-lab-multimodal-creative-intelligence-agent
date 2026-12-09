@@ -23,7 +23,7 @@ from typing import Final, Literal, TypeVar
 
 from pydantic import BaseModel
 
-from hooklab_core.cache import StageCache
+from hooklab_core.cache import StageCache, StageStore
 from hooklab_core.config import Settings, get_settings
 from hooklab_core.media.normalize import VERSION as NORMALIZE_VERSION
 from hooklab_core.media.normalize import normalize
@@ -122,7 +122,7 @@ def _cache_version(readable: str) -> str:
 class _Runner:
     """Runs stages with caching, timing and a StageRun record each."""
 
-    def __init__(self, sha: str, cache: StageCache | None, progress: Progress | None) -> None:
+    def __init__(self, sha: str, cache: StageStore | None, progress: Progress | None) -> None:
         self.sha, self.cache, self.progress = sha, cache, progress
         self.runs: list[StageRun] = []
 
@@ -183,20 +183,20 @@ def perceive(
     *,
     settings: Settings | None = None,
     engines: Engines | None = None,
-    cache: StageCache | object | None = _UNSET,
+    cache: StageStore | object | None = _UNSET,
     progress: Progress | None = None,
 ) -> Timeline:
     """Build the timeline of one video. Raises ``UploadRejected`` for bad uploads and
     ``PerceptionError`` when a core stage fails."""
     settings = settings or get_settings()
     engines = engines or build_engines(settings)
-    stage_cache: StageCache | None
+    stage_cache: StageStore | None
     if cache is _UNSET:
         stage_cache = StageCache(settings.cache_dir / "stages")
-    elif cache is None or isinstance(cache, StageCache):
+    elif cache is None or isinstance(cache, StageStore):
         stage_cache = cache
     else:
-        raise TypeError("cache must be a StageCache or None")
+        raise TypeError("cache must be a StageStore (StageCache, PgStageCache) or None")
     warnings = list(engines.notes)
 
     t0 = time.perf_counter()

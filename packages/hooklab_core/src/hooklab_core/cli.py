@@ -136,3 +136,28 @@ def fixtures(
         raise typer.Exit(1) from exc
     for f in manifest.fixtures:
         typer.echo(f"{f.name:<16} {f.duration_s:>5.1f} s  {f.width}x{f.height}  {out / f.file}")
+
+
+db_app = typer.Typer(help="Database migrations (needs HOOKLAB_DATABASE_URL).", no_args_is_help=True)
+app.add_typer(db_app, name="db")
+
+
+@db_app.command("upgrade")
+def db_upgrade(
+    revision: Annotated[str, typer.Argument(help="Target revision.")] = "head",
+) -> None:
+    """Apply database migrations up to REVISION."""
+    from hooklab_core.config import get_settings
+    from hooklab_core.db.engine import make_engine
+    from hooklab_core.db.migrate import current_revision, upgrade
+
+    url = get_settings().database_url
+    if url is None:
+        typer.echo("HOOKLAB_DATABASE_URL is not set.", err=True)
+        raise typer.Exit(2)
+    engine = make_engine(url.get_secret_value())
+    try:
+        upgrade(engine, revision)
+        typer.echo(f"database at revision {current_revision(engine)}")
+    finally:
+        engine.dispose()

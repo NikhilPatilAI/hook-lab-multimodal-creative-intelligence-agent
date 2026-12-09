@@ -2,10 +2,24 @@
 
 from __future__ import annotations
 
-from fastapi import FastAPI
-from pydantic import BaseModel
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Annotated
 
+from fastapi import Depends, FastAPI, status
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from sqlalchemy import Engine, text
+
+from hooklab_api.routes import auth, jobs, reports, videos
+from hooklab_api.state import AppState, get_state
 from hooklab_core import __version__
+from hooklab_core.config import Settings, get_settings
+from hooklab_core.db.engine import make_engine
+from hooklab_core.db.migrate import upgrade
+from hooklab_core.queue import Queue
+from hooklab_core.storage import LocalStorage
 
 
 class Health(BaseModel):
@@ -22,19 +36,67 @@ class Readiness(BaseModel):
     checks: dict[str, str]
 
 
-def create_app() -> FastAPI:
-    """Build the API. Kept as a factory so tests and workers can create isolated instances."""
-    api = FastAPI(title="Hook Lab API", version=__version__)
+def create_app(settings: Settings | None = None, *, engine: Engine | None = None) -> FastAPI:
+    """Build the API. Tests pass their own settings and a migrated engine."""
+    settings = settings or get_settings()
+    state = AppState(settings=settings, storage=LocalStorage(settings.storage_dir))
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        owned: Engine | None = None
+        db = engine
+        if db is None and settings.database_url is not None:
+            db = owned = make_engine(settings.database_url.get_secret_value())
+            if settings.auto_migrate:
+                await run_in_threadpool(upgrade, db)
+        if db is not None:
+            state.engine = db
+            state.queue = Queue(
+                db,
+                max_attempts=settings.job_max_attempts,
+                backoff_base_s=settings.job_backoff_base_s,
+                backoff_cap_s=settings.job_backoff_cap_s,
+            )
+        try:
+            yield
+        finally:
+            if owned is not None:
+                owned.dispose()
+
+    api = FastAPI(title="Hook Lab API", version=__version__, lifespan=lifespan)
+    api.state.hooklab = state
 
     @api.get("/healthz", tags=["ops"])
     def healthz() -> Health:
         return Health(status="ok", version=__version__)
 
-    @api.get("/readyz", tags=["ops"])
-    def readyz() -> Readiness:
-        # M4 adds the database and storage checks here.
-        return Readiness(status="ready", checks={})
+    @api.get(
+        "/readyz", tags=["ops"], response_model=Readiness, responses={503: {"model": Readiness}}
+    )
+    def readyz(current: Annotated[AppState, Depends(get_state)]) -> Readiness | JSONResponse:
+        checks: dict[str, str] = {}
+        if current.engine is None:
+            checks["database"] = "not configured"
+        else:
+            try:
+                with current.engine.connect() as conn:
+                    conn.execute(text("SELECT 1"))
+                checks["database"] = "ok"
+            except Exception as exc:
+                checks["database"] = f"error: {type(exc).__name__}"
+        try:
+            current.storage.ping()
+            checks["storage"] = "ok"
+        except Exception as exc:
+            checks["storage"] = f"error: {type(exc).__name__}"
+        ready = all(value == "ok" for value in checks.values())
+        body = Readiness(status="ready" if ready else "not ready", checks=checks)
+        if ready:
+            return body
+        return JSONResponse(body.model_dump(), status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
 
+    for module in (auth, videos, jobs, reports):
+        api.include_router(module.router)
     return api
 
 

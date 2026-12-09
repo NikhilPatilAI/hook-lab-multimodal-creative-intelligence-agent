@@ -9,7 +9,7 @@ N ?= 2000
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup dev demo test test-fast test-integration lint format typecheck check \
+.PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check \
 	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval redteam seed deploy
 
 help: ## List every target
@@ -19,8 +19,14 @@ setup: ## Install the uv workspace and the git pre-commit hooks
 	$(UV) sync --all-packages
 	$(RUN) pre-commit install
 
-dev: ## API with auto reload on http://127.0.0.1:8000 (M4 adds worker and web)
+dev: ## API with auto reload on http://127.0.0.1:8000 (run make worker beside it)
 	$(RUN) uvicorn hooklab_api.main:app --reload --host 127.0.0.1 --port 8000
+
+worker: ## One analysis worker pulling jobs from the Postgres queue
+	$(RUN) hooklab-worker
+
+db-upgrade: ## Apply database migrations (the API and workers also do this on start)
+	$(RUN) hooklab db upgrade
 
 test: ## Full test suite with the 80% coverage floor on hooklab_core
 	$(RUN) pytest --cov --cov-report=term-missing:skip-covered

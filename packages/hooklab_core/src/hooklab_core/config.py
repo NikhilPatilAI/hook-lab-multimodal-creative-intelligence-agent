@@ -67,6 +67,23 @@ class Settings(BaseSettings):
     ffmpeg_timeout_s: float = Field(default=300.0, gt=0.0)
     stage_timeout_s: float = Field(default=900.0, gt=0.0)
 
+    # API, worker and storage (M4).
+    storage_dir: Path = Field(
+        default=Path("data/storage"), description="Local object storage root (dev)."
+    )
+    auto_migrate: bool = Field(
+        default=True, description="Run database migrations when the API or a worker starts."
+    )
+    token_ttl_days: int = Field(default=30, ge=1, le=365)
+    job_max_attempts: int = Field(default=3, ge=1, le=10)
+    job_backoff_base_s: float = Field(default=10.0, gt=0.0)
+    job_backoff_cap_s: float = Field(default=600.0, gt=0.0)
+    job_stale_after_s: float = Field(
+        default=120.0, gt=0.0, description="Requeue a running job with no heartbeat this long."
+    )
+    worker_heartbeat_s: float = Field(default=15.0, gt=0.0)
+    worker_poll_s: float = Field(default=1.0, gt=0.0)
+
     def media_limits(self) -> MediaLimits:
         return MediaLimits(
             max_bytes=self.max_upload_mb * 1024 * 1024, max_duration_s=self.max_duration_s
