@@ -1,0 +1,101 @@
+[project]
+name = "hooklab"
+version = "0.1.0"
+description = "Hook Lab: know whether your first 5 seconds will hold viewers, before you post."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "hooklab-core[perception]",
+    "hooklab-api",
+]
+
+[dependency-groups]
+dev = [
+    # Starlette 1.10's TestClient wants httpx2 (pydantic/httpx2); plain httpx is deprecated there.
+    "httpx2>=2.18",
+    "hypothesis>=6.170",
+    "jsonschema>=4.26",
+    "mypy>=2.4",
+    "pre-commit>=4.7",
+    "psycopg[binary]>=3.3.10",
+    "pytest>=9.2",
+    "pytest-cov>=7.1",
+    "pytest-timeout>=2.4",
+    "ruff>=0.17.6",
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev"]
+
+[tool.uv.workspace]
+members = ["packages/hooklab_core", "apps/api"]
+
+[tool.uv.sources]
+hooklab-core = { workspace = true }
+hooklab-api = { workspace = true }
+
+# Ruff: lint and format for every Python file in the repo.
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["packages/hooklab_core/src", "apps/api/src", "tests", "scripts"]
+extend-exclude = ["tests/fixtures/generated", "apps/web"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "SIM", "RUF", "S", "PTH", "C4", "PT", "N", "PIE", "T20",
+]
+ignore = [
+    # Every subprocess call passes an argument list built from validated inputs.
+    # shell=True stays forbidden through S602, S604 and S605.
+    "S603",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S311", "PT011"]
+"scripts/**" = ["T20"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["hooklab_core", "hooklab_api"]
+
+# mypy: strict on hooklab_core (spec requirement) and on the API.
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+pretty = true
+files = ["packages/hooklab_core/src/hooklab_core", "apps/api/src/hooklab_api"]
+mypy_path = ["packages/hooklab_core/src", "apps/api/src"]
+plugins = ["pydantic.mypy"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+markers = [
+    "integration: needs external services such as Postgres (set HOOKLAB_DATABASE_URL)",
+    "media: needs ffmpeg and ffprobe on PATH",
+    "slow: runs local models (ASR, OCR, face detection) on synthetic videos",
+]
+timeout = 600
+
+[tool.coverage.run]
+source = ["hooklab_core"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "@overload",
+    "if __name__ == .__main__.:",
+]

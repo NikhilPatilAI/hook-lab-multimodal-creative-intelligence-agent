@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Secrets and local environment (never committed)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Datasets, model weights, media and experiment runs (never committed)
+/data/
+/models/
+/mlruns/
+/mlartifacts/
+.cache/
+tests/fixtures/generated/
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.wav
+*.mp3
+*.m4a
+*.onnx
+*.safetensors
+*.pt
+*.ckpt
+*.parquet
+
+# Node and frontend
+node_modules/
+.next/
+apps/web/out/
+playwright-report/
+test-results/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

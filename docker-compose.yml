@@ -1,0 +1,29 @@
+# Hook Lab local stack.
+#   docker compose --profile core up -d            Postgres with pgvector (M0); api, worker, scorer,
+#                                                  mcp and web join this profile as they are built
+#   docker compose --profile observability up -d   Langfuse, MLflow, Prometheus, Grafana (M8, M10)
+#   docker compose --profile gpu up -d             GPU scorer (M6)
+name: hooklab
+
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg17
+    profiles: ["core"]
+    environment:
+      POSTGRES_USER: hooklab
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hooklab-dev-only}
+      POSTGRES_DB: hooklab
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hooklab -d hooklab"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  pgdata:
