@@ -74,7 +74,8 @@ def main() -> int:
         return 1
     before, rest = text.split(BEGIN, 1)
     _, after = rest.split(END, 1)
-    target.write_text(before + render() + after, encoding="utf-8")
+    # Always LF, also on Windows, so the file matches .gitattributes and pre-commit.
+    target.write_text(before + render() + after, encoding="utf-8", newline="\n")
     print(f"updated {target.relative_to(ROOT)}")
     return 0
 

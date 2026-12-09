@@ -28,13 +28,14 @@ Spec: `docs/BUILD_PROMPT.md`. Rules: `AGENTS.md`. Milestones run in order; a box
 DoD: `make setup && make test && make lint` pass on a clean clone; CI is green.
 
 * [x] `docs/BUILD_PROMPT.md`, `AGENTS.md`, `PLAN.md`
-* [ ] uv workspace: root project plus `packages/hooklab_core` and `apps/api` members, Python 3.13 (floor 3.12)
-* [ ] ruff, mypy strict on `hooklab_core`, pytest with hypothesis and coverage floor, pre-commit hooks
-* [ ] `Makefile` with every spec target; unbuilt targets fail loudly with the milestone that builds them
-* [ ] `docker-compose.yml` (project `hooklab`, profiles core, observability, gpu) with Postgres plus pgvector
-* [ ] `.github/workflows/ci.yml`: lint, typecheck, unit tests, integration tests against a pgvector service container
-* [ ] `docs/VERSIONS.md` with every pinned version and the date checked
-* [ ] Clean clone check passes locally
+* [x] uv workspace: root project plus `packages/hooklab_core` and `apps/api` members, Python 3.13 (floor 3.12)
+* [x] ruff, mypy strict on `hooklab_core`, pytest with hypothesis and coverage floor, pre-commit hooks
+* [x] `Makefile` with every spec target; unbuilt targets exit 2 and name the milestone that builds them
+* [x] `docker-compose.yml` (project `hooklab`, profile core) with Postgres 17 plus pgvector 1.0.0; observability and gpu profiles arrive with their services
+* [x] `.github/workflows/ci.yml`: lint, typecheck, unit tests, integration tests against a pgvector service container
+* [x] `docs/VERSIONS.md` with every pinned version and the date checked (Python table generated from `uv.lock`)
+* [x] Clean clone check: `make setup && make test && make lint` passed on a fresh clone (2026-12-09)
+* [x] Integration tests (pgvector nearest neighbour, SKIP LOCKED claims) passed against Postgres 16.15 with pgvector 0.6.0 in WSL
 * [ ] CI green on GitHub (blocked: needs the repo URL)
 
 ### M1. Competitor research
