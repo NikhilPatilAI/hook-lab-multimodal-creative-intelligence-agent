@@ -42,10 +42,10 @@ DoD: `make setup && make test && make lint` pass on a clean clone; CI is green.
 
 DoD: COMPETITORS.md, feature matrix, ideas to reimplement, gaps, POSITIONING.md, all with source links; accepted ideas added to this plan.
 
-* [ ] Research all seven categories in BUILD_PROMPT section 4, verifying each product still exists
-* [ ] `docs/research/COMPETITORS.md` with the feature matrix (plus a Hook Lab column), ideas list and gaps list
-* [ ] `docs/POSITIONING.md`
-* [ ] Accepted ideas added below as `[from research]` stretch items
+* [x] Research all seven categories in BUILD_PROMPT section 4, verifying each product still exists (36 products; raw notes with a URL per claim in `docs/research/raw/`)
+* [x] `docs/research/COMPETITORS.md` with the feature matrix (plus a Hook Lab column), ideas list and gaps list (gaps a, b, c confirmed; d and e partly confirmed; six new gaps f to k)
+* [x] `docs/POSITIONING.md`
+* [x] Accepted ideas added below as `[from research]` stretch items
 
 ### M2. Perception pipeline
 
@@ -126,7 +126,18 @@ DoD: `make demo` on a fresh machine gives a working product end to end on CPU, a
 
 ## Stretch items [from research]
 
-Filled at the end of M1.
+Accepted in `docs/research/COMPETITORS.md` section 5.2; each lands in the milestone named.
+
+* [ ] [from research] Trivial baselines (M3): "predict the training median" and "metadata only" rows beside every tier in `RESULTS.md` and /science.
+* [ ] [from research] Training coverage note (M5): every report states what the model learned from (Snapchat Spotlight) and what it was never tested on.
+* [ ] [from research] Hook type tags (M7): measured hold rate with an interval per hook type, only where enough examples exist.
+* [ ] [from research] Prompted cold open (M9): the creator names the moment; it is located with word timestamps, rendered and rescored.
+* [ ] [from research] Caption review (M9): low confidence ASR words plus a creator dictionary, for Roman Hinglish and Devanagari.
+* [ ] [from research] Instagram Reels ledger (M12): `reels_skip_rate` through the Graph API with consent, reported as a 3 second quantity, never as a 5 second hold.
+* [ ] [from research] Personal baseline (M12): per creator calibration, an explicit "not enough posts yet" state, the creator's own outliers.
+* [ ] [from research] Sample size planner (M12): posts or votes needed before a Ledger or Arena result counts.
+* [ ] [from research] Measured brand checklist (M13): a rule is shown only when labelled data gives it an effect whose interval excludes zero.
+* [ ] [from research] Cost preview and one step cancel (M13): rupee cost before every run, quotas in analyses, not credits.
 
 ## Decisions log
 
