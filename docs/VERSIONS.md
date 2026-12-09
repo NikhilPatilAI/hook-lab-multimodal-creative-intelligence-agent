@@ -10,11 +10,16 @@ Locked by `uv.lock`, regenerated 2026-12-09 with `make versions`.
 | Package | Locked version | Declared by |
 | --- | --- | --- |
 | fastapi | 0.166.0 | hooklab-api |
+| faster-whisper | 1.2.1 | hooklab-core |
 | httpx2 | 2.18.1 | hooklab |
+| huggingface-hub | 2.6.0 | hooklab-core |
 | hypothesis | 6.170.35 | hooklab |
 | jsonschema | 4.26.0 | hooklab |
 | mypy | 2.4.1 | hooklab |
 | numpy | 2.5.5 | hooklab-core |
+| onnxruntime | 1.32.0 | hooklab-core |
+| opencv-python-headless | 5.1.0.95 | hooklab-core |
+| piper-tts | 1.9.0 | hooklab-core |
 | pre-commit | 4.7.0 | hooklab |
 | psycopg | 3.3.10 | hooklab |
 | pydantic | 2.14.4 | hooklab-core |
@@ -22,6 +27,7 @@ Locked by `uv.lock`, regenerated 2026-12-09 with `make versions`.
 | pytest | 9.2.0 | hooklab |
 | pytest-cov | 7.1.0 | hooklab |
 | pytest-timeout | 2.4.0 | hooklab |
+| rapidocr | 3.10.1 | hooklab-core |
 | ruff | 0.17.6 | hooklab |
 | typer | 0.29.3 | hooklab-core |
 | uvicorn | 0.56.0 | hooklab-api |
@@ -49,4 +55,35 @@ Locked by `uv.lock`, regenerated 2026-12-09 with `make versions`.
 
 ## Models
 
-None pinned yet. Perception models are added in M2 with their Hugging Face repo and revision.
+Every model file is fetched once into the cache (`HOOKLAB_CACHE_DIR`, default `%LOCALAPPDATA%\hooklab` on Windows), into a plain folder named after the repository and commit, and verified before use (ADR 0005). Checked 2026-12-09.
+
+| Use | Model | Source and pin | Integrity check |
+| --- | --- | --- | --- |
+| ASR (default) | Whisper small, CTranslate2 int8 | HF `Systran/faster-whisper-small` @ `536b0662742c02347bc0e980a01041f333bce120` | complete snapshot marker |
+| ASR (CI, slow machines) | Whisper tiny | HF `Systran/faster-whisper-tiny` @ `d90ca5fe260221311c53c58e660288d3deb8d356` | complete snapshot marker |
+| ASR (option) | Whisper base | HF `Systran/faster-whisper-base` @ `ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66` | complete snapshot marker |
+| Voice activity | Silero VAD | bundled inside faster-whisper 1.2.1 | package hash in `uv.lock` |
+| ASR (optional, paid) | Sarvam `saaras:v4`, `codemix` mode | REST API, no local file | `TODO(blocked)`: needs a key |
+| Text detection | PP-OCRv6 det small (multilingual) | RapidOCR 3.10.1 model list (ModelScope v3.10.0), `PP-OCRv6_det_small.onnx` | SHA-256 `090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f` |
+| Text recognition (Latin) | PP-OCRv5 rec mobile `en` | same, `en_PP-OCRv5_rec_mobile.onnx` | SHA-256 `c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8` |
+| Text recognition (Devanagari) | PP-OCRv5 rec mobile `devanagari` | same, `devanagari_PP-OCRv5_rec_mobile.onnx` | SHA-256 `d6f0a906580e3fa6b324a318718f1f31f268b6ea8ef985f91c2012a37f52c91e` |
+| Face presence | YuNet 2023mar | HF `opencv/face_detection_yunet` @ `3cc26e7f1014a5ee5d74a42acee58bafc9d0a310`, `face_detection_yunet_2023mar.onnx` | SHA-256 `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4` |
+| Fixture speech (tests only) | Piper `en_US-libritts_r-medium` | HF `rhasspy/piper-voices` @ `7e394cbe8861b97c4b4bccbae60f2ce57dcd916f` | SHA-256 `10bb85e071d616fcf4071f369f1799d0491492ab3c5d552ec19fb548fac13195` (model), git blob `f877428b44f80af0017343815f453d7830a22864` (config) |
+| Fixture fonts (committed) | Noto Sans Bold, Noto Sans Devanagari Bold (static Bold cut) | `google/fonts` @ `1179807583d55291a13604e30b6affd988d08bb4`, built by `scripts/build_fonts.py` | source SHA-256 checked in the script; OFL 1.1 |
+
+## Perception runtime
+
+| Package | Version | Checked | Notes |
+| --- | --- | --- | --- |
+| faster-whisper | 1.2.1 | 2026-12-09 | CTranslate2 4.9.2 |
+| rapidocr | 3.10.1 | 2026-12-09 | ONNX Runtime 1.32.0 |
+| opencv-python-headless | 5.1.0.95 | 2026-12-09 | core dependency; OpenCV 5 has `FaceDetectorYN` but no `CascadeClassifier` |
+| huggingface-hub | 2.6.0 | 2026-12-09 | downloads into plain folders (`local_dir`), see ADR 0005 |
+| piper-tts | 1.9.0 | 2026-12-09 | `synth` extra, fixtures only |
+
+## Benchmark only (never in the lock file)
+
+| Package | Version | Checked | Notes |
+| --- | --- | --- | --- |
+| paddleocr | 3.8.0 | 2026-12-09 | run by `scripts/ocr_benchmark.py` in an isolated `uv run --isolated` environment |
+| paddlepaddle | 3.3.1 | 2026-12-09 | CPU wheel for cp313 win_amd64 on PyPI |

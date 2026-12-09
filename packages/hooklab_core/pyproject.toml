@@ -6,6 +6,8 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "numpy>=2.3",
+    # Frame statistics, cut detection, text contrast and face presence all use OpenCV (headless).
+    "opencv-python-headless>=5.1",
     "pydantic>=2.14",
     "pydantic-settings>=2.16",
     "typer>=0.29",
@@ -13,7 +15,17 @@ dependencies = [
 
 [project.optional-dependencies]
 # Local perception models. Everything here runs on a CPU with no API keys.
-perception = []
+perception = [
+    "faster-whisper>=1.2.1",
+    "huggingface-hub>=2.6",
+    "onnxruntime>=1.32",
+    "rapidocr>=3.10.1",
+]
+# Offline TTS for synthetic test and red-team media only. piper-tts is GPL-3.0, so it is never
+# imported: it runs as a separate process, and nothing in the product image depends on it.
+synth = [
+    "piper-tts>=1.9",
+]
 
 [project.scripts]
 hooklab = "hooklab_core.cli:app"

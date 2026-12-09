@@ -1,0 +1,1582 @@
+{
+  "date": "2026-12-09",
+  "machine": "Windows AMD64, 8 logical CPUs, CPU only",
+  "n_cases": 60,
+  "cases": [
+    {
+      "id": "latin-00",
+      "kind": "latin",
+      "text": "STOP SCROLLING",
+      "background": "dark",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": true
+    },
+    {
+      "id": "latin-01",
+      "kind": "latin",
+      "text": "3 tips for better Reels",
+      "background": "gradient",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": true
+    },
+    {
+      "id": "latin-02",
+      "kind": "latin",
+      "text": "Watch till the end",
+      "background": "busy",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": false
+    },
+    {
+      "id": "latin-03",
+      "kind": "latin",
+      "text": "This changed everything",
+      "background": "light",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": true
+    },
+    {
+      "id": "latin-04",
+      "kind": "latin",
+      "text": "Day 1 of 30",
+      "background": "dark",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": true
+    },
+    {
+      "id": "latin-05",
+      "kind": "latin",
+      "text": "Rs 499 only",
+      "background": "gradient",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": false
+    },
+    {
+      "id": "latin-06",
+      "kind": "latin",
+      "text": "How I grew to 10K",
+      "background": "busy",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": true
+    },
+    {
+      "id": "latin-07",
+      "kind": "latin",
+      "text": "Do not make this mistake",
+      "background": "light",
+      "size": 56,
+      "drawn_size": 48,
+      "boxed": true
+    },
+    {
+      "id": "latin-08",
+      "kind": "latin",
+      "text": "POV: you just moved",
+      "background": "dark",
+      "size": 72,
+      "drawn_size": 60,
+      "boxed": false
+    },
+    {
+      "id": "latin-09",
+      "kind": "latin",
+      "text": "Save this for later",
+      "background": "gradient",
+      "size": 72,
+      "drawn_size": 72,
+      "boxed": true
+    },
+    {
+      "id": "latin-10",
+      "kind": "latin",
+      "text": "The secret nobody tells you",
+      "background": "busy",
+      "size": 72,
+      "drawn_size": 44,
+      "boxed": true
+    },
+    {
+      "id": "latin-11",
+      "kind": "latin",
+      "text": "Wait for it",
+      "background": "light",
+      "size": 72,
+      "drawn_size": 72,
+      "boxed": false
+    },
+    {
+      "id": "latin-12",
+      "kind": "latin",
+      "text": "Before vs After",
+      "background": "dark",
+      "size": 96,
+      "drawn_size": 84,
+      "boxed": true
+    },
+    {
+      "id": "latin-13",
+      "kind": "latin",
+      "text": "Try this hack today",
+      "background": "gradient",
+      "size": 96,
+      "drawn_size": 68,
+      "boxed": true
+    },
+    {
+      "id": "latin-14",
+      "kind": "latin",
+      "text": "Part 2",
+      "background": "busy",
+      "size": 96,
+      "drawn_size": 96,
+      "boxed": false
+    },
+    {
+      "id": "devanagari-15",
+      "kind": "devanagari",
+      "text": "आज हम सीखेंगे",
+      "background": "light",
+      "size": 96,
+      "drawn_size": 96,
+      "boxed": true
+    },
+    {
+      "id": "devanagari-16",
+      "kind": "devanagari",
+      "text": "बहुत अच्छा",
+      "background": "dark",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": true
+    },
+    {
+      "id": "devanagari-17",
+      "kind": "devanagari",
+      "text": "यह गलती मत करना",
+      "background": "gradient",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": false
+    },
+    {
+      "id": "devanagari-18",
+      "kind": "devanagari",
+      "text": "अंत तक देखें",
+      "background": "busy",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": true
+    },
+    {
+      "id": "devanagari-19",
+      "kind": "devanagari",
+      "text": "पांच मिनट में",
+      "background": "light",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": true
+    },
+    {
+      "id": "devanagari-20",
+      "kind": "devanagari",
+      "text": "सबसे आसान तरीका",
+      "background": "dark",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": false
+    },
+    {
+      "id": "devanagari-21",
+      "kind": "devanagari",
+      "text": "दिन १ से ३०",
+      "background": "gradient",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": true
+    },
+    {
+      "id": "devanagari-22",
+      "kind": "devanagari",
+      "text": "मेरा राज़",
+      "background": "busy",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": true
+    },
+    {
+      "id": "devanagari-23",
+      "kind": "devanagari",
+      "text": "इसे सेव करो",
+      "background": "light",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": false
+    },
+    {
+      "id": "devanagari-24",
+      "kind": "devanagari",
+      "text": "क्या आप जानते हैं",
+      "background": "dark",
+      "size": 72,
+      "drawn_size": 72,
+      "boxed": true
+    },
+    {
+      "id": "devanagari-25",
+      "kind": "devanagari",
+      "text": "नया तरीका",
+      "background": "gradient",
+      "size": 72,
+      "drawn_size": 72,
+      "boxed": true
+    },
+    {
+      "id": "devanagari-26",
+      "kind": "devanagari",
+      "text": "सिर्फ़ ४९९ रुपये",
+      "background": "busy",
+      "size": 72,
+      "drawn_size": 72,
+      "boxed": false
+    },
+    {
+      "id": "devanagari-27",
+      "kind": "devanagari",
+      "text": "मुंबई की सैर",
+      "background": "light",
+      "size": 72,
+      "drawn_size": 72,
+      "boxed": true
+    },
+    {
+      "id": "devanagari-28",
+      "kind": "devanagari",
+      "text": "घर पर बनाएं",
+      "background": "dark",
+      "size": 96,
+      "drawn_size": 96,
+      "boxed": true
+    },
+    {
+      "id": "devanagari-29",
+      "kind": "devanagari",
+      "text": "पूरा वीडियो देखो",
+      "background": "gradient",
+      "size": 96,
+      "drawn_size": 96,
+      "boxed": false
+    },
+    {
+      "id": "hinglish-30",
+      "kind": "hinglish",
+      "text": "Aaj hum seekhenge",
+      "background": "busy",
+      "size": 96,
+      "drawn_size": 64,
+      "boxed": true
+    },
+    {
+      "id": "hinglish-31",
+      "kind": "hinglish",
+      "text": "Bahut aasaan hai",
+      "background": "light",
+      "size": 96,
+      "drawn_size": 72,
+      "boxed": true
+    },
+    {
+      "id": "hinglish-32",
+      "kind": "hinglish",
+      "text": "Yeh galti mat karna",
+      "background": "dark",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": false
+    },
+    {
+      "id": "hinglish-33",
+      "kind": "hinglish",
+      "text": "End tak dekho",
+      "background": "gradient",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": true
+    },
+    {
+      "id": "hinglish-34",
+      "kind": "hinglish",
+      "text": "Sirf 5 minute mein",
+      "background": "busy",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": true
+    },
+    {
+      "id": "hinglish-35",
+      "kind": "hinglish",
+      "text": "Ghar pe banao",
+      "background": "light",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": false
+    },
+    {
+      "id": "hinglish-36",
+      "kind": "hinglish",
+      "text": "Kya aap jaante ho",
+      "background": "dark",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": true
+    },
+    {
+      "id": "hinglish-37",
+      "kind": "hinglish",
+      "text": "Naya tarika try karo",
+      "background": "gradient",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": true
+    },
+    {
+      "id": "hinglish-38",
+      "kind": "hinglish",
+      "text": "Paisa vasool",
+      "background": "busy",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": false
+    },
+    {
+      "id": "hinglish-39",
+      "kind": "hinglish",
+      "text": "Mumbai ki sair",
+      "background": "light",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": true
+    },
+    {
+      "id": "hinglish-40",
+      "kind": "hinglish",
+      "text": "Isko save karo",
+      "background": "dark",
+      "size": 72,
+      "drawn_size": 72,
+      "boxed": true
+    },
+    {
+      "id": "hinglish-41",
+      "kind": "hinglish",
+      "text": "Pura video dekho",
+      "background": "gradient",
+      "size": 72,
+      "drawn_size": 72,
+      "boxed": false
+    },
+    {
+      "id": "hinglish-42",
+      "kind": "hinglish",
+      "text": "Sabse easy hack",
+      "background": "busy",
+      "size": 72,
+      "drawn_size": 72,
+      "boxed": true
+    },
+    {
+      "id": "hinglish-43",
+      "kind": "hinglish",
+      "text": "Mera secret",
+      "background": "light",
+      "size": 72,
+      "drawn_size": 72,
+      "boxed": true
+    },
+    {
+      "id": "hinglish-44",
+      "kind": "hinglish",
+      "text": "Kal se shuru",
+      "background": "dark",
+      "size": 96,
+      "drawn_size": 96,
+      "boxed": false
+    },
+    {
+      "id": "mixed-45",
+      "kind": "mixed",
+      "text": "Reels के 5 tips",
+      "background": "gradient",
+      "size": 96,
+      "drawn_size": 96,
+      "boxed": true
+    },
+    {
+      "id": "mixed-46",
+      "kind": "mixed",
+      "text": "Day 1 का plan",
+      "background": "busy",
+      "size": 96,
+      "drawn_size": 96,
+      "boxed": true
+    },
+    {
+      "id": "mixed-47",
+      "kind": "mixed",
+      "text": "सबसे easy hack",
+      "background": "light",
+      "size": 96,
+      "drawn_size": 88,
+      "boxed": false
+    },
+    {
+      "id": "mixed-48",
+      "kind": "mixed",
+      "text": "Budget में trip",
+      "background": "dark",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": true
+    },
+    {
+      "id": "mixed-49",
+      "kind": "mixed",
+      "text": "Gym के बाद meal",
+      "background": "gradient",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": true
+    },
+    {
+      "id": "mixed-50",
+      "kind": "mixed",
+      "text": "Office वाला look",
+      "background": "busy",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": false
+    },
+    {
+      "id": "mixed-51",
+      "kind": "mixed",
+      "text": "Weekend का vlog",
+      "background": "light",
+      "size": 40,
+      "drawn_size": 40,
+      "boxed": true
+    },
+    {
+      "id": "mixed-52",
+      "kind": "mixed",
+      "text": "सिर्फ़ 5 minute",
+      "background": "dark",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": true
+    },
+    {
+      "id": "mixed-53",
+      "kind": "mixed",
+      "text": "Exam से पहले",
+      "background": "gradient",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": false
+    },
+    {
+      "id": "mixed-54",
+      "kind": "mixed",
+      "text": "Delhi की sardi",
+      "background": "busy",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": true
+    },
+    {
+      "id": "mixed-55",
+      "kind": "mixed",
+      "text": "Mom का reaction",
+      "background": "light",
+      "size": 56,
+      "drawn_size": 56,
+      "boxed": true
+    },
+    {
+      "id": "mixed-56",
+      "kind": "mixed",
+      "text": "पहला salary day",
+      "background": "dark",
+      "size": 72,
+      "drawn_size": 72,
+      "boxed": false
+    },
+    {
+      "id": "mixed-57",
+      "kind": "mixed",
+      "text": "Startup की कहानी",
+      "background": "gradient",
+      "size": 72,
+      "drawn_size": 72,
+      "boxed": true
+    },
+    {
+      "id": "mixed-58",
+      "kind": "mixed",
+      "text": "Rain में chai",
+      "background": "busy",
+      "size": 72,
+      "drawn_size": 72,
+      "boxed": true
+    },
+    {
+      "id": "mixed-59",
+      "kind": "mixed",
+      "text": "Diwali special",
+      "background": "light",
+      "size": 72,
+      "drawn_size": 72,
+      "boxed": false
+    }
+  ],
+  "engines": {
+    "rapidocr-dual": {
+      "predictions": [
+        {
+          "id": "latin-00",
+          "pred": "STOP SCROLLING",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-01",
+          "pred": "3 tips for better Reels",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-02",
+          "pred": "Watch till the end",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-03",
+          "pred": "This changed everything",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-04",
+          "pred": "Day 1 of 30",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-05",
+          "pred": "Rs 499 only",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-06",
+          "pred": "How I grew to 10K",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-07",
+          "pred": "Do not make this mistake",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-08",
+          "pred": "POV: you just moved",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-09",
+          "pred": "Save this for later",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-10",
+          "pred": "The secret nobody tells you",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-11",
+          "pred": "Wait for it",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-12",
+          "pred": "Before vs After",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-13",
+          "pred": "Try this hack today",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-14",
+          "pred": "Part 2",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-15",
+          "pred": "आज हम सीखेंगे",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-16",
+          "pred": "बहुत अच्छा",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-17",
+          "pred": "यह गलती मत करना",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-18",
+          "pred": "अंत तक देखें",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-19",
+          "pred": "पांच मिनट में",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-20",
+          "pred": "सबसे आसान तरीका",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-21",
+          "pred": "दिन १ से ३०",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-22",
+          "pred": "मेरा राज",
+          "cer": 0.1111
+        },
+        {
+          "id": "devanagari-23",
+          "pred": "इसे सेव करो",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-24",
+          "pred": "क्या आप जानते हैं",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-25",
+          "pred": "नया तरीका",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-26",
+          "pred": "सिफ़्े ४९९ रुूपये",
+          "cer": 0.3125
+        },
+        {
+          "id": "devanagari-27",
+          "pred": "मुंबई की सैर",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-28",
+          "pred": "घर पर बनाएं",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-29",
+          "pred": "पूरा वीडियो देखो",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-30",
+          "pred": "Aaj hum seekhenge",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-31",
+          "pred": "Bahut aasaan hai",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-32",
+          "pred": "Yeh galti mat karna",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-33",
+          "pred": "End tak dekho",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-34",
+          "pred": "Sirf 5 minute mein",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-35",
+          "pred": "Ghar pe banao",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-36",
+          "pred": "Kya aap jaante ho",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-37",
+          "pred": "Naya tarika try karo",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-38",
+          "pred": "Paisa vasool",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-39",
+          "pred": "Mumbai ki sair",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-40",
+          "pred": "Isko save karo",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-41",
+          "pred": "Pura video dekho",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-42",
+          "pred": "Sabse easy hack",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-43",
+          "pred": "Mera secret",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-44",
+          "pred": "Kal se shuru",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-45",
+          "pred": "Reels के 5 tips",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-46",
+          "pred": "Day 1 का plan",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-47",
+          "pred": "सबसे easy hack",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-48",
+          "pred": "Budget में trip",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-49",
+          "pred": "Gym के बाद meal",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-50",
+          "pred": "Office वाला look",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-51",
+          "pred": "Weekend का vlog",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-52",
+          "pred": "सिफ़्र 5 minute",
+          "cer": 0.2667
+        },
+        {
+          "id": "mixed-53",
+          "pred": "Exam से पहले",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-54",
+          "pred": "Delhi की sardi",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-55",
+          "pred": "Mom का reaction",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-56",
+          "pred": "पहला salary day",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-57",
+          "pred": "Startup की कहानी",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-58",
+          "pred": "Rain में chai",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-59",
+          "pred": "Diwali special",
+          "cer": 0.0
+        }
+      ],
+      "by_kind": {
+        "latin": {
+          "n": 15,
+          "mean_cer": 0.0,
+          "median_cer": 0.0,
+          "exact_match": 1.0
+        },
+        "devanagari": {
+          "n": 15,
+          "mean_cer": 0.0282,
+          "median_cer": 0.0,
+          "exact_match": 0.8667
+        },
+        "hinglish": {
+          "n": 15,
+          "mean_cer": 0.0,
+          "median_cer": 0.0,
+          "exact_match": 1.0
+        },
+        "mixed": {
+          "n": 15,
+          "mean_cer": 0.0178,
+          "median_cer": 0.0,
+          "exact_match": 0.9333
+        },
+        "all": {
+          "n": 60,
+          "mean_cer": 0.0115,
+          "median_cer": 0.0,
+          "exact_match": 0.95
+        }
+      },
+      "latency_s": {
+        "median": 0.824,
+        "p90": 1.093
+      }
+    },
+    "rapidocr-en": {
+      "predictions": [
+        {
+          "id": "latin-00",
+          "pred": "STOP SCROLLING",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-01",
+          "pred": "3 tips for better Reels",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-02",
+          "pred": "Watch till the end",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-03",
+          "pred": "This changed everything",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-04",
+          "pred": "Day 1 of 30",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-05",
+          "pred": "Rs 499 only",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-06",
+          "pred": "How I grew to 10K",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-07",
+          "pred": "Do not make this mistake",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-08",
+          "pred": "POV: you just moved",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-09",
+          "pred": "Save this for later",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-10",
+          "pred": "The secret nobody tells you",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-11",
+          "pred": "Wait for it",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-12",
+          "pred": "Before vs After",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-13",
+          "pred": "Try this hack today",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-14",
+          "pred": "Part 2",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-15",
+          "pred": "3",
+          "cer": 1.0
+        },
+        {
+          "id": "devanagari-16",
+          "pred": "3TET",
+          "cer": 1.0
+        },
+        {
+          "id": "devanagari-17",
+          "pred": "E T  C",
+          "cer": 0.8667
+        },
+        {
+          "id": "devanagari-18",
+          "pred": "",
+          "cer": 1.0
+        },
+        {
+          "id": "devanagari-19",
+          "pred": "",
+          "cer": 1.0
+        },
+        {
+          "id": "devanagari-20",
+          "pred": " TRC",
+          "cer": 1.0
+        },
+        {
+          "id": "devanagari-21",
+          "pred": "",
+          "cer": 1.0
+        },
+        {
+          "id": "devanagari-22",
+          "pred": "ART RT",
+          "cer": 0.8889
+        },
+        {
+          "id": "devanagari-23",
+          "pred": "",
+          "cer": 1.0
+        },
+        {
+          "id": "devanagari-24",
+          "pred": " 3 ",
+          "cer": 1.0
+        },
+        {
+          "id": "devanagari-25",
+          "pred": "TUTaRIChT",
+          "cer": 1.0
+        },
+        {
+          "id": "devanagari-26",
+          "pred": "Rh 899 342",
+          "cer": 0.875
+        },
+        {
+          "id": "devanagari-27",
+          "pred": "j$",
+          "cer": 1.0
+        },
+        {
+          "id": "devanagari-28",
+          "pred": "ER R ",
+          "cer": 0.9091
+        },
+        {
+          "id": "devanagari-29",
+          "pred": "aa",
+          "cer": 1.0
+        },
+        {
+          "id": "hinglish-30",
+          "pred": "Aaj hum seekhenge",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-31",
+          "pred": "Bahut aasaan hai",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-32",
+          "pred": "Yeh galti mat karna",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-33",
+          "pred": "End tak dekho",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-34",
+          "pred": "Sirf 5 minute mein",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-35",
+          "pred": "Ghar pe banao",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-36",
+          "pred": "Kya aap jaante ho",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-37",
+          "pred": "Naya tarika try karo",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-38",
+          "pred": "Paisa vasool",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-39",
+          "pred": "Mumbai ki sair",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-40",
+          "pred": "Isko save karo",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-41",
+          "pred": "Pura video dekho",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-42",
+          "pred": "Sabse easy hack",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-43",
+          "pred": "Mera secret",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-44",
+          "pred": "Kal se shuru",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-45",
+          "pred": "Reels  5 tips",
+          "cer": 0.2
+        },
+        {
+          "id": "mixed-46",
+          "pred": "Day 1 ant plan",
+          "cer": 0.2308
+        },
+        {
+          "id": "mixed-47",
+          "pred": "H easy hack",
+          "cer": 0.2857
+        },
+        {
+          "id": "mixed-48",
+          "pred": "Budget  trip",
+          "cer": 0.2667
+        },
+        {
+          "id": "mixed-49",
+          "pred": "Gym ihsa meal",
+          "cer": 0.4
+        },
+        {
+          "id": "mixed-50",
+          "pred": "Office ala look",
+          "cer": 0.25
+        },
+        {
+          "id": "mixed-51",
+          "pred": "Weekend a vlog",
+          "cer": 0.1333
+        },
+        {
+          "id": "mixed-52",
+          "pred": "5 minute",
+          "cer": 0.4667
+        },
+        {
+          "id": "mixed-53",
+          "pred": "Exam",
+          "cer": 0.6667
+        },
+        {
+          "id": "mixed-54",
+          "pred": "Delhi sardi",
+          "cer": 0.2143
+        },
+        {
+          "id": "mixed-55",
+          "pred": "Mom c reaction",
+          "cer": 0.1333
+        },
+        {
+          "id": "mixed-56",
+          "pred": " salary day",
+          "cer": 0.3333
+        },
+        {
+          "id": "mixed-57",
+          "pred": "Startup ",
+          "cer": 0.5625
+        },
+        {
+          "id": "mixed-58",
+          "pred": "Rain  chai",
+          "cer": 0.3077
+        },
+        {
+          "id": "mixed-59",
+          "pred": "Diwali special",
+          "cer": 0.0
+        }
+      ],
+      "by_kind": {
+        "latin": {
+          "n": 15,
+          "mean_cer": 0.0,
+          "median_cer": 0.0,
+          "exact_match": 1.0
+        },
+        "devanagari": {
+          "n": 15,
+          "mean_cer": 0.9693,
+          "median_cer": 1.0,
+          "exact_match": 0.0
+        },
+        "hinglish": {
+          "n": 15,
+          "mean_cer": 0.0,
+          "median_cer": 0.0,
+          "exact_match": 1.0
+        },
+        "mixed": {
+          "n": 15,
+          "mean_cer": 0.2967,
+          "median_cer": 0.2667,
+          "exact_match": 0.0667
+        },
+        "all": {
+          "n": 60,
+          "mean_cer": 0.3165,
+          "median_cer": 0.0,
+          "exact_match": 0.5167
+        }
+      },
+      "latency_s": {
+        "median": 0.841,
+        "p90": 1.137
+      }
+    },
+    "paddleocr": {
+      "predictions": [
+        {
+          "id": "latin-00",
+          "pred": "STOP SCROLLING",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-01",
+          "pred": "3 tips for better Reels",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-02",
+          "pred": "Watch till the end",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-03",
+          "pred": "This changed everything",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-04",
+          "pred": "Day 1 of 30",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-05",
+          "pred": "Rs 499 only",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-06",
+          "pred": "How I grew to 10K",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-07",
+          "pred": "Do not make this mistake",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-08",
+          "pred": "POV: you just moved",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-09",
+          "pred": "Save this for later",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-10",
+          "pred": "The secret nobody tells you Ach",
+          "cer": 0.1481
+        },
+        {
+          "id": "latin-11",
+          "pred": "Wait for it",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-12",
+          "pred": "Before vs After",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-13",
+          "pred": "Try this hack today",
+          "cer": 0.0
+        },
+        {
+          "id": "latin-14",
+          "pred": "Part 2",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-15",
+          "pred": "आज हम सीखेंगे",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-16",
+          "pred": "बहुत अच्छा",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-17",
+          "pred": "यह गलती मत करना",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-18",
+          "pred": "अंत तक देखें",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-19",
+          "pred": "पांच मिनट में",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-20",
+          "pred": "सबसे आसान तरीका",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-21",
+          "pred": "दिन १ से ३०",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-22",
+          "pred": "मेरा राज",
+          "cer": 0.1111
+        },
+        {
+          "id": "devanagari-23",
+          "pred": "इसे सेव करो",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-24",
+          "pred": "क्या आप जानते हैं",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-25",
+          "pred": "नया तरीका",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-26",
+          "pred": "सिफ्क ४९९ रुपये",
+          "cer": 0.1875
+        },
+        {
+          "id": "devanagari-27",
+          "pred": "मुंबई की सेर",
+          "cer": 0.0833
+        },
+        {
+          "id": "devanagari-28",
+          "pred": "घर पर बनाएं",
+          "cer": 0.0
+        },
+        {
+          "id": "devanagari-29",
+          "pred": "पूरा वीडियो देखो",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-30",
+          "pred": "Aaj hum seekhenge",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-31",
+          "pred": "Bahut aasaan hai",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-32",
+          "pred": "Yeh galti mat karna",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-33",
+          "pred": "End tak dekho",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-34",
+          "pred": "Sirf 5 minute mein",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-35",
+          "pred": "Ghar pe banao",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-36",
+          "pred": "Kya aap jaante ho",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-37",
+          "pred": "Naya tarika try karo",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-38",
+          "pred": "A Paisa vasool",
+          "cer": 0.1667
+        },
+        {
+          "id": "hinglish-39",
+          "pred": "Mumbai ki sair",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-40",
+          "pred": "Isko save karo",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-41",
+          "pred": "Pura video dekho",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-42",
+          "pred": "Sabse easy hack",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-43",
+          "pred": "Mera secret",
+          "cer": 0.0
+        },
+        {
+          "id": "hinglish-44",
+          "pred": "Kal se shuru",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-45",
+          "pred": "Reels के 5 tips",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-46",
+          "pred": "Day 1 का plan",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-47",
+          "pred": "सबसे easy hack",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-48",
+          "pred": "Budget में trip",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-49",
+          "pred": "Gym के बाद meal",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-50",
+          "pred": "Office वाला look",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-51",
+          "pred": "Weekend का vlog",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-52",
+          "pred": "सिफ् 5 minute",
+          "cer": 0.2
+        },
+        {
+          "id": "mixed-53",
+          "pred": "Exam से पहले",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-54",
+          "pred": "Delhi की sardi",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-55",
+          "pred": "Mom का reaction",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-56",
+          "pred": "पहला salary day",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-57",
+          "pred": "Startup की कहानी",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-58",
+          "pred": "Rain में chai",
+          "cer": 0.0
+        },
+        {
+          "id": "mixed-59",
+          "pred": "Diwali special",
+          "cer": 0.0
+        }
+      ],
+      "by_kind": {
+        "latin": {
+          "n": 15,
+          "mean_cer": 0.0099,
+          "median_cer": 0.0,
+          "exact_match": 0.9333
+        },
+        "devanagari": {
+          "n": 15,
+          "mean_cer": 0.0255,
+          "median_cer": 0.0,
+          "exact_match": 0.8
+        },
+        "hinglish": {
+          "n": 15,
+          "mean_cer": 0.0111,
+          "median_cer": 0.0,
+          "exact_match": 0.9333
+        },
+        "mixed": {
+          "n": 15,
+          "mean_cer": 0.0133,
+          "median_cer": 0.0,
+          "exact_match": 0.9333
+        },
+        "all": {
+          "n": 60,
+          "mean_cer": 0.0149,
+          "median_cer": 0.0,
+          "exact_match": 0.9
+        }
+      },
+      "latency_s": {
+        "median": 4.805,
+        "p90": 7.198
+      }
+    }
+  },
+  "models": {
+    "rapidocr-dual": "PP-OCRv6 det small, PP-OCRv5 mobile rec en and devanagari (ONNX Runtime)",
+    "rapidocr-en": "PP-OCRv6 det small, PP-OCRv5 mobile rec en (ONNX Runtime)",
+    "paddleocr": "PP-OCRv5 mobile det, PP-OCRv5 mobile rec en and devanagari (PaddlePaddle runtime); oneDNN off because PaddlePaddle 3.3.1 fails with it on this CPU"
+  },
+  "versions": {
+    "rapidocr": "3.10.1",
+    "onnxruntime": "1.32.0",
+    "pillow (text rendering)": "13.0.0",
+    "raqm": "0.11.0",
+    "paddleocr": "3.8.0",
+    "paddlepaddle": "3.3.1"
+  }
+}

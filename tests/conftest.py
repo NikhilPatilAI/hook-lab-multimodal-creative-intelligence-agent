@@ -3,8 +3,19 @@
 from __future__ import annotations
 
 import os
+import shutil
 
 import pytest
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Skip ``media`` tests when FFmpeg is not installed, instead of failing them."""
+    if shutil.which("ffmpeg") and shutil.which("ffprobe"):
+        return
+    skip = pytest.mark.skip(reason="FFmpeg is not installed")
+    for item in items:
+        if "media" in item.keywords:
+            item.add_marker(skip)
 
 
 @pytest.fixture

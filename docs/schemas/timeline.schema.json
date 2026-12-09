@@ -1,0 +1,720 @@
+{
+  "$defs": {
+    "AudioResult": {
+      "additionalProperties": false,
+      "properties": {
+        "has_audio": {
+          "title": "Has Audio",
+          "type": "boolean"
+        },
+        "leading_silence_s": {
+          "minimum": 0.0,
+          "title": "Leading Silence S",
+          "type": "number"
+        },
+        "mean_dbfs": {
+          "title": "Mean Dbfs",
+          "type": "number"
+        },
+        "peak_dbfs": {
+          "title": "Peak Dbfs",
+          "type": "number"
+        },
+        "slope_db_per_s": {
+          "title": "Slope Db Per S",
+          "type": "number"
+        },
+        "window_dbfs": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Window Dbfs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "has_audio",
+        "leading_silence_s",
+        "window_dbfs",
+        "mean_dbfs",
+        "peak_dbfs",
+        "slope_db_per_s"
+      ],
+      "title": "AudioResult",
+      "type": "object"
+    },
+    "BBox": {
+      "additionalProperties": false,
+      "description": "An axis aligned box in normalized frame coordinates.",
+      "properties": {
+        "x0": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "X0",
+          "type": "number"
+        },
+        "x1": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "X1",
+          "type": "number"
+        },
+        "y0": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Y0",
+          "type": "number"
+        },
+        "y1": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Y1",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x0",
+        "y0",
+        "x1",
+        "y1"
+      ],
+      "title": "BBox",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "description": "A citable, timestamped fact. LLM explanations may only cite these ids.",
+      "properties": {
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^ev\\.[a-z0-9_.]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "first_face",
+            "first_word",
+            "first_text",
+            "leading_silence",
+            "cuts_5s",
+            "loudness_ramp",
+            "motion_5s",
+            "speech_rate",
+            "text_size",
+            "text_contrast",
+            "safe_zone",
+            "dead_window"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "t": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "T"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "t",
+        "value",
+        "unit",
+        "detail"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "FaceSample": {
+      "additionalProperties": false,
+      "description": "Face presence on one sampled frame: no identity, no landmarks, no attributes.",
+      "properties": {
+        "boxes": {
+          "items": {
+            "$ref": "#/$defs/BBox"
+          },
+          "title": "Boxes",
+          "type": "array"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "largest_area_frac": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Largest Area Frac",
+          "type": "number"
+        },
+        "t": {
+          "minimum": 0.0,
+          "title": "T",
+          "type": "number"
+        }
+      },
+      "required": [
+        "t",
+        "count",
+        "largest_area_frac",
+        "boxes"
+      ],
+      "title": "FaceSample",
+      "type": "object"
+    },
+    "OcrLine": {
+      "additionalProperties": false,
+      "properties": {
+        "bbox": {
+          "$ref": "#/$defs/BBox"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "contrast_ratio": {
+          "maximum": 21.0,
+          "minimum": 1.0,
+          "title": "Contrast Ratio",
+          "type": "number"
+        },
+        "in_safe_zone": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "In Safe Zone"
+        },
+        "script": {
+          "enum": [
+            "latin",
+            "devanagari",
+            "mixed",
+            "other"
+          ],
+          "title": "Script",
+          "type": "string"
+        },
+        "t": {
+          "minimum": 0.0,
+          "title": "T",
+          "type": "number"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "text_height_frac": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Text Height Frac",
+          "type": "number"
+        }
+      },
+      "required": [
+        "t",
+        "text",
+        "script",
+        "confidence",
+        "bbox",
+        "text_height_frac",
+        "contrast_ratio",
+        "in_safe_zone"
+      ],
+      "title": "OcrLine",
+      "type": "object"
+    },
+    "StageRun": {
+      "additionalProperties": false,
+      "description": "How one stage ran: engine and version (the cache key), status, wall time.",
+      "properties": {
+        "cached": {
+          "default": false,
+          "title": "Cached",
+          "type": "boolean"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        },
+        "engine": {
+          "title": "Engine",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "seconds": {
+          "minimum": 0.0,
+          "title": "Seconds",
+          "type": "number"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "degraded",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "engine",
+        "version",
+        "status",
+        "seconds"
+      ],
+      "title": "StageRun",
+      "type": "object"
+    },
+    "Transcript": {
+      "additionalProperties": false,
+      "properties": {
+        "engine": {
+          "title": "Engine",
+          "type": "string"
+        },
+        "language": {
+          "title": "Language",
+          "type": "string"
+        },
+        "language_probability": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Language Probability"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "romanized": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Romanized"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "words": {
+          "items": {
+            "$ref": "#/$defs/Word"
+          },
+          "title": "Words",
+          "type": "array"
+        }
+      },
+      "required": [
+        "engine",
+        "model",
+        "language",
+        "language_probability",
+        "text",
+        "romanized",
+        "words"
+      ],
+      "title": "Transcript",
+      "type": "object"
+    },
+    "VideoInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "audio_codec": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Audio Codec"
+        },
+        "container": {
+          "title": "Container",
+          "type": "string"
+        },
+        "duration_s": {
+          "exclusiveMinimum": 0.0,
+          "title": "Duration S",
+          "type": "number"
+        },
+        "filename": {
+          "title": "Filename",
+          "type": "string"
+        },
+        "fps": {
+          "exclusiveMinimum": 0.0,
+          "title": "Fps",
+          "type": "number"
+        },
+        "has_audio": {
+          "title": "Has Audio",
+          "type": "boolean"
+        },
+        "height": {
+          "minimum": 1,
+          "title": "Height",
+          "type": "integer"
+        },
+        "orientation": {
+          "enum": [
+            "portrait",
+            "landscape",
+            "square"
+          ],
+          "title": "Orientation",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "video_codec": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Video Codec"
+        },
+        "width": {
+          "minimum": 1,
+          "title": "Width",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "sha256",
+        "filename",
+        "duration_s",
+        "width",
+        "height",
+        "fps",
+        "has_audio",
+        "orientation",
+        "container",
+        "video_codec",
+        "audio_codec"
+      ],
+      "title": "VideoInfo",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "description": "One 0.5 s window of the hook. ``None`` flags mean the signal was unavailable, not absent.",
+      "properties": {
+        "brightness": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Brightness",
+          "type": "number"
+        },
+        "colorfulness": {
+          "minimum": 0.0,
+          "title": "Colorfulness",
+          "type": "number"
+        },
+        "cut_count": {
+          "minimum": 0,
+          "title": "Cut Count",
+          "type": "integer"
+        },
+        "dead": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dead"
+        },
+        "end": {
+          "minimum": 0.0,
+          "title": "End",
+          "type": "number"
+        },
+        "has_face": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Has Face"
+        },
+        "has_speech": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Has Speech"
+        },
+        "has_text": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Has Text"
+        },
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "loudness_dbfs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Loudness Dbfs"
+        },
+        "motion": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Motion",
+          "type": "number"
+        },
+        "start": {
+          "minimum": 0.0,
+          "title": "Start",
+          "type": "number"
+        }
+      },
+      "required": [
+        "index",
+        "start",
+        "end",
+        "motion",
+        "brightness",
+        "colorfulness",
+        "loudness_dbfs",
+        "has_speech",
+        "has_text",
+        "has_face",
+        "cut_count",
+        "dead"
+      ],
+      "title": "Window",
+      "type": "object"
+    },
+    "Word": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "minimum": 0.0,
+          "title": "End",
+          "type": "number"
+        },
+        "probability": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Probability"
+        },
+        "start": {
+          "minimum": 0.0,
+          "title": "Start",
+          "type": "number"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "start",
+        "end"
+      ],
+      "title": "Word",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "audio": {
+      "$ref": "#/$defs/AudioResult"
+    },
+    "cuts": {
+      "items": {
+        "minimum": 0.0,
+        "type": "number"
+      },
+      "title": "Cuts",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "faces": {
+      "items": {
+        "$ref": "#/$defs/FaceSample"
+      },
+      "title": "Faces",
+      "type": "array"
+    },
+    "hook_horizon_s": {
+      "title": "Hook Horizon S",
+      "type": "number"
+    },
+    "ocr": {
+      "items": {
+        "$ref": "#/$defs/OcrLine"
+      },
+      "title": "Ocr",
+      "type": "array"
+    },
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "stages": {
+      "items": {
+        "$ref": "#/$defs/StageRun"
+      },
+      "title": "Stages",
+      "type": "array"
+    },
+    "transcript": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Transcript"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "video": {
+      "$ref": "#/$defs/VideoInfo"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "window_s": {
+      "title": "Window S",
+      "type": "number"
+    },
+    "windows": {
+      "items": {
+        "$ref": "#/$defs/Window"
+      },
+      "title": "Windows",
+      "type": "array"
+    }
+  },
+  "required": [
+    "video",
+    "hook_horizon_s",
+    "window_s",
+    "windows",
+    "cuts",
+    "transcript",
+    "ocr",
+    "faces",
+    "audio",
+    "evidence",
+    "stages",
+    "warnings"
+  ],
+  "title": "Hook Lab timeline",
+  "type": "object"
+}

@@ -9,9 +9,12 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from hooklab_core.media.validate import MediaLimits
 
 
 def _default_cache_dir() -> Path:
@@ -39,6 +42,35 @@ class Settings(BaseSettings):
     cache_dir: Path = Field(default_factory=_default_cache_dir, description="Model cache.")
     database_url: SecretStr | None = Field(default=None, description="Postgres DSN.")
     log_level: str = Field(default="INFO")
+
+    # Perception (M2). Every engine runs on a CPU with no key; Sarvam is the one paid option.
+    asr_engine: Literal["faster-whisper", "sarvam", "none"] = Field(
+        default="faster-whisper", description="Speech recognition engine."
+    )
+    asr_model: Literal["tiny", "base", "small"] = Field(
+        default="small", description="Whisper size (pinned)."
+    )
+    asr_compute_type: Literal["int8", "int8_float32", "float32"] = Field(default="int8")
+    sarvam_api_key: SecretStr | None = Field(
+        default=None, description="Optional Sarvam speech to text key."
+    )
+    ocr_engine: Literal["rapidocr", "none"] = Field(default="rapidocr")
+    face_engine: Literal["yunet", "none"] = Field(
+        default="yunet", description="Face presence only."
+    )
+    allow_model_downloads: bool = Field(
+        default=True, description="Fetch pinned model files when missing."
+    )
+    cpu_threads: int = Field(default=0, ge=0, description="0 lets each runtime choose.")
+    max_upload_mb: int = Field(default=200, ge=1, le=2048)
+    max_duration_s: float = Field(default=180.0, gt=0.0, le=600.0)
+    ffmpeg_timeout_s: float = Field(default=300.0, gt=0.0)
+    stage_timeout_s: float = Field(default=900.0, gt=0.0)
+
+    def media_limits(self) -> MediaLimits:
+        return MediaLimits(
+            max_bytes=self.max_upload_mb * 1024 * 1024, max_duration_s=self.max_duration_s
+        )
 
 
 @lru_cache(maxsize=1)

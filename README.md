@@ -4,7 +4,7 @@
 
 Hook Lab predicts the share of viewers who keep watching a Reel or YouTube Short past the first 5 seconds, shows where in those seconds they are likely to drop and why, and recommends only the edits its model has re-scored and verified. Built Hinglish first, for Indian creators, small agencies and D2C brands.
 
-> **Status:** early build. M0 (scaffold) and M2 (perception) are in progress; there is no trained model yet. The live checklist is in [PLAN.md](PLAN.md).
+> **Status:** early build. The scaffold (M0), competitor research (M1) and the perception pipeline (M2) are done; there is no trained model yet, so there is no Hook Score yet. The live checklist is in [PLAN.md](PLAN.md).
 
 Demo GIF: coming with the web app (M5). Live demo: coming with the deployment (M14).
 
@@ -32,8 +32,23 @@ Needs [uv](https://docs.astral.sh/uv/), GNU make and ffmpeg on PATH. On Windows,
 ```bash
 make setup                                  # uv workspace and pre-commit hooks
 make test                                   # full suite with the coverage floor
-uv run hooklab perceive path/to/video.mp4   # timeline of a video (M2)
+uv run hooklab fixtures                     # synthetic test videos (FFmpeg plus offline TTS)
+uv run hooklab perceive path/to/video.mp4   # timeline of a video, as JSON
 ```
+
+The first `perceive` downloads the pinned local models (Whisper small, RapidOCR, YuNet) once into the cache and verifies them; after that it runs offline on a CPU with no API keys. Set `HOOKLAB_ASR_MODEL=tiny` on slow machines.
+
+## Perception (M2)
+
+`hooklab perceive` validates the upload (extension, magic bytes, ffprobe, 3 min and 200 MB caps), normalizes it to a 720p, 30 fps proxy with 16 kHz mono audio, then measures:
+
+* shot cuts and motion over the whole video;
+* speech with word timestamps (faster-whisper, Hindi and Urdu merged for Hinglish, a no speech filter and alignment to the waveform; Sarvam is an optional adapter);
+* on-screen text with Latin and Devanagari recognizers, its size, contrast and whether it sits under the platform's own buttons;
+* face presence only (no recognition, no identity);
+* loudness, leading silence and the level ramp.
+
+The result is a `timeline.json` with ten 0.5 s windows over the first 5 s, dead moments flagged, and evidence chips with stable IDs that later explanations must cite. Schema: [docs/schemas/timeline.schema.json](docs/schemas/timeline.schema.json) (`uv run hooklab schema --write`). Stages that need a missing engine are marked degraded or skipped, never silently faked. Stage wall times: [evals/results/perception_timings.md](evals/results/perception_timings.md). OCR engine choice: [ADR 0003](docs/adr/0003-ocr-engine.md), from [evals/results/ocr_benchmark.md](evals/results/ocr_benchmark.md).
 
 `make help` lists every target. Targets for milestones that are not built yet exit with an error that names the milestone.
 
