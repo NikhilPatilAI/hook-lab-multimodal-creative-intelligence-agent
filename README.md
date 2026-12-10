@@ -4,9 +4,9 @@
 
 Hook Lab predicts the share of viewers who keep watching a Reel or YouTube Short past the first 5 seconds, shows where in those seconds they are likely to drop and why, and recommends only the edits its model has re-scored and verified. Built Hinglish first, for Indian creators, small agencies and D2C brands.
 
-> **Status:** early build. The scaffold (M0), competitor research (M1), the perception pipeline (M2) and the API with its Postgres job queue (M4) are done. There is no trained model yet (M3 waits on the training data's licence check), so reports carry no Hook Score yet and say so. The live checklist is in [PLAN.md](PLAN.md).
+> **Status:** early build. The scaffold (M0), competitor research (M1), the perception pipeline (M2), the API with its Postgres job queue (M4) and the web app (M5) are done; `make demo` with Docker is still to be run. There is no trained model yet (M3 waits on the training data's licence check), so reports carry no Hook Score yet and say so. The live checklist is in [PLAN.md](PLAN.md).
 
-Demo GIF: coming with the web app (M5). Live demo: coming with the deployment (M14).
+Live demo: coming with the deployment (M14).
 
 ## What makes it different
 
@@ -63,6 +63,20 @@ uv run python scripts/api_roundtrip.py tests/fixtures/generated/hindi_text.mp4
 
 Measured on a CPU laptop with the real engines: [evals/results/api_roundtrip.md](evals/results/api_roundtrip.md). Design and failure handling: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [ADR 0006](docs/adr/0006-postgres-queue-and-report-store.md).
 
+## Web app (M5)
+
+Sign up, drop a Reel or Short, watch each analysis stage finish live, then open a report: the video with captions, a half-second timeline of the first 5 s you can tap to jump, the safe area for text, and every finding with its timestamp. `/science` shows only numbers read from `evals/results/`. Shape and session handling: [ADR 0007](docs/adr/0007-web-app.md); details in [apps/web/README.md](apps/web/README.md).
+
+```bash
+make web-install     # once
+make dev             # API, as above, with HOOKLAB_DATABASE_URL set
+make worker          # second terminal
+make web             # third terminal: http://127.0.0.1:3000
+make e2e             # Playwright smoke test against the running stack
+```
+
+`make demo` (everything in Docker Compose on a fresh machine) is not run yet: the dev laptop has no Docker.
+
 `make help` lists every target. Targets for milestones that are not built yet exit with an error that names the milestone.
 
 ## Repository layout
@@ -70,7 +84,7 @@ Measured on a CPU laptop with the real engines: [evals/results/api_roundtrip.md]
 ```text
 apps/api            FastAPI service            apps/worker      Postgres queue workers
 apps/scorer         model inference (M6)       apps/mcp_server  MCP server (M8)
-apps/web            Next.js app (M5)           packages/hooklab_core  shared library and CLI
+apps/web            Next.js web app                  packages/hooklab_core  shared library and CLI
 ml/                 data, training, eval (M3)  evals/           red team, scenarios, results
 infra/              Dockerfiles, Bicep, SQL    docs/            spec, ADRs, cards, research
 ```

@@ -8,6 +8,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from hooklab_core.report import Report
+
 
 class SignupIn(BaseModel):
     email: str = Field(max_length=320)
@@ -78,3 +80,21 @@ class DoneEventOut(BaseModel):
 class Problem(BaseModel):
     detail: str
     code: str | None = None
+
+
+class ReportOut(BaseModel):
+    id: uuid.UUID
+    video_id: uuid.UUID
+    job_id: uuid.UUID
+    created_at: datetime
+    report: Report
+
+
+class ReportSummaryOut(BaseModel):
+    id: uuid.UUID
+    video_id: uuid.UUID
+    filename: str
+    duration_s: float
+    created_at: datetime
+    score_status: str
+    dead_windows: int = Field(description="Half second windows in the first 5 s with nothing on.")

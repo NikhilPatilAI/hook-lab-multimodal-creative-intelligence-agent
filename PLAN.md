@@ -4,8 +4,8 @@ Spec: `docs/BUILD_PROMPT.md`. Rules: `AGENTS.md`. Milestones run in order; a box
 
 ## Current state / Next step
 
-* **State (2026-12-09):** M0, M1, M2 and M4 done, except M4's scores (blocked on M3). Upload over HTTP to a stored report works with the real engines: 41.2 s from upload to report, 2.5 s on re-upload from the Postgres stage cache (`evals/results/api_roundtrip.md`). Reports say the score is unavailable until a trained model exists.
-* **Next step:** M5 web app, built against the M4 API. It opens with 2 or 3 live visual directions for Nikhil to pick (open decision below); the build follows his pick. M3 starts the moment Nikhil clears the SnapUGC terms. Local runs need `HOOKLAB_DATABASE_URL` at 127.0.0.1 and the WSL Postgres keepalive.
+* **State (2026-12-10):** M0, M1, M2, M4 and M5 done, except M4's scores (blocked on M3) and M5's `make demo` (blocked on Docker). The web app runs end to end on the real stack: sign up, upload, live stages, report with a synced player, `/science`; the Playwright smoke test passes against the running API, worker and web app (`make e2e`). Glassmorphism UI, English copy (ADR 0007).
+* **Next step:** the critical path is M3, which waits on Nikhil clearing the SnapUGC terms: without its retention labels M6 has nothing to train and M7 nothing to filter by. Unblocked meanwhile: M8's MCP server and agent graph on recorded responses, and the M5 Docker Compose demo once Docker is installed. Local runs need `HOOKLAB_DATABASE_URL` at 127.0.0.1, the WSL Postgres keepalive, `make dev`, `make worker` and `make web`.
 
 ## Blocked on Nikhil
 
@@ -17,7 +17,6 @@ Spec: `docs/BUILD_PROMPT.md`. Rules: `AGENTS.md`. Milestones run in order; a box
 
 ## Open decisions
 
-* Visual direction for M5: the spec asks for a dark editorial lab look. Before building, show 2 or 3 live directions and let Nikhil pick.
 * Licence for the repo (none yet, so all rights reserved). Vendored Noto fonts keep their OFL licence.
 * Commit trailers: commits currently carry a co-author trailer; strip them before the first push if Nikhil prefers plain commits.
 
@@ -89,8 +88,11 @@ DoD: an upload through the API produces a full Hook X-Ray report with Tier 0 and
 
 DoD: `make demo` on a fresh machine gives a working product end to end on CPU, and the Playwright smoke test passes.
 
-* [ ] Landing, upload with live progress, report with synced timeline and evidence chips, `/science`
-* [ ] README and resume bullets updated with real numbers
+* [x] Landing, upload with live progress, report with synced timeline and evidence chips, `/science` (glassmorphism, English UI, decided by Nikhil 2026-12-09; ADR 0007)
+* [x] API additions: `GET /v1/reports`, report envelope with ids, `GET /v1/videos/{id}/file` with Range; OpenAPI export with a drift test
+* [x] Unit tests (Vitest) for findings, captions, upload checks, stage progress, proxy allow-lists; Playwright smoke test passing on the real stack
+* [x] README and resume bullets updated with real numbers (`docs/RESUME_BULLETS.md`, model numbers stay `[X]` until M3)
+* [ ] TODO(blocked: Docker): `make demo` with Docker Compose in DEMO_MODE on a fresh machine, seeding a demo account and sample reports (`make seed`)
 
 ### M6. Tier 2, ensemble, calibration, OOD
 

@@ -47,6 +47,27 @@ Locked by `uv.lock`, regenerated 2026-12-09 with `make versions`.
 | ffmpeg / ffprobe | 8.0.1 local (gyan.dev full build); Ubuntu 24.04 apt in CI | 2026-12-09 | local `ffmpeg -version` |
 | GNU make | 4.4.1 local (winget `ezwinports.make`) | 2026-12-09 | winget |
 
+## Web app (npm, `apps/web`)
+
+Exact pins in `apps/web/package.json` and `package-lock.json`. Checked against npm on 2026-12-09.
+
+| Package | Version | Notes |
+| --- | --- | --- |
+| Node.js | 22.23.2 local | npm 11.5.1 |
+| next | 16.5.1 | App Router; `eslint-config-next` 16.5.1 (flat config) |
+| react, react-dom | 19.3.1 | |
+| typescript | 5.9.3 | 7.0.2 is latest, but openapi-typescript 7 needs ^5 and eslint-config-next needs <6.1 (ADR 0007) |
+| eslint | 9.39.5 | 10 is latest, but the import, jsx-a11y and react plugins in eslint-config-next do not support it yet |
+| tailwindcss, @tailwindcss/postcss | 4.3.5 | |
+| openapi-typescript | 7.13.0 | generates `src/lib/api/schema.d.ts` from `openapi.json` |
+| openapi-fetch | 0.17.0 | typed client |
+| vitest | 5.1.2 | unit tests; needs the `@rolldown/binding-*` optional deps recorded in the lockfile |
+| @playwright/test | 1.65.2 | smoke test runs in the Edge that ships with Windows (`channel: msedge`) |
+| geist | 1.9.2 | self-hosted Geist Sans and Mono |
+| lucide-react | 1.89.0 | icons |
+| clsx, tailwind-merge, class-variance-authority | 2.1.1, 3.7.3, 0.7.1 | shadcn-style class helpers |
+| server-only | 0.0.1 | keeps session and config modules out of client bundles |
+
 ## Containers and CI
 
 | Item | Version | Checked | Source |

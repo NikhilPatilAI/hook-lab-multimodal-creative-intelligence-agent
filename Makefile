@@ -10,7 +10,7 @@ N ?= 2000
 .DEFAULT_GOAL := help
 
 .PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check \
-	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval redteam seed deploy
+	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval redteam seed deploy 	web-install web web-build web-check e2e openapi sample-report
 
 help: ## List every target
 	@$(RUN) python scripts/make_help.py Makefile
@@ -59,8 +59,29 @@ perceive: ## Print the timeline of a video: make perceive VIDEO=path/to/video.mp
 versions: ## Regenerate the locked version table in docs/VERSIONS.md
 	$(RUN) python scripts/gen_versions.py
 
-demo: ## Start everything in DEMO_MODE with Docker Compose (M5)
-	@$(RUN) python scripts/milestone_gate.py M5 demo
+web-install: ## Install the web app's npm dependencies (apps/web)
+	npm --prefix apps/web ci
+
+web: ## Web app dev server on http://127.0.0.1:3000 (run make dev and make worker beside it)
+	npm --prefix apps/web run dev
+
+web-build: ## Production build of the web app
+	npm --prefix apps/web run build
+
+web-check: ## Web lint, typecheck and unit tests
+	npm --prefix apps/web run lint && npm --prefix apps/web run typecheck && npm --prefix apps/web test
+
+e2e: ## Playwright smoke test against the running API, worker and web app
+	npm --prefix apps/web run e2e
+
+openapi: ## Export the API schema and regenerate the typed web client
+	$(RUN) python scripts/export_openapi.py && npm --prefix apps/web run gen:api
+
+sample-report: ## Regenerate the landing page sample report from the slow_start fixture
+	$(RUN) python scripts/export_sample_report.py
+
+demo: ## Start everything in DEMO_MODE with Docker Compose. TODO(blocked: no Docker on the dev machine)
+	@$(RUN) python scripts/milestone_gate.py "M5 (blocked: needs Docker)" demo
 
 data: ## Download a SnapUGC subset: make data N=2000 (M3)
 	@$(RUN) python scripts/milestone_gate.py M3 data
@@ -80,8 +101,8 @@ eval: ## Metrics with bootstrap CIs, writes evals/results and RESULTS.md (M3)
 redteam: ## Prompt injection and score manipulation suite (M11)
 	@$(RUN) python scripts/milestone_gate.py M11 redteam
 
-seed: ## Seed the demo account and sample reports (M5)
-	@$(RUN) python scripts/milestone_gate.py M5 seed
+seed: ## Seed the demo account and sample reports, part of make demo. TODO(blocked: Docker)
+	@$(RUN) python scripts/milestone_gate.py "M5 (blocked: needs Docker)" seed
 
 deploy: ## Deploy to Azure Container Apps (M14)
 	@$(RUN) python scripts/milestone_gate.py M14 deploy

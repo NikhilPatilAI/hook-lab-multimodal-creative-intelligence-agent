@@ -222,13 +222,75 @@ def insert_report(
     return report_id
 
 
-def get_report(
-    engine: Engine, workspace_id: uuid.UUID, report_id: uuid.UUID
-) -> dict[str, Any] | None:
+@dataclass(frozen=True, slots=True)
+class ReportRow:
+    id: uuid.UUID
+    video_id: uuid.UUID
+    job_id: uuid.UUID
+    created_at: datetime
+    payload: dict[str, Any]
+
+
+@dataclass(frozen=True, slots=True)
+class ReportSummary:
+    id: uuid.UUID
+    video_id: uuid.UUID
+    filename: str
+    duration_s: float
+    created_at: datetime
+    score_status: str
+    dead_windows: int
+
+
+def get_report(engine: Engine, workspace_id: uuid.UUID, report_id: uuid.UUID) -> ReportRow | None:
     with engine.connect() as conn:
-        payload = conn.execute(
-            select(reports.c.payload).where(
-                reports.c.id == report_id, reports.c.workspace_id == workspace_id
+        row = conn.execute(
+            select(
+                reports.c.id,
+                reports.c.video_id,
+                reports.c.job_id,
+                reports.c.created_at,
+                reports.c.payload,
+            ).where(reports.c.id == report_id, reports.c.workspace_id == workspace_id)
+        ).one_or_none()
+    if row is None:
+        return None
+    return ReportRow(
+        id=row.id,
+        video_id=row.video_id,
+        job_id=row.job_id,
+        created_at=row.created_at,
+        payload=dict(row.payload),
+    )
+
+
+def list_reports(engine: Engine, workspace_id: uuid.UUID, limit: int = 50) -> list[ReportSummary]:
+    """The workspace's newest reports first, with what a list row shows."""
+    with engine.connect() as conn:
+        rows = conn.execute(
+            select(
+                reports.c.id,
+                reports.c.video_id,
+                videos.c.filename,
+                videos.c.duration_s,
+                reports.c.created_at,
+                reports.c.payload["score"]["status"].astext.label("score_status"),
+                reports.c.payload["timeline"]["windows"].label("windows"),
             )
-        ).scalar_one_or_none()
-    return None if payload is None else dict(payload)
+            .join(videos, videos.c.id == reports.c.video_id)
+            .where(reports.c.workspace_id == workspace_id)
+            .order_by(reports.c.created_at.desc())
+            .limit(limit)
+        ).all()
+    return [
+        ReportSummary(
+            id=row.id,
+            video_id=row.video_id,
+            filename=row.filename,
+            duration_s=row.duration_s,
+            created_at=row.created_at,
+            score_status=row.score_status or "unavailable",
+            dead_windows=sum(1 for w in (row.windows or []) if w.get("dead")),
+        )
+        for row in rows
+    ]

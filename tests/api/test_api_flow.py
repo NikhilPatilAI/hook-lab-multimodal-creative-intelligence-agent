@@ -130,7 +130,11 @@ def test_upload_to_report_with_live_progress_and_a_cached_reupload(
     )
     assert [e.get("event") for e in resumed] == ["stage", "done"]
 
-    report = client.get(f"/v1/reports/{job['report_id']}", headers=auth).json()
+    envelope = client.get(f"/v1/reports/{job['report_id']}", headers=auth).json()
+    assert envelope["id"] == job["report_id"]
+    assert envelope["video_id"] == first["video_id"]
+    assert envelope["job_id"] == first["job_id"]
+    report = envelope["report"]
     assert report["score"]["status"] == "unavailable"
     assert report["score"]["hold_rate_5s"] is None
     assert report["timeline"]["video"]["filename"] == "hook.mp4"
@@ -141,7 +145,7 @@ def test_upload_to_report_with_live_progress_and_a_cached_reupload(
     assert second["reused_video"] is True
     assert worker.run_once()
     again = client.get(f"/v1/jobs/{second['job_id']}", headers=auth).json()
-    cached = client.get(f"/v1/reports/{again['report_id']}", headers=auth).json()
+    cached = client.get(f"/v1/reports/{again['report_id']}", headers=auth).json()["report"]
     assert {s["name"] for s in cached["timeline"]["stages"] if s["cached"]} >= {
         "visual",
         "audio",
@@ -164,6 +168,7 @@ def test_another_workspace_sees_nothing(client: TestClient, worker: Worker, clip
         f"/v1/jobs/{upload['job_id']}/events",
         f"/v1/reports/{report_id}",
         f"/v1/videos/{upload['video_id']}",
+        f"/v1/videos/{upload['video_id']}/file",
     ):
         assert client.get(url, headers=stranger).status_code == 404, url
     assert client.get(f"/v1/jobs/{uuid.uuid4()}", headers=owner).status_code == 404
@@ -228,3 +233,39 @@ def test_readyz_checks_database_and_storage(client: TestClient) -> None:
     response = client.get("/readyz")
     assert response.status_code == 200
     assert response.json() == {"status": "ready", "checks": {"database": "ok", "storage": "ok"}}
+
+
+def test_video_file_streams_with_range(client: TestClient, worker: Worker, clip: Path) -> None:
+    auth = _signup(client, "player@example.com")
+    upload = _upload(client, auth, clip, name="My Hook.mp4")
+    url = f"/v1/videos/{upload['video_id']}/file"
+    whole = client.get(url, headers=auth)
+    assert whole.status_code == 200
+    assert whole.headers["content-type"] == "video/mp4"
+    assert whole.headers["accept-ranges"] == "bytes"
+    assert whole.headers["x-content-type-options"] == "nosniff"
+    assert whole.headers["cache-control"] == "private, max-age=3600"
+    assert whole.content == clip.read_bytes()
+    part = client.get(url, headers={**auth, "Range": "bytes=0-99"})
+    assert part.status_code == 206
+    assert part.content == clip.read_bytes()[:100]
+    assert part.headers["content-range"].startswith("bytes 0-99/")
+    assert client.get(url).status_code == 401
+
+
+def test_reports_list_newest_first(client: TestClient, worker: Worker, clip: Path) -> None:
+    auth = _signup(client, "lister@example.com")
+    assert client.get("/v1/reports", headers=auth).json() == []
+    upload = _upload(client, auth, clip, name="first.mp4")
+    assert worker.run_once()
+    listed = client.get("/v1/reports", headers=auth).json()
+    assert len(listed) == 1
+    item = listed[0]
+    assert item["video_id"] == upload["video_id"]
+    assert item["filename"] == "first.mp4"
+    assert item["duration_s"] > 0
+    report = client.get(f"/v1/reports/{item['id']}", headers=auth).json()["report"]
+    assert item["dead_windows"] == sum(1 for w in report["timeline"]["windows"] if w["dead"])
+    assert item["score_status"] == "unavailable"
+    stranger = _signup(client, "nosy@example.com")
+    assert client.get("/v1/reports", headers=stranger).json() == []

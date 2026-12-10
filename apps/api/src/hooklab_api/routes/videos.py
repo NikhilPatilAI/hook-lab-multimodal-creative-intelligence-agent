@@ -17,19 +17,20 @@ from typing import Annotated, Final
 
 from fastapi import APIRouter, HTTPException, Query, Request, status
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from hooklab_api.schemas import UploadOut, VideoOut
 from hooklab_api.security import PrincipalDep
 from hooklab_api.state import DbDep
 from hooklab_core.db import repo
 from hooklab_core.media.validate import ALLOWED_EXTENSIONS, UploadRejected, validate_upload
-from hooklab_core.storage import video_key
+from hooklab_core.storage import StorageError, video_key
 
 router = APIRouter(tags=["videos"])
 
 _TYPE_CODES: Final = frozenset({"bad_extension", "bad_magic", "container_mismatch"})
 _SIZE_CODES: Final = frozenset({"too_large"})
+_MEDIA_TYPES: Final = {".mp4": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm"}
 _BODY: Final = {
     "required": True,
     "content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}},
@@ -143,4 +144,26 @@ async def get_video(video_id: uuid.UUID, principal: PrincipalDep, db: DbDep) -> 
         size_bytes=video.size_bytes,
         duration_s=video.duration_s,
         created_at=video.created_at,
+    )
+
+
+@router.get(
+    "/v1/videos/{video_id}/file",
+    response_class=FileResponse,
+    description="The uploaded file itself, for the report player. Supports HTTP Range requests.",
+)
+async def get_video_file(video_id: uuid.UUID, principal: PrincipalDep, db: DbDep) -> FileResponse:
+    video = await run_in_threadpool(repo.get_video, db.engine, principal.workspace_id, video_id)
+    if video is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such video.")
+    try:
+        with db.storage.local_path(video.storage_key) as path:
+            local = path
+    except StorageError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "The video file is gone.") from None
+    return FileResponse(
+        local,
+        media_type=_MEDIA_TYPES.get(local.suffix.lower(), "application/octet-stream"),
+        content_disposition_type="inline",
+        headers={"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"},
     )

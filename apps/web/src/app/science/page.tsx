@@ -1,0 +1,112 @@
+import type { Metadata } from "next";
+
+import { results } from "@/lib/results";
+
+export const metadata: Metadata = { title: "Science" };
+export const dynamic = "force-dynamic";
+
+const TBD = "TBD (run make eval)";
+
+const CLAIMS = [
+  { claim: "The Hook Score ranks videos by their 5 second hold", metric: "Spearman rank correlation on held-out videos, with a 95% bootstrap interval" },
+  { claim: "The Hook Score is close in absolute terms", metric: "Pearson correlation and RMSE on held-out videos" },
+  { claim: "It beats simply asking an LLM", metric: "Zero-shot LLM baseline on the same split" },
+  { claim: "It beats a naive guess", metric: "Training-median and metadata-only baselines" },
+];
+
+const KINDS: [string, string][] = [["latin", "English"], ["devanagari", "Devanagari"], ["hinglish", "Roman Hinglish"], ["mixed", "Mixed"], ["all", "All"]];
+
+function Panel({ title, source, children }: { title: string; source: string; children: React.ReactNode }) {
+  return (
+    <section className="glass rounded-[2rem] p-6 sm:p-8" aria-label={title}>
+      <h2 className="text-xl font-semibold tracking-[-0.02em]">{title}</h2>
+      <div className="mt-4">{children}</div>
+      <p className="mt-5 text-[12px] text-ink-3">Source: <code className="font-mono">{source}</code></p>
+    </section>
+  );
+}
+
+export default async function SciencePage() {
+  const [ocr, timings, roundtrip, hook] = await Promise.all([results.ocr(), results.timings(), results.roundtrip(), results.hookScore()]);
+  const chosen = ocr?.engines["rapidocr-dual"];
+  return (
+    <div className="mx-auto mt-14 max-w-4xl px-4 sm:mt-20">
+      <h1 className="text-[clamp(2.2rem,6vw,3.5rem)] font-bold leading-[1.03] tracking-[-0.04em]">The science, measured</h1>
+      <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-ink-2">
+        Every number here is read from an evaluation file in the repository. Where a number does not exist yet, this page says so instead of guessing.
+      </p>
+
+      <div className="mt-10 grid gap-5">
+        <Panel title="Hook Score accuracy" source="evals/results/hook_score.json">
+          {hook === null && (
+            <p className="mb-4 max-w-[75ch] rounded-2xl bg-[#fff2d6] px-4 py-3 text-sm text-[#7a4b00]">
+              No score model has been trained yet. Training waits on the licence check of its dataset, so every accuracy number below is still to be measured.
+            </p>
+          )}
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[520px] text-left text-[14px]">
+              <thead className="text-ink-3"><tr><th className="pb-2 pr-4 font-medium">What we want to claim</th><th className="pb-2 pr-4 font-medium">How it is measured</th><th className="pb-2 font-medium">Value</th></tr></thead>
+              <tbody className="divide-y divide-white/70">
+                {CLAIMS.map((c) => (
+                  <tr key={c.claim}><td className="py-3 pr-4 font-medium">{c.claim}</td><td className="py-3 pr-4 text-ink-2">{c.metric}</td><td className="whitespace-nowrap py-3 font-mono text-[13px] text-ink-2">{TBD}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+
+        <Panel title="Reading on-screen text" source="evals/results/ocr_benchmark.json">
+          {ocr && chosen ? (
+            <>
+              <p className="max-w-[70ch] text-[15px] leading-relaxed text-ink-2">
+                {ocr.n_cases} synthetic 9:16 frames with known text, measured {ocr.date} on {ocr.machine}. Character error rate: lower is better.
+                Hook Lab uses <span className="font-semibold text-ink">rapidocr-dual</span> ({ocr.models["rapidocr-dual"]}).
+              </p>
+              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                {KINDS.map(([key, label]) => {
+                  const k = chosen.by_kind[key];
+                  return k ? (
+                    <div key={key} className="rounded-2xl bg-white/60 p-3.5">
+                      <p className="text-[12px] font-medium text-ink-3">{label}</p>
+                      <p className="mt-1 text-2xl font-bold tracking-[-0.03em] tabular-nums">{(k.mean_cer * 100).toFixed(1)}%</p>
+                      <p className="text-[12px] text-ink-3 tabular-nums">{Math.round(k.exact_match * 100)}% exact, n={k.n}</p>
+                    </div>
+                  ) : null;
+                })}
+              </div>
+              <p className="mt-3 text-[13px] text-ink-3 tabular-nums">Median {chosen.latency_s.median.toFixed(2)} s per frame, p90 {chosen.latency_s.p90.toFixed(2)} s.</p>
+            </>
+          ) : <p className="font-mono text-sm text-ink-2">{TBD}</p>}
+        </Panel>
+
+        <Panel title="Analysis speed" source="evals/results/perception_timings.json, evals/results/api_roundtrip.json">
+          {timings && roundtrip ? (
+            <div className="grid gap-2.5 sm:grid-cols-3">
+              <div className="rounded-2xl bg-white/60 p-4">
+                <p className="text-[12px] font-medium text-ink-3">Upload to finished report</p>
+                <p className="mt-1 text-3xl font-bold tracking-[-0.03em] tabular-nums">{roundtrip.first_upload.report_ready_s.toFixed(1)} s</p>
+                <p className="text-[12px] text-ink-3">{roundtrip.video}, {roundtrip.machine}</p>
+              </div>
+              <div className="rounded-2xl bg-white/60 p-4">
+                <p className="text-[12px] font-medium text-ink-3">Same file uploaded again</p>
+                <p className="mt-1 text-3xl font-bold tracking-[-0.03em] tabular-nums">{roundtrip.re_upload.report_ready_s.toFixed(1)} s</p>
+                <p className="text-[12px] text-ink-3">{roundtrip.re_upload.cached_stages.length} stages reused from cache</p>
+              </div>
+              <div className="rounded-2xl bg-white/60 p-4">
+                <p className="text-[12px] font-medium text-ink-3">Perception, median per video</p>
+                <p className="mt-1 text-3xl font-bold tracking-[-0.03em] tabular-nums">{timings.median_total_s.toFixed(1)} s</p>
+                <p className="text-[12px] text-ink-3">{timings.runs.length} test videos, CPU only, speech model {timings.asr_model}</p>
+              </div>
+            </div>
+          ) : <p className="font-mono text-sm text-ink-2">{TBD}</p>}
+        </Panel>
+
+        <Panel title="What the analysis is tested on" source="tests/fixtures (synthetic, generated by script)">
+          <p className="max-w-[70ch] text-[15px] leading-relaxed text-ink-2">
+            Every test video is synthetic: generated with FFmpeg and offline text to speech. No real person&apos;s video is used in tests. Faces are only detected as present, never recognised.
+          </p>
+        </Panel>
+      </div>
+    </div>
+  );
+}

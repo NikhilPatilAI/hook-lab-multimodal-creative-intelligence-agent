@@ -95,7 +95,9 @@ def test_upload_to_report_then_a_reupload_hits_the_cache(
     first = _job(runner.engine, first_job)
     assert first.status == "succeeded", first.last_error
     assert first.report_id is not None
-    payload = repo.get_report(runner.engine, ws, first.report_id)
+    row = repo.get_report(runner.engine, ws, first.report_id)
+    assert row is not None
+    payload = row.payload
     assert payload is not None
     report = Report.model_validate(payload)
     assert report.score.status == "unavailable"
@@ -122,7 +124,9 @@ def test_upload_to_report_then_a_reupload_hits_the_cache(
     second = _job(runner.engine, second_job)
     assert second.status == "succeeded"
     assert second.report_id is not None
-    again = Report.model_validate(repo.get_report(runner.engine, ws, second.report_id))
+    again_row = repo.get_report(runner.engine, ws, second.report_id)
+    assert again_row is not None
+    again = Report.model_validate(again_row.payload)
     cached = {s.name for s in again.timeline.stages if s.cached}
     assert {"visual", "audio", "keyframes", "asr"} <= cached
     assert ocr.calls == calls

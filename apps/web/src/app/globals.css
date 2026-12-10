@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-ink: #0e0f2c;
+  --color-ink-2: #34365a;
+  --color-ink-3: #565879;
+  --color-accent: #3b4cff;
+  --color-accent-deep: #2635e6;
+  --color-accent-soft: #e6e9ff;
+  --color-dead: #d92d43;
+  --color-dead-soft: #ffe3e7;
+  --color-live: #0d8f50;
+  --color-live-soft: #dcf6e8;
+  --color-unknown: #8a8ca8;
+
+  --radius-glass: 1.5rem;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: #eef0ff;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: rgb(59 76 255 / 0.35) transparent;
+    caret-color: var(--color-accent);
+    accent-color: var(--color-accent);
+  }
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 0.75rem;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* The colour field the glass floats over. Fixed, so panels refract it as the page scrolls. */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(60vmax 50vmax at 8% -6%, #b9c2ff 0%, transparent 60%),
+    radial-gradient(50vmax 45vmax at 100% 8%, #ffc4e4 0%, transparent 62%),
+    radial-gradient(55vmax 50vmax at 70% 105%, #bff3ff 0%, transparent 60%),
+    linear-gradient(180deg, #eef0ff 0%, #f5f0ff 100%);
+}
+.aurora i {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.75;
+  animation: drift 26s var(--ease-out-expo) infinite alternate;
+}
+.aurora i:nth-child(1) { width: 42vmax; height: 42vmax; left: -10vmax; top: 8vmax; background: #6d7bff; }
+.aurora i:nth-child(2) { width: 34vmax; height: 34vmax; right: -8vmax; top: -6vmax; background: #ff7cc0; animation-duration: 32s; }
+.aurora i:nth-child(3) { width: 38vmax; height: 38vmax; left: 35vmax; bottom: -18vmax; background: #4fd8ff; animation-duration: 38s; }
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(4vmax, 3vmax, 0) scale(1.08); }
+}
+
+@utility glass {
+  background: rgb(255 255 255 / 0.5);
+  border: 1px solid rgb(255 255 255 / 0.72);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    0 1px 2px rgb(30 24 90 / 0.06),
+    0 24px 60px -28px rgb(36 24 120 / 0.38);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+}
+@utility glass-strong {
+  background: rgb(255 255 255 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.85);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 1px 2px rgb(30 24 90 / 0.06),
+    0 30px 70px -30px rgb(36 24 120 / 0.42);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+}
+@utility glass-ink {
+  background: rgb(14 15 44 / 0.9);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 30px 70px -30px rgb(14 15 44 / 0.6);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora i { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-strong { background: rgb(255 255 255 / 0.92); }
+  .glass-ink { background: rgb(14 15 44 / 0.96); }
+}

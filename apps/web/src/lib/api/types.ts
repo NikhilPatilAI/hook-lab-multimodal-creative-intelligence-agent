@@ -1,0 +1,20 @@
+import type { components } from "./schema";
+
+type S = components["schemas"];
+
+type RawReport = S["ReportOut"]["report"];
+type RawScore = RawReport["score"];
+
+/**
+ * The report every screen renders. The 90% interval is widened to number[] because the
+ * OpenAPI tuple [lo, hi] reaches openapi-fetch as an array; screens read both ends defensively.
+ */
+export type ScoreResult = Omit<RawScore, "interval_90"> & { interval_90?: number[] | null };
+export type Report = Omit<RawReport, "score"> & { score: ScoreResult };
+export type ReportOut = S["ReportOut"];
+export type ReportSummary = S["ReportSummaryOut"];
+export type Timeline = S["Timeline"];
+export type Window = S["Window"];
+export type Evidence = S["Evidence"];
+export type UploadOut = S["UploadOut"];
+export type TokenOut = S["TokenOut"];

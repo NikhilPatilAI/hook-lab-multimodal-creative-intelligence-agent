@@ -77,17 +77,27 @@ class Worker:
         done = threading.Event()
         beat = threading.Thread(target=self._beat, args=(job.id, done), daemon=True)
         beat.start()
+
+        def stop_beat() -> None:
+            # Stop heartbeats before the final write, so a beat that lands after the job left
+            # "running" is never reported as a lost lock. The final write still checks the lock.
+            done.set()
+            beat.join(timeout=5)
+
         try:
             report = self.runner.analyse(job)
         except PermanentJobError as exc:
+            stop_beat()
             self.queue.fail(job.id, self.worker_id, str(exc), retryable=False)
             log.warning("job %s: failed, not retrying: %s", job.id, exc)
         except Exception as exc:
+            stop_beat()
             status = self.queue.fail(
                 job.id, self.worker_id, f"{type(exc).__name__}: {exc}", retryable=True
             )
             log.exception("job %s: error, now %s", job.id, status)
         else:
+            stop_beat()
             saved = self.queue.succeed_with(job.id, self.worker_id, self.runner.saver(job, report))
             if saved is None:
                 log.warning("job %s: finished after losing the lock; result discarded", job.id)
@@ -96,8 +106,7 @@ class Worker:
                     "job %s: report %s in %.1f s", job.id, saved, time.perf_counter() - started
                 )
         finally:
-            done.set()
-            beat.join(timeout=5)
+            stop_beat()
         return True
 
     def run_forever(self) -> None:

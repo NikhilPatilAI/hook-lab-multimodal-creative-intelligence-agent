@@ -6,7 +6,8 @@ What is built today is marked (built). Everything else is the planned shape from
 
 ```mermaid
 flowchart LR
-    web["web (Next.js, M5)"] -->|HTTPS, bearer token| api
+    browser["browser"] -->|"httpOnly session cookie"| web
+    web["web (Next.js, built)"] -->|HTTPS, bearer token| api
     mcp["mcp (M8)"] --> api
     api["api (FastAPI, built)"] -->|jobs, events, reports| pg[("Postgres 16 + pgvector (built)")]
     api -->|uploads| store[("object storage: local (built), Azure Blob (M14)")]
@@ -17,6 +18,7 @@ flowchart LR
 
 * **Postgres is the queue, the stage cache, the report store and the accounts** (non-negotiable 11). No broker.
 * **api** never runs a model. It validates uploads, stores them, queues a job and streams progress.
+* **web** holds no data. Server actions sign in and keep the API token in an httpOnly cookie; a streaming proxy (`/api/hl/...`) adds the bearer token for the calls the browser makes itself: the raw upload, Server-Sent Events and the video file with Range requests ([ADR 0007](adr/0007-web-app.md)).
 * **worker** runs one job at a time (perception already uses every core), with the engines loaded once per process. Add workers to scale; `SKIP LOCKED` keeps them off each other's jobs.
 
 ## One job
