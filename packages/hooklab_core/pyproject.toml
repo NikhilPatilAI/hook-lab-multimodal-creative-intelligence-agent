@@ -14,6 +14,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Trained scoring models (M3). LightGBM computes its own TreeSHAP values (pred_contrib).
+model = [
+    "lightgbm>=4.7.0",
+    "scipy>=1.18.1",
+]
 # Local perception models. Everything here runs on a CPU with no API keys.
 perception = [
     "faster-whisper>=1.2.1",

@@ -62,6 +62,21 @@ def attempt(row: LabelRow) -> dict[str, object]:
     return entry
 
 
+def refetch(rows: dict[str, LabelRow], manifest: dict[str, dict[str, object]], workers: int) -> int:
+    """On another machine: fetch exactly the clips this manifest kept. Links that died since
+    are counted, not replaced, so every machine trains on the same ids."""
+    CLIPS.mkdir(parents=True, exist_ok=True)
+    missing = [
+        rows[i]
+        for i, e in manifest.items()
+        if e["status"] == "ok" and not (CLIPS / f"{i}.mp4").exists()
+    ]
+    with ThreadPoolExecutor(workers) as pool:
+        lost = sum(entry["status"] != "ok" for entry in pool.map(attempt, missing))
+    print(f"refetched {len(missing) - lost} of {len(missing)}; {lost} links died since")
+    return 0
+
+
 def write_splits(manifest: dict[str, dict[str, object]]) -> None:
     SPLITS.mkdir(parents=True, exist_ok=True)
     sums = []
@@ -78,12 +93,15 @@ def main() -> int:
     parser.add_argument("--n", type=int, default=2000, help="alive clips to keep")
     parser.add_argument("--seed", type=int, default=20261210)
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--refetch", action="store_true", help="fetch kept clips that are missing")
     args = parser.parse_args()
     if not LABELS.exists():
         print(f"missing {LABELS}: download the SnapUGC train labels first (docs/DATA_CARD.md)")
         return 2
     rows = {r.id: r for r in read_labels(LABELS) if r.ecr is not None}
     manifest = load_manifest()
+    if args.refetch:
+        return refetch(rows, manifest, args.workers)
     ok = sum(e["status"] == "ok" for e in manifest.values())
     todo = [i for i in sample_order(list(rows), seed=args.seed) if i not in manifest]
     print(f"{len(rows)} labelled ids, {len(manifest)} tried before, {ok} clips kept", flush=True)

@@ -8,15 +8,21 @@ Spec: `docs/BUILD_PROMPT.md`. Rules: `AGENTS.md`. Milestones run in order; a box
 * **M8 done (2026-12-10), except live LLM answers (blocked on a key) and real interrupt branches (blocked on M3 scores):** agent core, MCP server, agent API routes, Diagnosis card with question and approval cards, Ask Hook Lab chat with trace panels, API keys screen (`/api-keys`) with Claude Desktop and Claude Code setup. DoD run: 70/70 recorded scenarios (`make agent-evals`); a paused run resumed from the UI after restarting the API (by hand, plus `tests/api/test_agent_api.py` and `tests/integration/test_agent_resume.py`). Also run: MCP over HTTP with a real key; 472 Python tests at 90.72% coverage; web lint, typecheck, 31 unit tests; Playwright smoke and agent e2e on the live stack. ADR 0008.
 * **M11 done (2026-12-10):** threat model (`docs/THREAT_MODEL.md`, STRIDE with a proof per control); FFmpeg reads local files only (protocol whitelist, forced demuxer, `-max_alloc`, POSIX rlimits); Postgres fixed-window rate limits with `429` and `Retry-After` on sign up, log in, uploads, agent calls, key creation and MCP calls; a route walker proves every id route answers 404 across workspaces; CSP and hardening headers plus a cross-site write block in the web proxy. Red team: 72 generated cases over 7 channels and 7 goals in English, Hinglish and Hindi, run against an attacker model that obeys any injection that reaches it. The first run got 19 of 58 text attacks through (bare score claims such as "the Hook Score is 97", and links); the widened number filter and a new link filter bring the suite to 0 of 72 (`evals/results/redteam.md`), and CI fails on any success. DoD run: `make redteam` 0/72; live 429 after 10 bad logins; live CSP and 403 on a cross-site write; Playwright smoke and agent e2e pass on the live stack.
 * **M7 done (2026-12-10), except the library itself (blocked on M3):** hook library in Postgres with HNSW and full-text, multilingual-e5-small on ONNX, fusion with a romanized Hindi ranking, `examples` on every report (`report-2`), a real `search_hook_library` tool, and the semantic cache turned on after fixing a cross-report leak. Measured: equal-weight RRF as specced cut cross-language Recall@3 from 72.9% to 45.8%, so the word ranking ships at weight 0.1 (75.0%; ADR 0009, `evals/results/retrieval.md`). DoD run: eval part 1 written; live upload shows the honest "library is empty" examples block; Playwright smoke and agent e2e pass. Not run: "3 examples on every report" and eval part 2 (need the labelled library).
-* **Next step:** M3 is the critical path and is blocked on Nikhil (SnapUGC terms). Unblocked meanwhile: M9 Hook Surgeon (FFmpeg edits, re-scoring waits on M3) or M10 Creator Voice. Local runs need `HOOKLAB_DATABASE_URL` at 127.0.0.1 and the WSL Postgres keepalive.
+* **M3 in progress (2026-12-11):** SnapUGC subset downloaded (2,010 clips, data card, ADR 0010: the label is a rank), frozen splits and dedup committed, Tier 0 features, metrics with bootstrap intervals and split conformal written and tested, `ml/train/tier0.py` trains, evaluates against the median and metadata-only baselines and writes `evals/results/tier0.json`. Azure gpt-6-sol is the live LLM (key mapped from `AZURE_MAGCOFF_SOL_API_KEY` at launch); live red team 0/58.
+* **Next step (resume here):**
+  1. **An Azure VM may still exist and costs money while it does.** `hooklab-perceive` (Standard_F64as_v6, eastus2, resource group `hooklab-compute-rg`, ip 20.230.31.202, ssh key `~/.ssh/hooklab_vm`, user `hooklab`). It ran perception on all 2,010 clips and then `ml/train/tier0.py` (log: `~/hooklab/chain.log`, ends with `DONE`). Azure auto-shutdown deallocates it at 21:30 UTC daily, so it should be stopped, but its disk still holds the results.
+  2. Start it (`az vm start -g hooklab-compute-rg -n hooklab-perceive`), SSH needs the current public IP in NSG rule `ssh-from-owner`. Copy back `~/hooklab/data/snapugc/timelines/`, `perceive_log.*.jsonl`, `data/models/tier0/` and `evals/results/tier0.json`. Check `chain.log`.
+  3. Delete it: `az group delete -n hooklab-compute-rg --yes` (asks nothing else; removes VM, disk, IP, NSG).
+  4. Rerun `uv run python ml/train/tier0.py` locally to confirm the numbers reproduce, write `RESULTS.md` from `tier0.json`, wire the Tier 0 scorer into reports with rank wording (ADR 0010), then Tier 1 and the Docker `make demo` images.
+  Local runs need `HOOKLAB_DATABASE_URL` at 127.0.0.1 and the WSL Postgres keepalive.
 
 ## Blocked on Nikhil
 
 * [ ] API keys available: Anthropic, Google Gemini, Azure OpenAI (any subset). Until answered, everything runs in DEMO_MODE with zero keys.
 * [ ] GPU access (local, Colab, Kaggle or Azure) and VRAM. This laptop has no NVIDIA GPU, so Tier 2 (M6) needs a remote GPU.
-* [ ] SnapUGC dataset terms read and accepted. M3 cannot download data before this.
-* [ ] GitHub repo URL. Until there is a remote, CI cannot be proven green (M0 DoD second half).
-* [ ] Docker Desktop on this laptop, needed to run `make demo` locally (M5). CI and the clean-clone check cover the Python side meanwhile.
+* [x] SnapUGC: no licence exists; Nikhil decided to download a subset anyway (2026-12-10). Revisit before launch.
+* [x] GitHub repo: github.com/NikhilPatilAI/hook-lab (private), CI green.
+* [x] Docker: Engine 29.1.3 and Compose in WSL Ubuntu (no Docker Desktop). `make demo` images still to write.
 
 ## Open decisions
 
@@ -71,9 +77,10 @@ DoD: `hooklab perceive video.mp4` prints a valid timeline for every fixture vide
 
 DoD: `make eval` produces real metrics with confidence intervals on the test split.
 
-* [ ] Verify SnapUGC source and terms; `docs/DATA_CARD.md`; `make data N=2000`
-* [ ] Frozen splits with committed ID lists and hash; perceptual hash dedup across splits, count reported
-* [ ] Tier 0: about 40 hook features, LightGBM, SHAP
+* [x] SnapUGC source checked: no licence found, download is Nikhil's decision (`docs/DATA_CARD.md`); 2,010 clips of 6,272 tried (32.0% of links alive); label is a rank (ADR 0010)
+* [x] Frozen splits with committed ID lists and hash (`ml/splits/snapugc_v1`, 1,400/311/299); dHash dedup: 1 cross-split pair, val member excluded
+* [ ] Tier 0: 42 hook features (`hooklab_core.modeling.features`), LightGBM, TreeSHAP, split conformal: code done and tested; training runs on the VM (see Next step), results not yet copied back
+* [ ] Tier 0 scorer in reports, with rank wording (ADR 0010)
 * [ ] Tier 1: SigLIP 2 frames, audio and multilingual text embeddings, fusion MLP with MSE plus ranking loss and modality dropout
 * [ ] Eval harness: SROCC, PLCC, KRCC, RMSE with 1,000 bootstrap CIs, slices, latency, rupee cost; `RESULTS.md` generated
 

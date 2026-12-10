@@ -26,7 +26,7 @@ from typing import Final, Literal
 from urllib.parse import urlsplit
 
 from hooklab_core.config import Settings
-from hooklab_core.media.ffmpeg import run_tool
+from hooklab_core.media.ffmpeg import input_args, run_tool
 from hooklab_core.media.validate import UploadRejected, sniff_container, validate_upload
 
 Split = Literal["train", "val", "test"]
@@ -130,8 +130,9 @@ def fetch_clip(row: LabelRow, dest: Path, settings: Settings) -> float:
         original = Path(tmp) / "original.mp4"
         _download(row.url, original)
         with original.open("rb") as handle:
-            if sniff_container(handle.read(64)) is None:
-                raise ClipUnavailable("not a video container")
+            family = sniff_container(handle.read(64))
+        if family is None:
+            raise ClipUnavailable("not a video container")
         cut = Path(tmp) / "clip.mp4"
         try:
             run_tool(
@@ -140,8 +141,7 @@ def fetch_clip(row: LabelRow, dest: Path, settings: Settings) -> float:
                     "-nostdin",
                     "-loglevel",
                     "error",
-                    "-i",
-                    str(original),
+                    *input_args(original, family=family),
                     "-t",
                     f"{CLIP_SECONDS:g}",
                     "-map",

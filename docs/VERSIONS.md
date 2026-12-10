@@ -132,6 +132,17 @@ Every model file is fetched once into the cache (`HOOKLAB_CACHE_DIR`, default `%
 | piper-tts | 1.9.0 | 2026-12-09 | `synth` extra, fixtures only |
 | pillow | 13.0.0 | 2026-12-10 | `synth` extra; its wheel bundles raqm 0.11.0, FriBiDi 1.0.16 and HarfBuzz 14.5.0 (read from `PIL.features` on this laptop), used to draw shaped Devanagari captions |
 
+## Training and models (M3)
+
+| Item | Version | Checked | Notes |
+| --- | --- | --- | --- |
+| lightgbm | 4.7.0 | 2026-12-11 | `model` extra; TreeSHAP via `pred_contrib`, no `shap` package |
+| scipy | 1.18.1 | 2026-12-11 | `model` extra; Spearman, Pearson, Kendall |
+| Azure OpenAI deployment `gpt-6-sol` | model version 2026-09-22, API 2024-10-21 | 2026-12-10 | eastus2, $2 in and $10 out per 1M tokens (Azure retail prices API) |
+| astral-sh/setup-uv | v10.4.2 | 2026-12-10 | CI; no floating `v10` tag exists |
+| Docker Engine (WSL Ubuntu, apt) | 29.1.3, Compose 2.40.3 | 2026-12-10 | local `make demo` |
+| Azure VM for perception | Standard_F64as_v6, Ubuntu 24.04 | 2026-12-11 | eastus2, sponsorship credits, $4.371 per hour list |
+
 ## Benchmark only (never in the lock file)
 
 | Package | Version | Checked | Notes |

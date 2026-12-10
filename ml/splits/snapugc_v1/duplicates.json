@@ -1,0 +1,16 @@
+{
+  "method": "dHash of 3 keyframes (0, 2, 4 s), all within 6 bits",
+  "clips_hashed": 2010,
+  "clips_unreadable": 0,
+  "cross_split_pairs": [
+    [
+      "1588dab2c81b8ff5c0c7167954c6f3d6",
+      "train",
+      "7517f358f1145dffe8161d0d1956bf4a",
+      "val"
+    ]
+  ],
+  "excluded": [
+    "7517f358f1145dffe8161d0d1956bf4a"
+  ]
+}

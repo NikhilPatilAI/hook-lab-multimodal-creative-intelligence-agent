@@ -40,13 +40,18 @@ def ok_ids() -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--limit", type=int, default=0, help="stop after this many new clips")
+    parser.add_argument("--shard", type=int, default=0, help="this process's share (0 based)")
+    parser.add_argument("--shards", type=int, default=1, help="processes splitting the clips")
     args = parser.parse_args()
+    log_path = LOG if args.shards == 1 else LOG.with_suffix(f".{args.shard}.jsonl")
     settings = get_settings()
     engines = build_engines(settings)
     TIMELINES.mkdir(parents=True, exist_ok=True)
     done = 0
-    with LOG.open("a", encoding="utf-8", newline="\n") as log:
-        for video_id in ok_ids():
+    with log_path.open("a", encoding="utf-8", newline="\n") as log:
+        for index, video_id in enumerate(ok_ids()):
+            if index % args.shards != args.shard:
+                continue
             out = TIMELINES / f"{video_id}.json"
             clip = CLIPS / f"{video_id}.mp4"
             if out.exists() or not clip.exists():

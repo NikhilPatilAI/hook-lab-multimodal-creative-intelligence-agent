@@ -5,7 +5,7 @@ description = "Hook Lab: know whether your first 5 seconds will hold viewers, be
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "hooklab-core[perception,server,agent,llm]",
+    "hooklab-core[perception,server,agent,llm,model]",
     "hooklab-api",
     "hooklab-worker",
     "hooklab-mcp",
@@ -63,6 +63,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S311", "PT011"]
 "scripts/**" = ["T20"]
+"ml/**" = ["T20"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["hooklab_core", "hooklab_api", "hooklab_worker", "hooklab_mcp"]
@@ -84,7 +85,7 @@ plugins = ["pydantic.mypy"]
 
 # faster-whisper ships no type information; its two calls are wrapped and typed in asr.py.
 [[tool.mypy.overrides]]
-module = ["faster_whisper", "faster_whisper.*", "onnxruntime", "onnxruntime.*"]
+module = ["faster_whisper", "faster_whisper.*", "onnxruntime", "onnxruntime.*", "scipy", "scipy.*"]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]
