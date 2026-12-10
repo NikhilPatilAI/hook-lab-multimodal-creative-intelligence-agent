@@ -34,6 +34,9 @@ CallStatus = Literal["ok", "error", "budget"]
 PRICES_USD_PER_MTOK: Final[Mapping[str, tuple[float, float]]] = {
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-sonnet-5-5": (2.00, 10.00),
+    # Azure retail prices API, Global Standard, short context, effective 2026-09 (checked
+    # 2026-12-10, docs/VERSIONS.md). Long context costs more; Hook Lab prompts stay short.
+    "gpt-6-sol": (2.00, 10.00),
 }
 
 # Which tier each task uses (spec section 8).
@@ -145,8 +148,8 @@ class LiteLLMModel:
     """Live calls through LiteLLM. Each tier lists models in order; a model whose provider has no
     key is skipped, and a failing model falls through to the next.
 
-    TODO(blocked: keys): unit tested with a stub ``completion``; not yet run against a provider.
-    Sonnet 5.5 and Haiku 5.5 reject sampling parameters, so none are sent.
+    Run live against Azure AI Foundry ``gpt-6-sol`` (2026-12-10). Sonnet 5.5 and Haiku 5.5
+    reject sampling parameters, so none are sent to any provider.
     """
 
     def __init__(self, settings: Settings, completion: CompletionFn | None = None) -> None:
@@ -155,6 +158,13 @@ class LiteLLMModel:
             self._keys["anthropic"] = settings.anthropic_api_key.get_secret_value()
         if settings.gemini_api_key is not None:
             self._keys["gemini"] = settings.gemini_api_key.get_secret_value()
+        self._extra: dict[str, dict[str, str]] = {}
+        if settings.azure_api_key is not None and settings.azure_api_base:
+            self._keys["azure"] = settings.azure_api_key.get_secret_value()
+            self._extra["azure"] = {
+                "api_base": settings.azure_api_base,
+                "api_version": settings.azure_api_version,
+            }
         self._tiers: dict[Tier, list[str]] = {
             "cheap": [m for m in settings.llm_cheap_models if self._routable(m)],
             "strong": [m for m in settings.llm_strong_models if self._routable(m)],
@@ -187,6 +197,7 @@ class LiteLLMModel:
                     max_tokens=max_tokens,
                     api_key=self._keys[provider],
                     timeout=60,
+                    **self._extra.get(provider, {}),
                 )
                 usage = response["usage"]
                 return Completion(

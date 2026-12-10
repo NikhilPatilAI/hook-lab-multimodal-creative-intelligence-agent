@@ -94,12 +94,21 @@ class Settings(BaseSettings):
         default=None, description="Optional: unlocks live LLM calls through LiteLLM."
     )
     gemini_api_key: SecretStr | None = Field(default=None, description="Optional Gemini key.")
+    azure_api_key: SecretStr | None = Field(
+        default=None, description="Optional Azure AI Foundry key; needs azure_api_base too."
+    )
+    azure_api_base: str | None = Field(
+        default=None,
+        description="Azure AI Foundry resource endpoint, for example https://x.cognitiveservices.azure.com/.",
+    )
+    azure_api_version: str = Field(default="2024-10-21", description="Azure OpenAI API version.")
     llm_cheap_models: list[str] = Field(
-        default_factory=lambda: ["anthropic/claude-haiku-5-5"],
-        description="Cheap tier (classification, short checks), first that has a key wins.",
+        default_factory=lambda: ["azure/gpt-6-sol", "anthropic/claude-haiku-5-5"],
+        description="Cheap tier (classification, short checks), first that has a key wins. "
+        "An azure/ name is the deployment name on the Foundry resource.",
     )
     llm_strong_models: list[str] = Field(
-        default_factory=lambda: ["anthropic/claude-sonnet-5-5"],
+        default_factory=lambda: ["azure/gpt-6-sol", "anthropic/claude-sonnet-5-5"],
         description="Strong tier (diagnosis, chat answers, rewrites).",
     )
     usd_inr: float = Field(default=85.0, gt=0.0, description="FX rate for the rupee ledger.")

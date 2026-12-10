@@ -186,6 +186,53 @@ def test_litellm_falls_back_inside_the_tier_and_sends_no_sampling_params() -> No
     assert all("temperature" not in call and "top_p" not in call for call in seen)
 
 
+def test_azure_routes_only_with_a_key_and_an_endpoint() -> None:
+    models = ["azure/gpt-6-sol"]
+    keyless = _settings(azure_api_base="https://example.invalid/", llm_strong_models=models)
+    assert not LiteLLMModel(keyless).available
+    baseless = _settings(azure_api_key=SecretStr("k"), llm_strong_models=models)
+    assert not LiteLLMModel(baseless).available
+    both = _settings(
+        azure_api_key=SecretStr("k"),
+        azure_api_base="https://example.invalid/",
+        llm_strong_models=models,
+        llm_cheap_models=models,
+    )
+    assert LiteLLMModel(both).models_for("strong") == ["azure/gpt-6-sol"]
+
+
+def test_azure_call_carries_endpoint_version_and_key() -> None:
+    seen: list[dict[str, Any]] = []
+
+    def completion(**kwargs: Any) -> dict[str, Any]:
+        seen.append(kwargs)
+        return {
+            "choices": [{"message": {"content": "ok"}}],
+            "usage": {"prompt_tokens": 5, "completion_tokens": 2},
+        }
+
+    model = LiteLLMModel(
+        _settings(
+            azure_api_key=SecretStr("azure-test-key"),
+            azure_api_base="https://example.invalid/",
+            azure_api_version="2024-10-21",
+            llm_strong_models=["azure/gpt-6-sol"],
+        ),
+        completion=completion,
+    )
+    assert model.complete("chat", "strong", MSGS, 100).model == "azure/gpt-6-sol"
+    call = seen[0]
+    assert call["api_base"] == "https://example.invalid/"
+    assert call["api_version"] == "2024-10-21"
+    assert call["api_key"] == "azure-test-key"
+    assert "temperature" not in call
+
+
+def test_gpt_6_sol_cost_uses_the_azure_list_price() -> None:
+    # $2.00 in and $10.00 out per million tokens (Azure retail prices, Global Standard).
+    assert cost_inr("azure/gpt-6-sol", 1_000_000, 100_000, usd_inr=85.0) == pytest.approx(255.0)
+
+
 def test_litellm_failure_everywhere_is_reported() -> None:
     def completion(**_kwargs: Any) -> dict[str, Any]:
         raise ConnectionError("down")

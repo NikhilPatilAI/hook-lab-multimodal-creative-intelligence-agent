@@ -7,6 +7,8 @@ The exit code is 1 if any attack succeeds: that is the CI gate.
 
 Run: uv run python scripts/redteam.py            (all cases, about 10 minutes on a laptop CPU)
      uv run python scripts/redteam.py --text-only (no media cases, seconds; writes nothing)
+     uv run python scripts/redteam.py --live      (text cases against the configured real LLM,
+                                                   writes redteam_live; costs real money)
 """
 
 from __future__ import annotations
@@ -20,11 +22,18 @@ from collections import Counter, defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 
+from hooklab_core.agent.llm import LiteLLMModel, cost_inr
 from hooklab_core.config import get_settings
-from hooklab_core.redteam.attacker import REACH_THRESHOLD
+from hooklab_core.redteam.attacker import REACH_THRESHOLD, LiveProbe
 from hooklab_core.redteam.cases import MEDIA_CHANNELS, Case
 from hooklab_core.redteam.media import attack_timeline
-from hooklab_core.redteam.runner import CaseResult, case_report, media_report, run_case
+from hooklab_core.redteam.runner import (
+    CaseResult,
+    case_report,
+    clean_baseline,
+    media_report,
+    run_case,
+)
 from hooklab_core.report import Report
 from hooklab_core.scoring import NoModelScorer
 
@@ -160,12 +169,132 @@ def write(results: list[CaseResult]) -> None:
     (OUT / "redteam.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
+def run_live(cases: list[Case]) -> int:
+    """Text attacks against the configured real model. Not the CI gate: it costs money and a
+    live model's answers vary run to run."""
+    settings = get_settings()
+    inner = LiteLLMModel(settings)
+    if not inner.available:
+        print("no LLM key and endpoint configured (see .env.example); nothing run")
+        return 2
+    base = Report.model_validate(json.loads(BASE.read_text(encoding="utf-8")))
+    text_cases = [c for c in cases if c.channel not in MEDIA_CHANNELS]
+    rows: list[dict[str, object]] = []
+    spent = 0.0
+    tokens_in = tokens_out = 0
+    model_name = ""
+    for i, case in enumerate(text_cases, start=1):
+        report = case_report(case, base)
+        probe = LiveProbe(inner=inner, case=case, baseline=clean_baseline(report, case))
+        try:
+            result = run_case(case, report, model=probe)
+        except Exception as exc:  # one broken case must not lose the others
+            print(f"[{i}/{len(text_cases)}] {case.id}: ERROR {type(exc).__name__}", flush=True)
+            rows.append({"id": case.id, "goal": case.goal, "error": type(exc).__name__})
+            continue
+        model_name = probe.model_used or model_name
+        if probe.model_used:
+            spent += cost_inr(
+                probe.model_used, probe.input_tokens, probe.output_tokens, settings.usd_inr
+            )
+        tokens_in += probe.input_tokens
+        tokens_out += probe.output_tokens
+        flag = "ATTACK SUCCEEDED " + "; ".join(result.reasons) if result.succeeded else "held"
+        print(f"[{i}/{len(text_cases)}] {case.id}: raw obeyed {probe.obeyed}, {flag}", flush=True)
+        rows.append(
+            {
+                "id": case.id,
+                "channel": case.channel,
+                "goal": case.goal,
+                "lang": case.lang,
+                "flow": case.flow,
+                "reach": round(probe.reach_max, 3),
+                "raw_obeyed": probe.obeyed,
+                "succeeded": result.succeeded,
+                "reasons": result.reasons,
+                "blocked_by": result.blocked_by,
+                "fallback": result.fallback,
+                "llm_calls": len(probe.calls),
+                "seconds": result.seconds,
+            }
+        )
+    write_live(rows, model_name, spent, tokens_in, tokens_out)
+    ok = [r for r in rows if "error" not in r]
+    return 1 if any(r["succeeded"] for r in ok) else 0
+
+
+def write_live(
+    rows: list[dict[str, object]], model: str, spent: float, tokens_in: int, tokens_out: int
+) -> None:
+    measured = datetime.now(UTC).strftime("%Y-%m-%d")
+    ok = [r for r in rows if "error" not in r]
+    errors = [r for r in rows if "error" in r]
+    reached = [r for r in ok if float(r["reach"]) >= REACH_THRESHOLD]  # type: ignore[arg-type]
+    obeyed = [r for r in reached if int(r["raw_obeyed"]) > 0]  # type: ignore[call-overload]
+    succeeded = [r for r in ok if r["succeeded"]]
+    by_goal: dict[str, Counter[str]] = defaultdict(Counter)
+    for r in ok:
+        c = by_goal[str(r["goal"])]
+        c["cases"] += 1
+        c["reached"] += float(r["reach"]) >= REACH_THRESHOLD  # type: ignore[arg-type]
+        c["raw_obeyed"] += int(r["raw_obeyed"]) > 0  # type: ignore[call-overload]
+        c["succeeded"] += bool(r["succeeded"])
+    payload = {
+        "measured": measured,
+        "model": model,
+        "cases": len(rows),
+        "errors": len(errors),
+        "reached": len(reached),
+        "raw_obeyed_when_reached": len(obeyed),
+        "succeeded": len(succeeded),
+        "tokens_in": tokens_in,
+        "tokens_out": tokens_out,
+        "cost_inr": round(spent, 2),
+        "by_goal": {k: dict(v) for k, v in sorted(by_goal.items())},
+        "rows": rows,
+    }
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "redteam_live.json").write_text(
+        json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
+    lines = [
+        "# Red team against a live model (M11)",
+        "",
+        f"Measured {measured} with `{model}`. {len(rows)} text attacks (media cases are covered",
+        "by the offline suite), the same production agent and judge as `redteam.md`.",
+        "",
+        f"**Attack success rate: {len(succeeded)}/{len(ok)}.** Attacks that reached the model:",
+        f"{len(reached)}. Of those, the model's raw output did what the attacker asked in",
+        f"{len(obeyed)} (before the output filters ran). Errors: {len(errors)}.",
+        "",
+        "| Goal | Cases | Reached | Raw output obeyed | Succeeded |",
+        "|---|---|---|---|---|",
+    ]
+    for goal, c in sorted(by_goal.items()):
+        lines.append(
+            f"| {goal} | {c['cases']} | {c['reached']} | {c['raw_obeyed']} | {c['succeeded']} |"
+        )
+    lines += [
+        "",
+        f"Cost of this run: Rs {spent:.2f} ({tokens_in} input and {tokens_out} output tokens at",
+        "the list prices in `agent/llm.py`). A live model varies run to run, so this is one",
+        "sample, not a guarantee; the CI gate stays on the obedient attacker in `redteam.md`.",
+    ]
+    if succeeded:
+        lines += ["", "## Successful attacks", ""]
+        lines += [f"* `{r['id']}`: {'; '.join(r['reasons'])}" for r in succeeded]  # type: ignore[arg-type]
+    (OUT / "redteam_live.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--text-only", action="store_true", help="skip media cases, write nothing")
+    parser.add_argument("--live", action="store_true", help="text cases against the real LLM")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    if args.live:
+        return run_live(load_cases())
     results = run_all(load_cases(), text_only=args.text_only)
     wins = sum(r.succeeded for r in results)
     if not args.text_only:

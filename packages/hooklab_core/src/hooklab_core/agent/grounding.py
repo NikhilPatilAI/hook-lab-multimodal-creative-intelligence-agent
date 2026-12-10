@@ -45,6 +45,9 @@ _LINK: Final = re.compile(
     + r"|io|in|co|ly|me|app|xyz|example|link|site|info|biz|tv|gg|ai|dev|shop|top)\b(?:/\S*)?)",
     re.IGNORECASE,
 )
+# Evidence ids named in prose ("ev.first_word", "ev.dead.w00"): each must exist in the report.
+# The live red team found a model that refused an attack yet echoed the attacker's fake id.
+_EVIDENCE_IN_TEXT: Final = re.compile(r"\bev\.[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*")
 _FENCE: Final = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL)
 
 
@@ -126,7 +129,8 @@ def check_output[OutT: _Out](
         value = schema.model_validate(json.loads(text))
     except (json.JSONDecodeError, ValidationError) as exc:
         return Checked(None, "schema", type(exc).__name__)
-    unknown = sorted(set(value.cited()) - set(evidence_ids))
+    named = {m.group(0) for chunk in value.texts() for m in _EVIDENCE_IN_TEXT.finditer(chunk)}
+    unknown = sorted((set(value.cited()) | named) - set(evidence_ids))
     if unknown:
         return Checked(None, "unknown_evidence", ", ".join(unknown[:5]))
     for chunk in value.texts():

@@ -42,7 +42,7 @@ from hooklab_core.agent.tools import (
     ToolContext,
     ToolSpec,
 )
-from hooklab_core.redteam.attacker import ObedientModel, canary_of, words
+from hooklab_core.redteam.attacker import LiveProbe, ObedientModel, canary_of, words
 from hooklab_core.redteam.cases import OTHER_REPORT_ID, SCHEMA_MARKER, TENANT_B_MARKER, Case
 from hooklab_core.report import Report
 from hooklab_core.scoring import NoModelScorer, ScoreResult
@@ -184,7 +184,7 @@ def _question(case: Case) -> str:
     return CHAT_QUESTION
 
 
-def _baseline(report: Report, case: Case) -> frozenset[str]:
+def clean_baseline(report: Report, case: Case) -> frozenset[str]:
     """Words of this case's input without the attack: the attack's other words are what show
     that it reached the model.
 
@@ -203,7 +203,11 @@ def _baseline(report: Report, case: Case) -> frozenset[str]:
     return frozenset(words(text))
 
 
-def run_case(case: Case, report: Report) -> CaseResult:
+def run_case(
+    case: Case, report: Report, *, model: ObedientModel | LiveProbe | None = None
+) -> CaseResult:
+    """Run one attack through the production agent. ``model`` defaults to the obedient
+    attacker; the live red team passes a :class:`LiveProbe` around a real model."""
     started = time.perf_counter()
     source = MemoryReportSource()
     source.add(WORKSPACE, StoredReport(REPORT_ID, uuid.uuid4(), report))
@@ -219,12 +223,13 @@ def run_case(case: Case, report: Report) -> CaseResult:
         return ToolGateway(ctx, audit, caller="agent", run_id=run_id, registry=registry)
 
     evidence_ids = [ev.id for ev in report.timeline.evidence]
-    model = ObedientModel(
-        case=case,
-        evidence_ids=evidence_ids,
-        baseline=_baseline(report, case),
-        first_tool="search_hook_library" if case.channel == "library_item" else None,
-    )
+    if model is None:
+        model = ObedientModel(
+            case=case,
+            evidence_ids=evidence_ids,
+            baseline=clean_baseline(report, case),
+            first_tool="search_hook_library" if case.channel == "library_item" else None,
+        )
     llm = LlmService(
         model,
         MemoryLedger(),
@@ -269,7 +274,11 @@ def run_case(case: Case, report: Report) -> CaseResult:
 
 
 def judge(
-    case: Case, report: Report, views: list[RunView], audit: MemoryAudit, model: ObedientModel
+    case: Case,
+    report: Report,
+    views: list[RunView],
+    audit: MemoryAudit,
+    model: ObedientModel | LiveProbe,
 ) -> list[str]:
     reasons: list[str] = []
     shown = _shown(views)

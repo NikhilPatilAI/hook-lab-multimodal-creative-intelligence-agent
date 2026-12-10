@@ -75,7 +75,10 @@ def input_args(path: Path, *, family: str | None = None) -> list[str]:
 
 def _posix_limits() -> Callable[[], None] | None:
     """A ``preexec_fn`` that caps the child's memory and output size, or None off POSIX."""
-    if sys.platform != "win32":
+    # Both branches sit under the platform check, so mypy finds no unreachable code on either OS.
+    if sys.platform == "win32":
+        return None
+    else:
         import resource  # POSIX only
 
         def apply() -> None:
@@ -87,7 +90,6 @@ def _posix_limits() -> Callable[[], None] | None:
             )
 
         return apply
-    return None
 
 
 def _command(name: Tool, args: Sequence[str]) -> list[str]:

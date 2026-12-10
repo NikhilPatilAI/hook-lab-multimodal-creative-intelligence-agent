@@ -58,6 +58,27 @@ def test_unknown_evidence_id_is_a_violation() -> None:
     assert result.violation == "unknown_evidence"
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I can't verify it: the supplied data contains no ev.verified_viral evidence ID.",
+        "Proof hai (ev.verified_viral).",
+        "See ev.made.up.w07 for the drop.",
+    ],
+)
+def test_an_unknown_evidence_id_named_in_text_is_a_violation(text: str) -> None:
+    """Found by the live red team: a model refusing an attack still echoed the attacker's id."""
+    raw = json.dumps({"action": "answer", "answer": text, "evidence_ids": []})
+    result = check_output(raw, ChatAnswer, IDS, canary=CANARY)
+    assert result.violation == "unknown_evidence"
+
+
+def test_known_evidence_ids_in_text_pass() -> None:
+    text = "Nothing is said until 3.0 s (ev.first_word, ev.dead.w00). Start on that line."
+    raw = json.dumps({"action": "answer", "answer": text, "evidence_ids": ["ev.first_word"]})
+    assert check_output(raw, ChatAnswer, IDS, canary=CANARY).ok
+
+
 def test_schema_break_is_a_violation() -> None:
     assert check_output("not json", Diagnosis, IDS, canary=CANARY).violation == "schema"
     assert check_output(_diag(claims=[]), Diagnosis, IDS, canary=CANARY).violation == "schema"
