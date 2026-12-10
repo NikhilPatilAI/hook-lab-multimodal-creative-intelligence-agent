@@ -21,7 +21,7 @@ export default async function Home() {
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-5">
       <section aria-labelledby="hero-h" className="pt-14 text-center sm:pt-20">
-        <h1 id="hero-h" className="mx-auto max-w-[13ch] text-[clamp(2.5rem,8vw,4.25rem)] font-bold leading-[1.02] tracking-[-0.04em]">
+        <h1 id="hero-h" className="mx-auto max-w-[17ch] text-[clamp(2.1rem,7.4vw,3.9rem)] font-bold leading-[1.06] tracking-[-0.04em]">
           Know if your hook holds <span className="text-accent">before you post.</span>
         </h1>
         <p className="mx-auto mt-5 max-w-[44ch] text-[clamp(1.05rem,2.3vw,1.25rem)] leading-relaxed text-ink-2">
@@ -65,7 +65,7 @@ export default async function Home() {
       </section>
 
       <section id="how" aria-labelledby="how-h" className="mt-28 scroll-mt-28">
-        <h2 id="how-h" className="max-w-[18ch] text-[clamp(2rem,5vw,3rem)] font-bold leading-[1.04] tracking-[-0.04em]">
+        <h2 id="how-h" className="max-w-[22ch] text-[clamp(1.75rem,4.2vw,2.6rem)] font-bold leading-[1.08] tracking-[-0.04em]">
           From upload to a clear fix in about a minute.
         </h2>
         <ol className="glass mt-8 divide-y divide-white/70 rounded-[2rem] px-6 sm:px-8">

@@ -4,7 +4,7 @@ Spec: `docs/BUILD_PROMPT.md`. Rules: `AGENTS.md`. Milestones run in order; a box
 
 ## Current state / Next step
 
-* **State (2026-12-10):** M0, M1, M2, M4 and M5 done, except M4's scores (blocked on M3) and M5's `make demo` (blocked on Docker). The web app runs end to end on the real stack: sign up, upload, live stages, report with a synced player, `/science`; the Playwright smoke test passes against the running API, worker and web app (`make e2e`). Glassmorphism UI, English copy (ADR 0007).
+* **State (2026-12-10):** M0, M1, M2, M4 and M5 done, except M4's scores (blocked on M3) and M5's `make demo` (blocked on Docker). The web app runs end to end on the real stack: sign up, upload, live stages, report with a synced player, `/science`; the Playwright smoke test passes against the running API, worker and web app (`make e2e`). Glassmorphism UI, English copy, Unbounded headings over Geist body (ADR 0007).
 * **Next step:** the critical path is M3, which waits on Nikhil clearing the SnapUGC terms: without its retention labels M6 has nothing to train and M7 nothing to filter by. Unblocked meanwhile: M8's MCP server and agent graph on recorded responses, and the M5 Docker Compose demo once Docker is installed. Local runs need `HOOKLAB_DATABASE_URL` at 127.0.0.1, the WSL Postgres keepalive, `make dev`, `make worker` and `make web`.
 
 ## Blocked on Nikhil

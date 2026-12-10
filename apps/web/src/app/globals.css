@@ -3,6 +3,7 @@
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-unbounded), var(--font-geist-sans), ui-sans-serif, sans-serif;
 
   --color-ink: #0e0f2c;
   --color-ink-2: #34365a;
@@ -45,6 +46,9 @@
   }
   h1, h2, h3 {
     text-wrap: balance;
+  }
+  h1, h2 {
+    font-family: var(--font-display);
   }
   p {
     text-wrap: pretty;

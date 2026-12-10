@@ -63,7 +63,8 @@ Exact pins in `apps/web/package.json` and `package-lock.json`. Checked against n
 | openapi-fetch | 0.17.0 | typed client |
 | vitest | 5.1.2 | unit tests; needs the `@rolldown/binding-*` optional deps recorded in the lockfile |
 | @playwright/test | 1.65.2 | smoke test runs in the Edge that ships with Windows (`channel: msedge`) |
-| geist | 1.9.2 | self-hosted Geist Sans and Mono |
+| geist | 1.9.2 | self-hosted Geist Sans and Mono (body, controls, data) |
+| Unbounded (font files) | Google Fonts, variable 200 to 900, latin and latin-ext WOFF2 | display face for headings, fetched 2026-12-10, `apps/web/src/fonts`, SIL OFL 1.1 |
 | lucide-react | 1.89.0 | icons |
 | clsx, tailwind-merge, class-variance-authority | 2.1.1, 3.7.3, 0.7.1 | shadcn-style class helpers |
 | server-only | 0.0.1 | keeps session and config modules out of client bundles |
