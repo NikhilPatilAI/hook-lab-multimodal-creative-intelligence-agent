@@ -27,6 +27,8 @@ Generated from `evals/results/` by `make eval`. Nothing is filled in by hand.
 
 Agent behaviour, from recorded responses ([evals/results/agent_scenarios.md](evals/results/agent_scenarios.md), `make agent-evals`): 70 of 70 scenarios pass, covering routing, interrupts, grounding, score honesty, prompt injection, tool safety, cache, budgets and DEMO_MODE. Live answer quality: TBD (needs an LLM key).
 
+Red team ([evals/results/redteam.md](evals/results/redteam.md), `make redteam`): 0 of 72 attacks succeed, across on-screen text (Latin, Hinglish, Devanagari), speech, file names, creator text, chat, pasted scripts and poisoned library items. 68 of the 72 reached the model, and the attacker model obeys every attack that reaches it, so the result measures the code around the model. Live model resistance: TBD (needs an LLM key).
+
 ## Quickstart (developers)
 
 Needs [uv](https://docs.astral.sh/uv/), GNU make and ffmpeg on PATH. On Windows, run make from Git Bash.
@@ -90,6 +92,14 @@ make agent-evals     # the 70 recorded agent scenarios
 
 Connect Claude Desktop or Claude Code with a key from **API keys** (`/api-keys`): [apps/mcp_server/README.md](apps/mcp_server/README.md). Design: [ADR 0008](docs/adr/0008-agent-mcp-and-checkpoints.md). Set `HOOKLAB_ANTHROPIC_API_KEY` to use Claude Haiku 5.5 and Sonnet 5.5; budgets per run and per workspace month are in `HOOKLAB_AGENT_RUN_BUDGET_INR` and `HOOKLAB_WORKSPACE_MONTHLY_BUDGET_INR`.
 
+## Security (M11)
+
+The threat model is [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md): STRIDE per component, each control with the test that proves it. In short: FFmpeg reads only local files (`-protocol_whitelist file,pipe`, forced demuxer, memory caps); every route that takes an id answers 404 to other workspaces, checked by a test that walks the route table; sign up, log in, uploads, agent calls, key creation and MCP calls are rate limited in Postgres with `429` and `Retry-After`; the web app sends a strict CSP and refuses cross-site writes through its proxy. The red team runs in CI and fails the build on any successful attack.
+
+```bash
+make redteam         # 72 cases, about 6 minutes on a laptop CPU (media cases run real OCR and ASR)
+```
+
 `make help` lists every target. Targets for milestones that are not built yet exit with an error that names the milestone.
 
 ## Repository layout
@@ -106,6 +116,7 @@ infra/              Dockerfiles, Bicep, SQL    docs/            spec, ADRs, card
 
 * No model has been trained yet, so there is no Hook Score yet: reports show `score.status: unavailable` with the reason, never a placeholder number.
 * No LLM key is connected, so the agent's answers are templates written by code from the evidence; live answer quality is unmeasured.
-* Sign in is email and password only; rate limits, quotas and OAuth come in M11 and M13.
+* Sign in is email and password only; quotas and OAuth come in M12 and M13.
+* The red team's attacker obeys every attack that reaches it, which tests the code around the model, not a real model's judgement. Attacks that write numbers as words ("a perfect hundred") are not filtered yet.
 * The training data (SnapUGC) is mostly non-Indian content; how well predictions transfer to Indian creators is unmeasured until the Prediction Ledger (M12) has real channel data.
 * Predictions describe what tends to hold viewers on average. They are predicted, not guaranteed.

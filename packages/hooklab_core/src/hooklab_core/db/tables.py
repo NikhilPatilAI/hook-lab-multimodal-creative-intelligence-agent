@@ -273,6 +273,18 @@ llm_cache: Final = Table(
     ),
 )
 
+# Fixed-window request counters (M11). ``key`` is the SHA-256 of the IP, email, workspace or API
+# key being limited, so no personal data is stored here.
+rate_limits: Final = Table(
+    "rate_limits",
+    metadata,
+    Column("bucket", Text, nullable=False),
+    Column("key", Text, nullable=False),
+    Column("window_start", DateTime(timezone=True), nullable=False),
+    Column("hits", Integer, nullable=False),
+    PrimaryKeyConstraint("bucket", "key", "window_start", name="pk_rate_limits"),
+)
+
 
 # Tables owned by LangGraph's PostgresSaver (agent/checkpoint.py), created by its own setup() and
 # migrated by LangGraph, not Alembic: autogenerate and the drift test leave them alone.

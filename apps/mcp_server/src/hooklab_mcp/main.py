@@ -19,9 +19,10 @@ from hooklab_core.config import Settings, get_settings
 from hooklab_core.db import repo
 from hooklab_core.db.engine import make_engine
 from hooklab_core.db.migrate import upgrade
+from hooklab_core.ratelimit import Limit, hit
 from hooklab_core.scoring import NoModelScorer
 from hooklab_core.storage import LocalStorage
-from hooklab_mcp.server import ApiKeyVerifier, build_server
+from hooklab_mcp.server import ApiKeyVerifier, build_server, token_key
 
 
 def create_app(settings: Settings) -> object:
@@ -42,8 +43,17 @@ def create_app(settings: Settings) -> object:
         principal = repo.principal_for_api_key(engine, hash_token(key))
         return None if principal is None else principal.workspace_id
 
+    per_key = Limit("mcp_key", settings.rate_mcp_per_key_minute, 60)
+
+    def throttle() -> int | None:
+        decision = hit(engine, per_key, token_key() or "anonymous")
+        return None if decision.allowed else decision.retry_after_s
+
     server = build_server(
-        make_gateway, verifier=ApiKeyVerifier(lookup), public_url=settings.mcp_public_url
+        make_gateway,
+        verifier=ApiKeyVerifier(lookup),
+        public_url=settings.mcp_public_url,
+        throttle=throttle,
     )
     return server.streamable_http_app(host=settings.mcp_host)
 

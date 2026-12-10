@@ -224,7 +224,9 @@ def perceive(
     with tempfile.TemporaryDirectory(prefix="hooklab-perceive-") as tmp:
         t0 = time.perf_counter()
         try:
-            media = normalize(path, Path(tmp), info, timeout_s=settings.ffmpeg_timeout_s)
+            media = normalize(
+                path, Path(tmp), info, timeout_s=settings.ffmpeg_timeout_s, family=family
+            )
         except Exception as exc:
             raise PerceptionError(f"could not decode the video: {exc}") from exc
         run.record("normalize", "ffmpeg", NORMALIZE_VERSION, "ok", time.perf_counter() - t0)

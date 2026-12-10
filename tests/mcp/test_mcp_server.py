@@ -13,7 +13,7 @@ from hooklab_core.agent.sources import MemoryReportSource, StoredReport
 from hooklab_core.agent.tools import EXTERNAL_TOOLS, REGISTRY, ToolContext
 from hooklab_core.report import Report
 from hooklab_core.scoring import NoModelScorer
-from hooklab_mcp.server import build_server
+from hooklab_mcp.server import Throttle, build_server
 from mcp import Client
 
 BASE = Path(__file__).resolve().parents[2] / "evals" / "agent_scenarios" / "base_report.json"
@@ -27,7 +27,9 @@ def anyio_backend() -> str:
     return "asyncio"
 
 
-def _server(workspace: uuid.UUID | None) -> tuple[object, MemoryAudit, uuid.UUID]:
+def _server(
+    workspace: uuid.UUID | None, throttle: Throttle | None = None
+) -> tuple[object, MemoryAudit, uuid.UUID]:
     source = MemoryReportSource()
     report_id = uuid.uuid4()
     report = Report.model_validate(json.loads(BASE.read_text(encoding="utf-8")))
@@ -41,7 +43,8 @@ def _server(workspace: uuid.UUID | None) -> tuple[object, MemoryAudit, uuid.UUID
             caller="mcp",
         )
 
-    return build_server(make, workspace_of=lambda: workspace), audit, report_id
+    server = build_server(make, workspace_of=lambda: workspace, throttle=throttle)
+    return server, audit, report_id
 
 
 async def test_lists_every_external_tool_and_hides_costly_ones() -> None:
@@ -89,6 +92,23 @@ async def test_later_milestone_tools_answer_unavailable() -> None:
     assert result.structured_content is not None
     assert result.structured_content["status"] == "unavailable"
     assert result.structured_content["lands_in"] == "M10"
+
+
+async def test_a_flooding_client_is_slowed_down_before_any_tool_runs() -> None:
+    calls: list[int] = []
+
+    def throttle() -> int | None:
+        calls.append(1)
+        return None if len(calls) <= 1 else 30
+
+    server, audit, report_id = _server(WS, throttle)
+    async with Client(server) as client:
+        first = await client.call_tool("explain_score", {"report_id": str(report_id)})
+        second = await client.call_tool("explain_score", {"report_id": str(report_id)})
+    assert not first.is_error
+    assert second.is_error
+    assert "Too many requests" in json.dumps(second.model_dump(mode="json"))
+    assert len(audit.entries) == 1
 
 
 def test_registry_and_external_list_agree() -> None:

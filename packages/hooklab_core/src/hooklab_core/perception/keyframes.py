@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 
-from hooklab_core.media.ffmpeg import QUIET, iter_raw_frames
+from hooklab_core.media.ffmpeg import QUIET, input_args, iter_raw_frames
 from hooklab_core.media.sampling import DENSE_FPS, DENSE_UNTIL_S, SPARSE_FPS, sample_times
 from hooklab_core.perception.faces import FaceEngine, face_sample
 from hooklab_core.perception.ocr import OcrEngine, quad_bbox, script_of
@@ -110,8 +110,7 @@ def decode_samples(
     raw = ["-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
     head = [
         *QUIET,
-        "-i",
-        str(proxy),
+        *input_args(proxy),
         "-t",
         f"{min(duration_s, DENSE_UNTIL_S)}",
         "-vf",
@@ -124,8 +123,7 @@ def decode_samples(
             *QUIET,
             "-ss",
             f"{DENSE_UNTIL_S}",
-            "-i",
-            str(proxy),
+            *input_args(proxy),
             "-vf",
             f"fps={SPARSE_FPS}",
             *raw,

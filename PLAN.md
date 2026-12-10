@@ -6,6 +6,7 @@ Spec: `docs/BUILD_PROMPT.md`. Rules: `AGENTS.md`. Milestones run in order; a box
 
 * **State (2026-12-10):** M0, M1, M2, M4 and M5 done, except M4's scores (blocked on M3) and M5's `make demo` (blocked on Docker). The web app runs end to end on the real stack: sign up, upload, live stages, report with a synced player, `/science`; the Playwright smoke test passes against the running API, worker and web app (`make e2e`). Glassmorphism UI, English copy, Unbounded headings over Geist body (ADR 0007).
 * **M8 done (2026-12-10), except live LLM answers (blocked on a key) and real interrupt branches (blocked on M3 scores):** agent core, MCP server, agent API routes, Diagnosis card with question and approval cards, Ask Hook Lab chat with trace panels, API keys screen (`/api-keys`) with Claude Desktop and Claude Code setup. DoD run: 70/70 recorded scenarios (`make agent-evals`); a paused run resumed from the UI after restarting the API (by hand, plus `tests/api/test_agent_api.py` and `tests/integration/test_agent_resume.py`). Also run: MCP over HTTP with a real key; 472 Python tests at 90.72% coverage; web lint, typecheck, 31 unit tests; Playwright smoke and agent e2e on the live stack. ADR 0008.
+* **M11 done (2026-12-10):** threat model (`docs/THREAT_MODEL.md`, STRIDE with a proof per control); FFmpeg reads local files only (protocol whitelist, forced demuxer, `-max_alloc`, POSIX rlimits); Postgres fixed-window rate limits with `429` and `Retry-After` on sign up, log in, uploads, agent calls, key creation and MCP calls; a route walker proves every id route answers 404 across workspaces; CSP and hardening headers plus a cross-site write block in the web proxy. Red team: 72 generated cases over 7 channels and 7 goals in English, Hinglish and Hindi, run against an attacker model that obeys any injection that reaches it. The first run got 19 of 58 text attacks through (bare score claims such as "the Hook Score is 97", and links); the widened number filter and a new link filter bring the suite to 0 of 72 (`evals/results/redteam.md`), and CI fails on any success. DoD run: `make redteam` 0/72; live 429 after 10 bad logins; live CSP and 403 on a cross-site write; Playwright smoke and agent e2e pass on the live stack.
 * **Next step:** M7 retrieval (pgvector HNSW plus full-text with RRF and a local CPU embedder). It is unblocked, and it turns on the agent's `search_hook_library` tool and the semantic cache's vector path. The critical path is still M3 (SnapUGC terms). Local runs need `HOOKLAB_DATABASE_URL` at 127.0.0.1 and the WSL Postgres keepalive.
 
 ## Blocked on Nikhil
@@ -120,8 +121,13 @@ DoD: `make demo` on a fresh machine gives a working product end to end on CPU, a
 
 ### M11. Security
 
-* [ ] Threat model, upload hardening, 60+ generated red-team cases, CI gate at 0 successful attacks
-* [ ] [from M2] Draw fixture captions with Pillow and raqm (HarfBuzz) and overlay them with FFmpeg: drawtext does no Indic shaping, so `Caption` refuses Devanagari with a pre-base vowel sign or a conjunct today. Hindi red-team cases need real sentences.
+* [x] Threat model (`docs/THREAT_MODEL.md`), upload hardening (FFmpeg protocol whitelist, forced demuxer, memory caps), rate limits, route isolation walker, CSP and cross-site write block
+* [x] 72 generated red-team cases (`make redteam`), 0 successful attacks, CI gate in `.github/workflows/ci.yml`
+* [x] [from M2] Fixture captions that need Indic shaping are drawn with Pillow and raqm (HarfBuzz) and overlaid with FFmpeg
+* [ ] Live-model red team: the same cases against Claude (blocked: needs a key). TODO(blocked)
+* [ ] Number words ("a perfect hundred") in LLM output are not filtered; only digits are
+* [ ] OAuth tokens encrypted at rest: lands with the first OAuth token (M12)
+* [ ] FFmpeg in its own sandbox (seccomp or a separate container): deployment (M14)
 
 ### M12. Ledger and Arena
 

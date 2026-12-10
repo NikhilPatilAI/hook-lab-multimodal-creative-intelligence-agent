@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from hooklab_core.media.ffmpeg import QUIET, run_tool
+from hooklab_core.media.ffmpeg import QUIET, input_args, run_tool
 from hooklab_core.media.probe import ProbeInfo
 
 PROXY_SHORT_SIDE: Final = 720
@@ -43,11 +43,14 @@ def proxy_size(width: int, height: int, short_side: int = PROXY_SHORT_SIDE) -> t
     return _even(width * scale), _even(height * scale)
 
 
-def normalize(src: Path, out_dir: Path, info: ProbeInfo, *, timeout_s: float) -> NormalizedMedia:
+def normalize(
+    src: Path, out_dir: Path, info: ProbeInfo, *, timeout_s: float, family: str | None = None
+) -> NormalizedMedia:
+    """Proxy video and mono WAV. Pass the upload's sniffed container ``family``."""
     w, h = proxy_size(info.width, info.height)
     proxy = out_dir / "proxy.mp4"
     wav = out_dir / "audio.wav" if info.has_audio else None
-    args = [*QUIET, "-y", "-i", str(src), "-map", "0:v:0"]
+    args = [*QUIET, "-y", *input_args(src, family=family), "-map", "0:v:0"]
     args += [
         "-vf",
         f"scale={w}:{h}:flags=bicubic,fps={PROXY_FPS},format=yuv420p",

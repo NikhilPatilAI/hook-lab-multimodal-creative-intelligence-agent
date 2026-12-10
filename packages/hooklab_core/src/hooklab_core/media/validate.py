@@ -105,7 +105,7 @@ def validate_upload(
     """All upload checks; returns the container family and the probe."""
     family = check_upload_file(path, limits)
     try:
-        info = probe(path, timeout_s=timeout_s)
+        info = probe(path, family=family, timeout_s=timeout_s)
     except MediaToolError as exc:
         raise UploadRejected("probe_failed", "The video could not be read.") from exc
     check_probe(info, limits)

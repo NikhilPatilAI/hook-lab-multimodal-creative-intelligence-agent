@@ -20,7 +20,7 @@ jobs:
   python:
     name: lint, types, tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     services:
       postgres:
         image: pgvector/pgvector:1.0.0-pg17
@@ -72,3 +72,6 @@ jobs:
 
       - name: Integration tests against Postgres with pgvector
         run: uv run pytest -m integration
+
+      - name: Red team gate (0 successful attacks, media cases included)
+        run: uv run python scripts/redteam.py

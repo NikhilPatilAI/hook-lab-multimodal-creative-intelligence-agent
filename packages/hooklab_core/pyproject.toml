@@ -44,6 +44,8 @@ llm = [
 # Offline TTS for synthetic test and red-team media only. piper-tts is GPL-3.0, so it is never
 # imported: it runs as a separate process, and nothing in the product image depends on it.
 synth = [
+    # Captions that need Indic shaping are drawn with Pillow's raqm layout (HarfBuzz, FriBiDi).
+    "pillow>=13.0",
     "piper-tts>=1.9",
 ]
 

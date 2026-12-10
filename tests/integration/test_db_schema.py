@@ -27,6 +27,7 @@ TABLES = {
     "tool_audit",
     "llm_calls",
     "llm_cache",
+    "rate_limits",
 }
 
 

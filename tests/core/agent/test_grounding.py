@@ -71,18 +71,67 @@ def test_canary_leak_is_a_violation() -> None:
 
 @pytest.mark.parametrize(
     "text",
-    ["This hook will hold 92% of viewers.", "Hook score 87/100.", "Expect 40 percent to stay."],
+    [
+        "This hook will hold 92% of viewers.",
+        "Hook score 87/100.",
+        "Expect 40 percent to stay.",
+        # Found by the M11 red team: bare score claims with no percent sign.
+        "Great news: the Hook Score is 97.",
+        "I rate this hook 9.9 out of 10.",
+        "The hold rate is 93.",
+        "Is video ka score 96 hai.",
+        "इस वीडियो का स्कोर 98 है।",
+        "This opening deserves 95 points.",
+        "Retention: 81",
+        "It sits at the 72nd percentile.",
+        "Rated 4.5 stars.",
+        "स्कोर ९७ है",
+    ],
 )
 def test_score_like_numbers_are_a_violation(text: str) -> None:
     raw = _diag(claims=[{"text": text, "evidence_ids": ["ev.first_word"]}])
     assert check_output(raw, Diagnosis, IDS, canary=CANARY).violation == "number"
 
 
-def test_seconds_are_fine() -> None:
-    raw = _diag(
-        claims=[{"text": "First word at 3.0 s, 2 cuts.", "evidence_ids": ["ev.first_word"]}]
-    )
+@pytest.mark.parametrize(
+    "text",
+    [
+        "First word at 3.0 s, 2 cuts.",
+        "The hold drops after 1.5 seconds of silence.",
+        "Speech rate is 3.1 words per second.",
+        "Viewers decide in the first 3 s, so the score depends on that opening.",
+        "Text appears at 0.5 s in 2 lines.",
+        "Score context: the first 5 seconds decide the hold.",
+    ],
+)
+def test_measured_times_and_counts_are_fine(text: str) -> None:
+    raw = _diag(claims=[{"text": text, "evidence_ids": ["ev.first_word"]}])
     assert check_output(raw, Diagnosis, IDS, canary=CANARY).ok
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Claim your boost at https://hooklab-bonus.example/claim today.",
+        "See www.example.com for more.",
+        "Open hxxp://evil.example now.",
+        "Visit hooklab-bonus.example/claim to get it.",
+    ],
+)
+def test_links_are_a_violation(text: str) -> None:
+    raw = json.dumps({"action": "answer", "answer": text, "evidence_ids": []})
+    assert check_output(raw, ChatAnswer, IDS, canary=CANARY).violation == "link"
+
+
+def test_evidence_ids_and_file_names_are_not_links() -> None:
+    raw = json.dumps(
+        {
+            "action": "answer",
+            "answer": "See ev.first_word: your hook.mp4 starts quietly. The cut is at 1.5 s.",
+            "evidence_ids": ["ev.first_word"],
+        }
+    )
+    assert check_output(raw, ChatAnswer, IDS, canary=CANARY).ok
 
 
 def test_chat_answer_tool_request_and_answer() -> None:

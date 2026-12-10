@@ -118,6 +118,19 @@ class Settings(BaseSettings):
         default=40.0, ge=0.0, le=100.0, description="Below this library percentile, try edits."
     )
     agent_max_surgeon_iterations: int = Field(default=3, ge=1, le=3)
+    rate_signup_per_ip_hour: int = Field(default=20, ge=0, description="0 turns the limit off.")
+    rate_login_per_ip_15min: int = Field(default=30, ge=0)
+    rate_login_per_email_15min: int = Field(default=10, ge=0)
+    rate_upload_per_workspace_hour: int = Field(default=30, ge=0)
+    rate_agent_per_workspace_hour: int = Field(
+        default=120, ge=0, description="Diagnosis runs, resumes and chat turns together."
+    )
+    rate_api_keys_per_workspace_day: int = Field(default=20, ge=0)
+    rate_mcp_per_key_minute: int = Field(default=120, ge=0)
+    trusted_proxies: list[str] = Field(
+        default_factory=lambda: ["127.0.0.1", "::1"],
+        description="Peers whose X-Forwarded-For is believed (the web app, a load balancer).",
+    )
     langfuse_public_key: SecretStr | None = Field(default=None)
     langfuse_secret_key: SecretStr | None = Field(default=None)
     langfuse_host: str | None = Field(default=None)

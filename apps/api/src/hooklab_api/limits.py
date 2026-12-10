@@ -1,0 +1,67 @@
+"""Rate limits for the API: who is asking (IP, email, workspace) and the 429 answer."""
+
+from __future__ import annotations
+
+import ipaddress
+from collections.abc import Sequence
+from typing import Literal
+
+from fastapi import HTTPException, Request, status
+from fastapi.concurrency import run_in_threadpool
+
+from hooklab_api.state import Db
+from hooklab_core.config import Settings
+from hooklab_core.ratelimit import Limit, hit
+
+Name = Literal["signup_ip", "login_ip", "login_email", "upload", "agent", "api_keys"]
+
+
+def limits(settings: Settings) -> dict[Name, Limit]:
+    return {
+        "signup_ip": Limit("signup_ip", settings.rate_signup_per_ip_hour, 3600),
+        "login_ip": Limit("login_ip", settings.rate_login_per_ip_15min, 900),
+        "login_email": Limit("login_email", settings.rate_login_per_email_15min, 900),
+        "upload": Limit("upload", settings.rate_upload_per_workspace_hour, 3600),
+        "agent": Limit("agent", settings.rate_agent_per_workspace_hour, 3600),
+        "api_keys": Limit("api_keys", settings.rate_api_keys_per_workspace_day, 86400),
+    }
+
+
+def _ip(value: str) -> str | None:
+    try:
+        return str(ipaddress.ip_address(value.strip()))
+    except ValueError:
+        return None
+
+
+def client_ip(peer: str | None, forwarded_for: str | None, trusted: Sequence[str]) -> str:
+    """The caller's IP. ``X-Forwarded-For`` is read only when the direct peer is a trusted proxy,
+    from the right, skipping trusted hops, so a client cannot choose its own IP."""
+    if peer is None:
+        return "unknown"
+    trusted_set = {ip for t in trusted if (ip := _ip(t)) is not None}
+    if peer not in trusted_set or not forwarded_for:
+        return peer
+    for raw in reversed(forwarded_for.split(",")):
+        ip = _ip(raw)
+        if ip is None:
+            return peer
+        if ip not in trusted_set:
+            return ip
+    return peer
+
+
+def request_ip(request: Request, settings: Settings) -> str:
+    peer = request.client.host if request.client else None
+    return client_ip(peer, request.headers.get("x-forwarded-for"), settings.trusted_proxies)
+
+
+async def enforce(db: Db, name: Name, key: str) -> None:
+    """Count the request; raise 429 with ``Retry-After`` once the limit is used up."""
+    decision = await run_in_threadpool(hit, db.engine, limits(db.settings)[name], key)
+    if not decision.allowed:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many requests. Wait a little and try again.",
+            headers={"Retry-After": str(decision.retry_after_s)},
+        )

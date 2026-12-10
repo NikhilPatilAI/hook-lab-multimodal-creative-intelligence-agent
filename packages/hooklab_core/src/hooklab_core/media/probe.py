@@ -9,7 +9,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from hooklab_core.media.ffmpeg import MediaToolError, run_tool
+from hooklab_core.media.ffmpeg import MediaToolError, input_args, run_tool
 
 Orientation = Literal["portrait", "landscape", "square"]
 
@@ -111,11 +111,19 @@ def parse_ffprobe(data: Mapping[str, Any]) -> ProbeInfo:
     )
 
 
-def probe(path: Path, *, timeout_s: float = 30.0) -> ProbeInfo:
-    """Run ffprobe on ``path``."""
+def probe(path: Path, *, family: str | None = None, timeout_s: float = 30.0) -> ProbeInfo:
+    """Run ffprobe on ``path``; pass the sniffed container ``family`` for an upload."""
     out = run_tool(
         "ffprobe",
-        ["-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(path)],
+        [
+            "-v",
+            "error",
+            "-print_format",
+            "json",
+            "-show_format",
+            "-show_streams",
+            *input_args(path, family=family),
+        ],
         timeout_s=timeout_s,
     )
     try:

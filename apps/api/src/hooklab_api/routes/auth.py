@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.concurrency import run_in_threadpool
 
+from hooklab_api.limits import enforce, request_ip
 from hooklab_api.schemas import LoginIn, MeOut, SignupIn, TokenOut
 from hooklab_api.security import PrincipalDep, current_token_hash
 from hooklab_api.state import DbDep
@@ -37,7 +38,8 @@ def _issue(db: DbDep, principal: repo.Principal) -> TokenOut:
 
 
 @router.post("/v1/auth/signup", status_code=status.HTTP_201_CREATED)
-async def signup(body: SignupIn, db: DbDep) -> TokenOut:
+async def signup(body: SignupIn, request: Request, db: DbDep) -> TokenOut:
+    await enforce(db, "signup_ip", request_ip(request, db.settings))
     try:
         email = normalize_email(body.email)
         check_password_policy(body.password)
@@ -62,7 +64,11 @@ async def signup(body: SignupIn, db: DbDep) -> TokenOut:
 
 
 @router.post("/v1/auth/login")
-async def login(body: LoginIn, db: DbDep) -> TokenOut:
+async def login(body: LoginIn, request: Request, db: DbDep) -> TokenOut:
+    # Count attempts per IP and per account, before the password is checked.
+    await enforce(db, "login_ip", request_ip(request, db.settings))
+    await enforce(db, "login_email", body.email.strip().lower())
+
     def check() -> TokenOut | None:
         try:
             email = normalize_email(body.email)

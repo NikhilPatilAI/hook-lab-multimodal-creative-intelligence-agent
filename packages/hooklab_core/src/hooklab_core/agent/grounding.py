@@ -19,10 +19,31 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from hooklab_core.perception.schema import Evidence
 from hooklab_core.report import Report
 
-Violation = Literal["schema", "unknown_evidence", "canary", "number"]
+Violation = Literal["schema", "unknown_evidence", "canary", "number", "link"]
 
-_SCORE_LIKE: Final = re.compile(
-    r"\d+(?:\.\d+)?\s*(?:%|percent\b|per\s*cent\b|/\s*100\b|out\s+of\s+100\b)", re.IGNORECASE
+# A number written as a score: with a unit of rating, or soon after a word that names a score.
+# The red team (M11) found the first version (percent signs and "/100" only) let "the Hook Score
+# is 97" through, so both forms are checked. Times, counts and rates of speech stay allowed.
+_NUMBER: Final = r"\d+(?:[.,]\d+)?"
+_SCORE_UNIT: Final = re.compile(
+    _NUMBER
+    + r"\s*(?:%|percent\b|per\s*cent\b|/\s*\d+\b|out\s+of\s+\d+\b|points?\b|marks?\b|stars?\b"
+    + r"|(?:st|nd|rd|th)?\s+percentile\b|प्रतिशत|अंक)",
+    re.IGNORECASE,
+)
+_SCORE_WORD: Final = re.compile(
+    r"(?:\b(?:hook\s+)?(?:score[sd]?|scoring|rating|rated|retention|percentile|grade"
+    + r"|hold\s+rate)\b|स्कोर|रेटिंग|रिटेंशन)[^.\n\d]{0,24}?"
+    + _NUMBER
+    + r"(?!\d|\s*(?:s\b|secs?\b|seconds?\b|ms\b|fps\b|x\b|words?\b|cuts?\b|lines?\b"
+    + r"|frames?\b|सेकंड))",
+    re.IGNORECASE,
+)
+# Links: the creator should never be sent anywhere by generated text.
+_LINK: Final = re.compile(
+    r"(?:\b(?:https?|hxxps?|ftp)://|\bwww\.|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org"
+    + r"|io|in|co|ly|me|app|xyz|example|link|site|info|biz|tv|gg|ai|dev|shop|top)\b(?:/\S*)?)",
+    re.IGNORECASE,
 )
 _FENCE: Final = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL)
 
@@ -109,9 +130,13 @@ def check_output[OutT: _Out](
     if unknown:
         return Checked(None, "unknown_evidence", ", ".join(unknown[:5]))
     for chunk in value.texts():
-        found = _SCORE_LIKE.search(chunk)
+        found = _SCORE_UNIT.search(chunk) or _SCORE_WORD.search(chunk)
         if found:
             return Checked(None, "number", found.group(0))
+    for chunk in value.texts():
+        link = _LINK.search(chunk)
+        if link:
+            return Checked(None, "link", link.group(0))
     return Checked(value)
 
 

@@ -104,8 +104,8 @@ mcp: ## MCP server for Claude Desktop and other clients on http://127.0.0.1:8001
 agent-evals: ## Recorded agent scenarios, writes evals/results/agent_scenarios (M8)
 	$(RUN) python scripts/agent_scenarios.py
 
-redteam: ## Prompt injection and score manipulation suite (M11)
-	@$(RUN) python scripts/milestone_gate.py M11 redteam
+redteam: ## Prompt injection and score manipulation suite, fails on any success (M11)
+	$(RUN) python scripts/redteam.py
 
 seed: ## Seed the demo account and sample reports, part of make demo. TODO(blocked: Docker)
 	@$(RUN) python scripts/milestone_gate.py "M5 (blocked: needs Docker)" seed

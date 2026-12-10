@@ -6,7 +6,7 @@
 import type { NextRequest } from "next/server";
 
 import { API_URL } from "@/lib/config";
-import { RESPONSE_HEADERS, forwardHeaders, targetPath } from "@/lib/proxy";
+import { RESPONSE_HEADERS, forwardHeaders, targetPath, writeAllowed } from "@/lib/proxy";
 import { SESSION_COOKIE } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +17,10 @@ async function forward(request: NextRequest, ctx: Ctx): Promise<Response> {
   const { path } = await ctx.params;
   const target = targetPath(path);
   if (!target) return Response.json({ detail: "Not found." }, { status: 404 });
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!writeAllowed(request.method, request.headers.get("origin"), host)) {
+    return Response.json({ detail: "Cross-site request refused." }, { status: 403 });
+  }
   const token = request.cookies.get(SESSION_COOKIE)?.value ?? null;
   const url = `${API_URL}${target}${request.nextUrl.search}`;
   const hasBody = request.method !== "GET" && request.method !== "HEAD";

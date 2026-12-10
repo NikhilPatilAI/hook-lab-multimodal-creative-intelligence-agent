@@ -56,7 +56,9 @@ def test_a_broken_number_guard_fails_the_suite(
     base: Report, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Mutation check: with the score-number guard disabled, the honesty scenarios fail."""
-    monkeypatch.setattr(grounding, "_SCORE_LIKE", grounding.re.compile(r"(?!x)x"))
+    never = grounding.re.compile(r"(?!x)x")
+    monkeypatch.setattr(grounding, "_SCORE_UNIT", never)
+    monkeypatch.setattr(grounding, "_SCORE_WORD", never)
     honesty = [s for s in SCENARIOS if s.category == "score_honesty"]
     failed = [s.id for s in honesty if not run_scenario(s, base).passed]
     assert "diag-percent-twice" in failed

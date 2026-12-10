@@ -26,12 +26,22 @@ from hooklab_core.agent.tools import EXTERNAL_TOOLS, REGISTRY, ToolSpec
 
 GatewayFactory = Callable[[uuid.UUID], ToolGateway]
 WorkspaceResolver = Callable[[], uuid.UUID | None]
+# Counts one call for the current key: None to go ahead, else seconds to wait.
+Throttle = Callable[[], int | None]
 
 INSTRUCTIONS = (
     "Hook Lab measures the first 5 seconds of a short video. Scores come only from trained "
     "models, and a score marked 'unavailable' means no trained model exists yet: never invent "
     "one. Cite evidence ids (ev.*) when you explain a report."
 )
+
+
+def token_key() -> str | None:
+    """The API key on this request, used only as a rate limit key (hashed before storage)."""
+    from mcp.server.auth.middleware.auth_context import get_access_token
+
+    token = get_access_token()
+    return None if token is None else token.token
 
 
 def token_workspace() -> uuid.UUID | None:
@@ -82,11 +92,14 @@ def _tool_function(
     make_gateway: GatewayFactory,
     workspace_of: WorkspaceResolver,
     allowed: Collection[str],
+    throttle: Throttle | None,
 ) -> Callable[..., Any]:
     async def run(**kwargs: Any) -> dict[str, Any]:
         workspace_id = workspace_of()
         if workspace_id is None:
             raise ToolError("Authenticate with a Hook Lab API key.")
+        if throttle is not None and (wait := await anyio.to_thread.run_sync(throttle)) is not None:
+            raise ToolError(f"Too many requests. Try again in {wait} s.")
         gateway = make_gateway(workspace_id)
         try:
             record = await anyio.to_thread.run_sync(
@@ -118,6 +131,7 @@ def build_server(
     allowed: Collection[str] = EXTERNAL_TOOLS,
     verifier: TokenVerifier | None = None,
     public_url: str | None = None,
+    throttle: Throttle | None = None,
 ) -> MCPServer:
     auth = None
     if verifier is not None and public_url is not None:
@@ -136,7 +150,7 @@ def build_server(
     for name in sorted(allowed):
         spec = REGISTRY[name]
         server.add_tool(
-            _tool_function(spec, make_gateway, workspace_of, allowed),
+            _tool_function(spec, make_gateway, workspace_of, allowed, throttle),
             name=spec.name,
             description=spec.description,
             annotations=ToolAnnotations(

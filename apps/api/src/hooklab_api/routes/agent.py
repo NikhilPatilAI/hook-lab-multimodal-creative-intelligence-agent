@@ -15,6 +15,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, status
 from fastapi.concurrency import run_in_threadpool
 
+from hooklab_api.limits import enforce
 from hooklab_api.schemas import (
     AgentRunOut,
     AgentThreadOut,
@@ -97,6 +98,7 @@ async def start_analysis(
     db: DbDep,
     agent: AgentDep,
 ) -> AgentRunOut:
+    await enforce(db, "agent", str(principal.workspace_id))
     await _report_exists(db, principal, report_id)
     thread_id = await run_in_threadpool(
         repo.create_agent_thread, db.engine, principal.workspace_id, report_id, "analyze"
@@ -139,6 +141,7 @@ async def get_run(
 async def resume_run(
     thread_id: uuid.UUID, body: ResumeIn, principal: PrincipalDep, db: DbDep, agent: AgentDep
 ) -> AgentRunOut:
+    await enforce(db, "agent", str(principal.workspace_id))
     row = await run_in_threadpool(_thread, db, principal, thread_id)
     if row.kind != "analyze":
         raise _busy()
@@ -161,6 +164,7 @@ async def resume_run(
 async def chat(
     report_id: uuid.UUID, body: ChatIn, principal: PrincipalDep, db: DbDep, agent: AgentDep
 ) -> AgentRunOut:
+    await enforce(db, "agent", str(principal.workspace_id))
     await _report_exists(db, principal, report_id)
     if body.thread_id is None:
         thread_id = await run_in_threadpool(

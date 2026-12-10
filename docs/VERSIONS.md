@@ -26,6 +26,7 @@ Locked by `uv.lock`, regenerated 2026-12-10 with `make versions`.
 | numpy | 2.5.5 | hooklab-core |
 | onnxruntime | 1.32.0 | hooklab-core |
 | opencv-python-headless | 5.1.0.95 | hooklab-core |
+| pillow | 13.0.0 | hooklab-core |
 | piper-tts | 1.9.0 | hooklab-core |
 | pre-commit | 4.7.0 | hooklab |
 | psycopg | 3.3.10 | hooklab-core |
@@ -127,6 +128,7 @@ Every model file is fetched once into the cache (`HOOKLAB_CACHE_DIR`, default `%
 | opencv-python-headless | 5.1.0.95 | 2026-12-09 | core dependency; OpenCV 5 has `FaceDetectorYN` but no `CascadeClassifier` |
 | huggingface-hub | 2.6.0 | 2026-12-09 | downloads into plain folders (`local_dir`), see ADR 0005 |
 | piper-tts | 1.9.0 | 2026-12-09 | `synth` extra, fixtures only |
+| pillow | 13.0.0 | 2026-12-10 | `synth` extra; its wheel bundles raqm 0.11.0, FriBiDi 1.0.16 and HarfBuzz 14.5.0 (read from `PIL.features` on this laptop), used to draw shaped Devanagari captions |
 
 ## Benchmark only (never in the lock file)
 

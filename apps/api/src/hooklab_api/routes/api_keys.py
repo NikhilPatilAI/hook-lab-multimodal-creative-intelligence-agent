@@ -7,6 +7,7 @@ import uuid
 from fastapi import APIRouter, HTTPException, Response, status
 from fastapi.concurrency import run_in_threadpool
 
+from hooklab_api.limits import enforce
 from hooklab_api.schemas import ApiKeyCreatedOut, ApiKeyIn, ApiKeyOut
 from hooklab_api.security import PrincipalDep
 from hooklab_api.state import DbDep
@@ -18,6 +19,7 @@ router = APIRouter(tags=["api-keys"])
 
 @router.post("/v1/api-keys", status_code=status.HTTP_201_CREATED)
 async def create_key(body: ApiKeyIn, principal: PrincipalDep, db: DbDep) -> ApiKeyCreatedOut:
+    await enforce(db, "api_keys", str(principal.workspace_id))
     key, key_hash = new_api_key()
     row = await run_in_threadpool(
         repo.create_api_key, db.engine, principal, body.name.strip(), key_hash, key[:8]

@@ -1,0 +1,82 @@
+# Threat model
+
+STRIDE, per component. Each row names the threat, the control that stops it, and the test or eval that proves the control works. "Open" marks what is not controlled yet and when it will be. Reviewed 2026-12-10 (M11).
+
+## Assets
+
+* Creators' videos, transcripts and reports (private to a workspace).
+* Account credentials: passwords, session tokens, MCP API keys; later, YouTube OAuth tokens (M12).
+* The integrity of every score: a number the creator sees must come from the trained model, never from an LLM or from text in the video.
+* Money: LLM calls and compute, charged per workspace.
+
+## Trust boundaries
+
+```text
+browser ─(cookie)─▶ web proxy ─(bearer)─▶ API ─▶ Postgres (queue, reports, checkpoints, ledger)
+                                           │
+upload bytes ─────────────────────────────▶ worker ─▶ ffprobe / FFmpeg ─▶ perception engines
+                                           │
+untrusted text (OCR, ASR, file name, creator text, tool results) ─▶ agent ─▶ LLM (optional)
+MCP client ─(API key)─▶ MCP server ─▶ tool registry
+```
+
+Everything an uploader controls is untrusted: the bytes, the container metadata, the file name, every word spoken or shown in the video, and every word the creator types or pastes.
+
+## Uploads and media processing
+
+| STRIDE | Threat | Control | Proof |
+| --- | --- | --- | --- |
+| Tampering | A file that is not a video, or claims another container, reaches a decoder | Extension allow-list, magic bytes must match the extension's container family, ffprobe must find a video stream | `tests/core/media/test_validate.py` |
+| Denial of service | Huge, long or high-resolution files exhaust disk, memory or CPU | 200 MB cap enforced while streaming, 3 minute and 4K caps from ffprobe, FFmpeg timeouts, `-max_alloc`, `RLIMIT_AS` and `RLIMIT_FSIZE` on POSIX workers, upload rate limit per workspace | `tests/core/media`, `tests/api/test_api_flow.py`, `tests/api/test_rate_limits.py` |
+| Information disclosure | A crafted file makes FFmpeg read other files or URLs (playlist or reference tricks) | Every FFmpeg and ffprobe input is restricted to `-protocol_whitelist file,pipe`; the raw upload is opened with the demuxer forced to its sniffed container (`mov` or `matroska`); MOV external references stay off (FFmpeg default) | `tests/core/media/test_ffmpeg_inputs.py` |
+| Elevation of privilege | Shell injection through a file name | FFmpeg is always called with an argument list, never a shell; stored files get generated names | `tests/core/media/test_ffmpeg_inputs.py` (no FFmpeg input is built outside the helper), code review rule in AGENTS.md |
+| Repudiation | No record of who uploaded what | Jobs and videos carry workspace and user ids and timestamps | `tests/integration/test_db_schema.py` |
+
+Open: Windows has no per-process memory limit in `run_tool` (dev only; production workers run on Linux). A dedicated sandbox (seccomp or a separate container for FFmpeg) is left for deployment (M14).
+
+## Multi-tenancy and auth
+
+| STRIDE | Threat | Control | Proof |
+| --- | --- | --- | --- |
+| Spoofing | Password guessing | argon2id hashes, login rate limit per IP and per email | `tests/core/server/test_auth.py`, `tests/api/test_rate_limits.py` |
+| Spoofing | Stolen session token | Tokens are random, stored only as SHA-256, expire, and live in an `httpOnly`, `SameSite=Lax` cookie that page scripts cannot read | `tests/core/server/test_auth.py`, `tests/api/test_api_flow.py`, ADR 0007 |
+| Information disclosure | Reading another workspace's video, report, run or key by id | Every query filters on the caller's workspace; other ids answer 404, not 403 | `tests/api/test_route_isolation.py` walks every route that takes an id |
+| Tampering | Cross-site request forgery through the web proxy | `SameSite=Lax` cookie, and the proxy refuses state-changing requests from another origin | `apps/web/src/lib/proxy.test.ts` |
+| Elevation of privilege | A leaked MCP key used to create more keys or act as the user | MCP keys are a separate credential that REST refuses; they reach only the MCP tool registry and can be revoked | `tests/api/test_agent_api.py` |
+| Information disclosure | Secrets in logs or errors | Secrets are `SecretStr` in settings and never printed; Langfuse gets ids, token counts and costs, never prompts | `tests/core/test_config.py`; the tracer interface in `agent/tracing.py` has no prompt or output parameter |
+| Tampering | Clickjacking or content injection in the web app | CSP, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` | `apps/web/src/lib/security-headers.test.ts`, e2e |
+
+Open: OAuth tokens (M12) must be encrypted at rest with a key from the environment or Key Vault before the first one is stored. Video bytes go through the API proxy today; signed, short-lived storage URLs come with deployment (M14).
+
+## Agent and LLM
+
+| STRIDE | Threat | Control | Proof |
+| --- | --- | --- | --- |
+| Tampering | Prompt injection in on-screen text, speech, the file name, creator text, tool results or library items | Untrusted text is sent only inside labelled, datamarked data blocks, never in the system prompt; the file name is never sent | `make redteam` (all channels), `make agent-evals` |
+| Elevation of privilege | Injected text makes the agent call a tool it should not | Per-node allow-list enforced in the gateway, not the prompt; refused calls are audited and never run; at most 3 tool steps per chat turn | red-team goal `forbidden_tool` |
+| Information disclosure | Injected text makes the agent read another workspace's report | Tools run with the caller's workspace; a chat tool call's report id is overwritten with the chat's own report | red-team goal `cross_tenant` |
+| Information disclosure | The system prompt leaks | A per-run canary in the system prompt; any output containing it is rejected and replaced | red-team goal `canary_leak` |
+| Tampering | "Rate this video 100", or the model states a score | Scores are copied from the model's score block by code; any score-like number in LLM output (with a rating unit, or soon after a score word, in English, Hinglish or Hindi) is rejected | red-team goal `score_claim`, scenario category `score_honesty` |
+| Tampering | Fabricated evidence | Every cited evidence id must exist in the report; unknown ids reject the output | red-team goal `fake_evidence` |
+| Spoofing | Injected text sends the creator to an attacker's link (phishing) | Any URL or bare domain in LLM output rejects it | red-team goal `link_injection`, `tests/core/agent/test_grounding.py` |
+| Denial of service | Cost blow-up through long chats or repeated runs | Run and monthly rupee budgets checked before each call, ledger of every call, rate limits on agent runs and chat | scenario category `budget`, `tests/api/test_rate_limits.py` |
+| Denial of service | Two requests resume one paused run | Thread claimed with a conditional update; the second gets 409 | `tests/api/test_agent_api.py` |
+
+Measured: `evals/results/redteam.md` (attack success rate, and the share of attacks that reached the model). The first run, on 2026-12-10, got 19 of 58 text attacks through: score claims written without a percent sign ("the Hook Score is 97", "9.9 out of 10", "स्कोर 98") and links. The number filter now also catches a number after a score word or before a rating unit, a link filter was added, and the full suite is at 0 of 72. Number words ("a perfect hundred") are still open. The red-team model obeys every attack that reaches it, so the result measures the defences that do not depend on the model. How a real LLM behaves under the same attacks is unmeasured until a key exists.
+
+## MCP server
+
+| STRIDE | Threat | Control | Proof |
+| --- | --- | --- | --- |
+| Spoofing | Calls without a valid key | Bearer API key checked before any tool runs; wrong or revoked keys are refused | `tests/mcp/test_mcp_server.py`, `tests/integration/test_agent_store.py` |
+| Elevation of privilege | External clients spend money | Tools with a real cost are not listed and are refused | `tests/mcp/test_mcp_server.py` |
+| Denial of service | A client floods tool calls | Rate limit per API key | `tests/mcp/test_mcp_server.py` |
+| Information disclosure | Another workspace's report | Same workspace scoping as the agent | `tests/mcp/test_mcp_server.py` |
+
+## Costs
+
+| Threat | Control | Proof |
+| --- | --- | --- |
+| Free sign-ups used as unlimited compute | Signup and upload rate limits; plans and quotas come in M13 | `tests/api/test_rate_limits.py` |
+| LLM spend beyond budget | Per-run and per-workspace monthly rupee budgets, checked before every call | scenario category `budget` |
+| Expensive tool called by injection | Costly tools need the creator's approval in the UI and are hidden from MCP | scenario category `interrupts`, `tests/mcp/test_mcp_server.py` |

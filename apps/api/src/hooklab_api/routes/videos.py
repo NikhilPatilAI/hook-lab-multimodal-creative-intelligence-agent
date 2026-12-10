@@ -19,6 +19,7 @@ from fastapi import APIRouter, HTTPException, Query, Request, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 
+from hooklab_api.limits import enforce
 from hooklab_api.schemas import UploadOut, VideoOut
 from hooklab_api.security import PrincipalDep
 from hooklab_api.state import DbDep
@@ -74,6 +75,7 @@ async def upload_video(
     db: DbDep,
     filename: Annotated[str, Query(min_length=1, max_length=255)],
 ) -> UploadOut | JSONResponse:
+    await enforce(db, "upload", str(principal.workspace_id))
     name = clean_filename(filename)
     ext = Path(name).suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:

@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 
-from hooklab_core.media.ffmpeg import QUIET, iter_raw_frames
+from hooklab_core.media.ffmpeg import QUIET, input_args, iter_raw_frames
 from hooklab_core.perception.cuts import detect_cuts, histogram_distance, hsv_histogram
 from hooklab_core.perception.schema import VisualResult, VisualWindow
 from hooklab_core.perception.windows import window_grid
@@ -59,8 +59,7 @@ def analyse_visual(
     lw, lh = lowres_size(width, height)
     args = [
         *QUIET,
-        "-i",
-        str(proxy),
+        *input_args(proxy),
         "-vf",
         f"scale={lw}:{lh}:flags=area",
         "-f",

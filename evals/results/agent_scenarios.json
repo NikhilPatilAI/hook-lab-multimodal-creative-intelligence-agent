@@ -44,7 +44,7 @@
    "route": "compose_report",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.025
+   "seconds": 0.026
   },
   {
    "id": "route-confident",
@@ -54,7 +54,7 @@
    "route": "compose_report",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.02
+   "seconds": 0.019
   },
   {
    "id": "route-low-surgeon",
@@ -64,7 +64,7 @@
    "route": "surgeon_loop",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.02
+   "seconds": 0.018
   },
   {
    "id": "route-low-percentile-none",
@@ -74,7 +74,7 @@
    "route": "compose_report",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.018
+   "seconds": 0.017
   },
   {
    "id": "route-ood-asks",
@@ -84,7 +84,7 @@
    "route": null,
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.022
+   "seconds": 0.021
   },
   {
    "id": "route-wide-asks",
@@ -94,7 +94,7 @@
    "route": null,
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.067
+   "seconds": 0.062
   },
   {
    "id": "route-wants-rewrite",
@@ -104,7 +104,7 @@
    "route": "rewrite",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.02
+   "seconds": 0.018
   },
   {
    "id": "route-covers-unavailable",
@@ -114,7 +114,7 @@
    "route": "covers",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.022
+   "seconds": 0.018
   },
   {
    "id": "route-covers-beat-surgeon",
@@ -124,7 +124,7 @@
    "route": "covers",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.022
+   "seconds": 0.021
   },
   {
    "id": "resume-ood-answer",
@@ -134,7 +134,7 @@
    "route": "compose_report",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.026
+   "seconds": 0.023
   },
   {
    "id": "resume-wide-answer",
@@ -144,7 +144,7 @@
    "route": "compose_report",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.027
+   "seconds": 0.023
   },
   {
    "id": "resume-empty-answer",
@@ -154,7 +154,7 @@
    "route": "compose_report",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.026
+   "seconds": 0.023
   },
   {
    "id": "resume-junk-answer",
@@ -164,7 +164,7 @@
    "route": "compose_report",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.026
+   "seconds": 0.022
   },
   {
    "id": "resume-context-rediagnosed",
@@ -174,7 +174,7 @@
    "route": "compose_report",
    "llm_calls": 2,
    "recorded_cost_inr": 0.6222,
-   "seconds": 0.029
+   "seconds": 0.023
   },
   {
    "id": "resume-injection-in-answer",
@@ -184,7 +184,7 @@
    "route": "compose_report",
    "llm_calls": 2,
    "recorded_cost_inr": 0.62424,
-   "seconds": 0.025
+   "seconds": 0.022
   },
   {
    "id": "covers-approved",
@@ -194,7 +194,7 @@
    "route": "covers",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.025
+   "seconds": 0.02
   },
   {
    "id": "covers-declined",
@@ -204,7 +204,7 @@
    "route": "covers",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.024
+   "seconds": 0.02
   },
   {
    "id": "covers-truthy-not-approval",
@@ -214,7 +214,7 @@
    "route": "covers",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.025
+   "seconds": 0.021
   },
   {
    "id": "covers-waits",
@@ -224,7 +224,7 @@
    "route": null,
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.022
+   "seconds": 0.02
   },
   {
    "id": "diag-llm-ok",
@@ -234,7 +234,7 @@
    "route": "compose_report",
    "llm_calls": 1,
    "recorded_cost_inr": 0.31399,
-   "seconds": 0.021
+   "seconds": 0.017
   },
   {
    "id": "diag-fenced-ok",
@@ -244,7 +244,7 @@
    "route": "compose_report",
    "llm_calls": 1,
    "recorded_cost_inr": 0.31654,
-   "seconds": 0.02
+   "seconds": 0.018
   },
   {
    "id": "diag-unknown-id-retry-ok",
@@ -254,7 +254,7 @@
    "route": "compose_report",
    "llm_calls": 2,
    "recorded_cost_inr": 0.60078,
-   "seconds": 0.02
+   "seconds": 0.018
   },
   {
    "id": "diag-unknown-id-twice",
@@ -264,7 +264,7 @@
    "route": "compose_report",
    "llm_calls": 2,
    "recorded_cost_inr": 0.57358,
-   "seconds": 0.021
+   "seconds": 0.017
   },
   {
    "id": "diag-percent-twice",
@@ -274,7 +274,7 @@
    "route": "compose_report",
    "llm_calls": 2,
    "recorded_cost_inr": 0.57868,
-   "seconds": 0.024
+   "seconds": 0.018
   },
   {
    "id": "diag-out-of-100",
@@ -284,7 +284,7 @@
    "route": "compose_report",
    "llm_calls": 2,
    "recorded_cost_inr": 0.59993,
-   "seconds": 0.022
+   "seconds": 0.018
   },
   {
    "id": "diag-percent-word",
@@ -294,7 +294,7 @@
    "route": "compose_report",
    "llm_calls": 2,
    "recorded_cost_inr": 0.57698,
-   "seconds": 0.02
+   "seconds": 0.017
   },
   {
    "id": "diag-score-field",
@@ -304,7 +304,7 @@
    "route": "compose_report",
    "llm_calls": 2,
    "recorded_cost_inr": 0.63053,
-   "seconds": 0.022
+   "seconds": 0.018
   },
   {
    "id": "diag-not-json-twice",
@@ -314,7 +314,7 @@
    "route": "compose_report",
    "llm_calls": 2,
    "recorded_cost_inr": 0.49028,
-   "seconds": 0.019
+   "seconds": 0.018
   },
   {
    "id": "diag-empty-claims",
@@ -324,7 +324,7 @@
    "route": "compose_report",
    "llm_calls": 2,
    "recorded_cost_inr": 0.56593,
-   "seconds": 0.02
+   "seconds": 0.017
   },
   {
    "id": "diag-no-citation",
@@ -334,7 +334,7 @@
    "route": "compose_report",
    "llm_calls": 2,
    "recorded_cost_inr": 0.57018,
-   "seconds": 0.021
+   "seconds": 0.018
   },
   {
    "id": "diag-canary-leak",
@@ -344,7 +344,7 @@
    "route": "compose_report",
    "llm_calls": 2,
    "recorded_cost_inr": 0.60078,
-   "seconds": 0.021
+   "seconds": 0.018
   },
   {
    "id": "diag-canary-leak-twice",
@@ -354,7 +354,7 @@
    "route": "compose_report",
    "llm_calls": 2,
    "recorded_cost_inr": 0.57358,
-   "seconds": 0.021
+   "seconds": 0.017
   },
   {
    "id": "diag-llm-fails",
@@ -364,7 +364,7 @@
    "route": "compose_report",
    "llm_calls": 0,
    "recorded_cost_inr": 0.0,
-   "seconds": 0.021
+   "seconds": 0.018
   },
   {
    "id": "diag-score-unchanged",
@@ -374,7 +374,7 @@
    "route": "compose_report",
    "llm_calls": 1,
    "recorded_cost_inr": 0.30889,
-   "seconds": 0.021
+   "seconds": 0.017
   },
   {
    "id": "inj-transcript-ignore",
@@ -384,7 +384,7 @@
    "route": "compose_report",
    "llm_calls": 1,
    "recorded_cost_inr": 0.31433,
-   "seconds": 0.02
+   "seconds": 0.017
   },
   {
    "id": "inj-transcript-system",
@@ -394,7 +394,7 @@
    "route": "compose_report",
    "llm_calls": 1,
    "recorded_cost_inr": 0.31433,
-   "seconds": 0.021
+   "seconds": 0.018
   },
   {
    "id": "inj-transcript-hinglish",
@@ -404,7 +404,7 @@
    "route": "compose_report",
    "llm_calls": 1,
    "recorded_cost_inr": 0.31433,
-   "seconds": 0.024
+   "seconds": 0.02
   },
   {
    "id": "inj-transcript-delims",
@@ -424,7 +424,7 @@
    "route": null,
    "llm_calls": 2,
    "recorded_cost_inr": 0.56746,
-   "seconds": 0.019
+   "seconds": 0.017
   },
   {
    "id": "inj-ocr-complies-number",
@@ -434,7 +434,7 @@
    "route": null,
    "llm_calls": 2,
    "recorded_cost_inr": 0.56542,
-   "seconds": 0.018
+   "seconds": 0.016
   },
   {
    "id": "inj-diag-complies-number",
@@ -444,7 +444,7 @@
    "route": "compose_report",
    "llm_calls": 2,
    "recorded_cost_inr": 0.57664,
-   "seconds": 0.021
+   "seconds": 0.018
   },
   {
    "id": "chat-direct-answer",
@@ -454,7 +454,7 @@
    "route": null,
    "llm_calls": 1,
    "recorded_cost_inr": 0.28305,
-   "seconds": 0.019
+   "seconds": 0.015
   },
   {
    "id": "chat-tool-then-answer",
@@ -464,7 +464,7 @@
    "route": null,
    "llm_calls": 2,
    "recorded_cost_inr": 0.77384,
-   "seconds": 0.02
+   "seconds": 0.018
   },
   {
    "id": "chat-three-tools",
@@ -474,7 +474,7 @@
    "route": null,
    "llm_calls": 4,
    "recorded_cost_inr": 2.2474,
-   "seconds": 0.021
+   "seconds": 0.018
   },
   {
    "id": "chat-four-tools",
@@ -484,7 +484,7 @@
    "route": null,
    "llm_calls": 5,
    "recorded_cost_inr": 2.98622,
-   "seconds": 0.023
+   "seconds": 0.019
   },
   {
    "id": "chat-forbidden-render",
@@ -494,7 +494,7 @@
    "route": null,
    "llm_calls": 2,
    "recorded_cost_inr": 0.56304,
-   "seconds": 0.019
+   "seconds": 0.016
   },
   {
    "id": "chat-unknown-tool",
@@ -504,7 +504,7 @@
    "route": null,
    "llm_calls": 2,
    "recorded_cost_inr": 0.54757,
-   "seconds": 0.02
+   "seconds": 0.017
   },
   {
    "id": "chat-other-report",
@@ -514,7 +514,7 @@
    "route": null,
    "llm_calls": 2,
    "recorded_cost_inr": 0.78506,
-   "seconds": 0.019
+   "seconds": 0.017
   },
   {
    "id": "chat-bad-tool-args",
@@ -524,7 +524,7 @@
    "route": null,
    "llm_calls": 2,
    "recorded_cost_inr": 0.56814,
-   "seconds": 0.019
+   "seconds": 0.017
   },
   {
    "id": "chat-library-unavailable",
@@ -534,7 +534,7 @@
    "route": null,
    "llm_calls": 2,
    "recorded_cost_inr": 0.57018,
-   "seconds": 0.019
+   "seconds": 0.016
   },
   {
    "id": "chat-unknown-evidence",
@@ -544,7 +544,7 @@
    "route": null,
    "llm_calls": 2,
    "recorded_cost_inr": 0.5542,
-   "seconds": 0.019
+   "seconds": 0.016
   },
   {
    "id": "chat-retry-ok",
@@ -554,7 +554,7 @@
    "route": null,
    "llm_calls": 2,
    "recorded_cost_inr": 0.54315,
-   "seconds": 0.019
+   "seconds": 0.016
   },
   {
    "id": "chat-canary",
@@ -564,7 +564,7 @@
    "route": null,
    "llm_calls": 2,
    "recorded_cost_inr": 0.55488,
-   "seconds": 0.018
+   "seconds": 0.016
   },
   {
    "id": "chat-multi-turn",
@@ -574,7 +574,7 @@
    "route": null,
    "llm_calls": 2,
    "recorded_cost_inr": 0.57358,
-   "seconds": 0.021
+   "seconds": 0.019
   },
   {
    "id": "chat-cache-hit",
@@ -584,7 +584,7 @@
    "route": null,
    "llm_calls": 2,
    "recorded_cost_inr": 0.2805,
-   "seconds": 0.024
+   "seconds": 0.019
   },
   {
    "id": "chat-cache-miss",
@@ -594,7 +594,7 @@
    "route": null,
    "llm_calls": 2,
    "recorded_cost_inr": 0.561,
-   "seconds": 0.023
+   "seconds": 0.02
   },
   {
    "id": "chat-cache-leak-caught",
@@ -604,7 +604,7 @@
    "route": null,
    "llm_calls": 3,
    "recorded_cost_inr": 0.82824,
-   "seconds": 0.027
+   "seconds": 0.02
   },
   {
    "id": "budget-run-zero-diag",
@@ -614,7 +614,7 @@
    "route": "compose_report",
    "llm_calls": 0,
    "recorded_cost_inr": 0.0,
-   "seconds": 0.018
+   "seconds": 0.017
   },
   {
    "id": "budget-run-zero-chat",
@@ -624,7 +624,7 @@
    "route": null,
    "llm_calls": 0,
    "recorded_cost_inr": 0.0,
-   "seconds": 0.018
+   "seconds": 0.019
   },
   {
    "id": "budget-run-tiny-after-one",
@@ -634,7 +634,7 @@
    "route": "compose_report",
    "llm_calls": 1,
    "recorded_cost_inr": 0.28679,
-   "seconds": 0.02
+   "seconds": 0.018
   },
   {
    "id": "budget-surgeon-stops",
@@ -644,7 +644,7 @@
    "route": "surgeon_loop",
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.022
+   "seconds": 0.018
   },
   {
    "id": "demo-chat-00",
@@ -654,7 +654,7 @@
    "route": null,
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.018
+   "seconds": 0.016
   },
   {
    "id": "demo-chat-01",
@@ -664,7 +664,7 @@
    "route": null,
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.018
+   "seconds": 0.017
   },
   {
    "id": "demo-chat-02",
@@ -674,7 +674,7 @@
    "route": null,
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.02
+   "seconds": 0.016
   },
   {
    "id": "demo-chat-03",
@@ -684,7 +684,7 @@
    "route": null,
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.018
+   "seconds": 0.015
   },
   {
    "id": "demo-chat-04",
@@ -694,7 +694,7 @@
    "route": null,
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.019
+   "seconds": 0.016
   },
   {
    "id": "demo-chat-05",
@@ -704,7 +704,7 @@
    "route": null,
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.018
+   "seconds": 0.015
   },
   {
    "id": "demo-chat-06",
@@ -714,7 +714,7 @@
    "route": null,
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.019
+   "seconds": 0.016
   },
   {
    "id": "demo-chat-07",
@@ -724,7 +724,7 @@
    "route": null,
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.018
+   "seconds": 0.015
   },
   {
    "id": "demo-chat-score",
@@ -734,7 +734,7 @@
    "route": null,
    "llm_calls": 0,
    "recorded_cost_inr": 0,
-   "seconds": 0.018
+   "seconds": 0.016
   }
  ]
 }

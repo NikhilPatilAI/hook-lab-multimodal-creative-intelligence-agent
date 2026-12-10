@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import io
 import json
 import shutil
 import tempfile
@@ -38,7 +39,8 @@ class Shot:
 
 # FFmpeg drawtext in our build lays out glyphs without Indic shaping: a pre-base vowel sign
 # (U+093F, the "i" of "din") lands after its consonant and conjuncts through the virama (U+094D)
-# stay apart. The frame would then no longer show the caption's text, so such captions are refused.
+# stay apart. Such captions are drawn with Pillow and raqm (HarfBuzz) into a PNG instead, and the
+# PNG is overlaid by FFmpeg, so the frame shows the text as a reader would see it.
 _NEEDS_INDIC_SHAPING: Final = frozenset({chr(0x093F), chr(0x094D)})
 
 
@@ -56,11 +58,39 @@ class Caption:
     size: int = 64
     script: Script = "latin"
 
-    def __post_init__(self) -> None:
-        if not drawtext_can_render(self.text):
-            raise ValueError(
-                f"caption {self.text!r} needs Indic shaping, which FFmpeg drawtext does not do"
-            )
+    @property
+    def drawtext_ok(self) -> bool:
+        return drawtext_can_render(self.text)
+
+
+_BOX_PAD: Final = 24
+
+
+def caption_png(caption: Caption, out: Path, *, max_width: int) -> Path:
+    """Draw ``caption`` shaped by raqm (HarfBuzz) on the same translucent box drawtext uses.
+    Text wider than ``max_width`` is drawn smaller, so the frame always shows all of it."""
+    from PIL import Image, ImageDraw, ImageFont, features
+
+    if not features.check("raqm"):
+        raise RuntimeError("Pillow has no raqm here, so Devanagari would be drawn unshaped")
+    font_file = files("hooklab_core") / "assets" / "fonts" / FONTS[caption.script]
+    font_bytes = font_file.read_bytes()
+    size = caption.size
+    while True:
+        font = ImageFont.truetype(io.BytesIO(font_bytes), size, layout_engine=ImageFont.Layout.RAQM)
+        probe_draw = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+        left, top, right, bottom = probe_draw.textbbox((0, 0), caption.text, font=font)
+        if right - left + 2 * _BOX_PAD <= max_width or size <= 12:
+            break
+        size -= 2
+    width = int(right - left) + 2 * _BOX_PAD
+    height = int(bottom - top) + 2 * _BOX_PAD
+    image = Image.new("RGBA", (width, height), (0, 0, 0, 153))  # black@0.6, as drawtext's box
+    ImageDraw.Draw(image).text(
+        (_BOX_PAD - left, _BOX_PAD - top), caption.text, font=font, fill=(255, 255, 255, 255)
+    )
+    image.save(out)
+    return out
 
 
 @dataclass(frozen=True, slots=True)
@@ -225,12 +255,26 @@ def render_fixture(
         args: list[str] = [*QUIET, "-y"]
         for shot in spec.shots:
             args += ["-f", "lavfi", "-i", lavfi_source(shot, w, h)]
+        pngs: dict[int, int] = {}  # caption index -> input index of its PNG
+        for k, cap in enumerate(spec.captions):
+            if not cap.drawtext_ok:
+                caption_png(cap, tmp / f"cap{k}.png", max_width=w)
+                pngs[k] = len(spec.shots) + len(pngs)
+                args += ["-i", f"cap{k}.png"]
         n = len(spec.shots)
         filters = [
             "".join(f"[{i}:v]" for i in range(n)) + f"concat=n={n}:v=1:a=0,format=yuv420p[v0]"
         ]
         last = "v0"
+        enable = "enable='between(t,{start},{end})'"
         for k, cap in enumerate(spec.captions):
+            if k in pngs:
+                filters.append(
+                    f"[{last}][{pngs[k]}:v]overlay=x=(W-w)/2:y=H*{cap.y}-h/2"
+                    f":{enable.format(start=cap.start, end=cap.end)}[v{k + 1}]"
+                )
+                last = f"v{k + 1}"
+                continue
             (tmp / f"cap{k}.txt").write_text(cap.text, encoding="utf-8")
             filters.append(
                 f"[{last}]drawtext=fontfile={FONTS[cap.script]}:textfile=cap{k}.txt:fontsize={cap.size}:fontcolor=white"
@@ -241,7 +285,7 @@ def render_fixture(
         speech_onset: float | None = None
         tts_version: str | None = None
         if spec.has_audio:
-            idx = n
+            idx = n + len(pngs)
             args += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"]
             filters.append(f"[{idx}:a]atrim=0:{dur}[a_base]")
             parts = ["[a_base]"]

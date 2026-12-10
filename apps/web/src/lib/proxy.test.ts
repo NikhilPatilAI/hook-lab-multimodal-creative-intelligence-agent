@@ -1,5 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { forwardHeaders, targetPath } from "./proxy";
+import { forwardHeaders, targetPath, writeAllowed } from "./proxy";
+
+describe("writeAllowed", () => {
+  it("lets reads through from anywhere", () => {
+    expect(writeAllowed("GET", null, "app.example")).toBe(true);
+    expect(writeAllowed("HEAD", "https://evil.example", "app.example")).toBe(true);
+  });
+
+  it("allows writes only from a page on the same host", () => {
+    expect(writeAllowed("POST", "http://127.0.0.1:3000", "127.0.0.1:3000")).toBe(true);
+    expect(writeAllowed("DELETE", "https://app.example", "app.example")).toBe(true);
+  });
+
+  it("refuses cross-site, missing or malformed origins", () => {
+    expect(writeAllowed("POST", "https://evil.example", "app.example")).toBe(false);
+    expect(writeAllowed("POST", "https://app.example.evil.example", "app.example")).toBe(false);
+    expect(writeAllowed("DELETE", null, "app.example")).toBe(false);
+    expect(writeAllowed("POST", "null", "app.example")).toBe(false);
+    expect(writeAllowed("POST", "https://app.example", null)).toBe(false);
+  });
+});
 
 describe("targetPath", () => {
   it("allows data routes under v1", () => {
@@ -35,7 +55,9 @@ describe("forwardHeaders", () => {
     expect(out.get("last-event-id")).toBe("7");
     expect(out.get("content-type")).toBe("application/octet-stream");
     expect(out.get("cookie")).toBeNull();
-    expect(out.get("x-forwarded-for")).toBeNull();
+    // Passed on for per-IP rate limits. The API reads it from the right and only from trusted
+    // proxies, so once the ingress appends the real IP (deployment), an invented value is ignored.
+    expect(out.get("x-forwarded-for")).toBe("1.2.3.4");
   });
 
   it("sends no authorization header without a session", () => {

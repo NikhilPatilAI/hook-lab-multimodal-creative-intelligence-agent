@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { api } from "@/lib/api/server";
@@ -22,13 +23,17 @@ function detailOf(body: unknown): string | null {
   return null;
 }
 
+async function visitorIp(): Promise<string | null> {
+  return (await headers()).get("x-forwarded-for");
+}
+
 export async function signupAction(_prev: AuthState, form: FormData): Promise<AuthState> {
   const email = field(form, "email").trim();
   const password = field(form, "password");
   let token: string;
   let days: number;
   try {
-    const { data, error, response } = await api().POST("/v1/auth/signup", { body: { email, password, workspace_name: "My workspace" } });
+    const { data, error, response } = await api(null, await visitorIp()).POST("/v1/auth/signup", { body: { email, password, workspace_name: "My workspace" } });
     if (!data) {
       if (response.status === 409) return { error: "An account with this email already exists. Log in instead.", email };
       if (response.status === 422) return { error: detailOf(error) ?? "Use a valid email and a password of at least 10 characters.", email };
@@ -50,7 +55,7 @@ export async function loginAction(_prev: AuthState, form: FormData): Promise<Aut
   let token: string;
   let days: number;
   try {
-    const { data, error, response } = await api().POST("/v1/auth/login", { body: { email, password } });
+    const { data, error, response } = await api(null, await visitorIp()).POST("/v1/auth/login", { body: { email, password } });
     if (!data) {
       if (response.status === 401) return { error: "That email and password don't match an account.", email };
       return { error: detailOf(error) ?? "Log in failed. Try again.", email };

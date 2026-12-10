@@ -5,7 +5,10 @@
 
 const SEGMENT = /^[A-Za-z0-9_-]+$/;
 
-const REQUEST_HEADERS = ["content-type", "range", "if-range", "last-event-id", "accept"] as const;
+// x-forwarded-for passes through so the API can rate limit by client IP. The API reads it from
+// the right and only from trusted proxies: behind an ingress that appends the real IP, a value
+// a browser makes up is skipped. Without one (local dev) the header is the browser's word.
+const REQUEST_HEADERS = ["content-type", "range", "if-range", "last-event-id", "accept", "x-forwarded-for"] as const;
 
 export const RESPONSE_HEADERS = [
   "content-type",
@@ -23,6 +26,20 @@ export function targetPath(segments: string[]): string | null {
   if (segments.length < 2 || segments[0] !== "v1" || segments[1] === "auth") return null;
   if (!segments.every((s) => SEGMENT.test(s))) return null;
   return `/${segments.join("/")}`;
+}
+
+/**
+ * CSRF defence in depth on top of the SameSite=Lax cookie: a request that changes something must
+ * come from a page on this same host. Reads always pass.
+ */
+export function writeAllowed(method: string, origin: string | null, host: string | null): boolean {
+  if (method === "GET" || method === "HEAD") return true;
+  if (!origin || !host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
 }
 
 export function forwardHeaders(incoming: Headers, token: string | null): Headers {
