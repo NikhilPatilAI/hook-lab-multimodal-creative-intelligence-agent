@@ -18,6 +18,8 @@ from hooklab_core.agent.sources import PgReportSource
 from hooklab_core.agent.tools import ToolContext
 from hooklab_core.agent.tracing import make_tracer
 from hooklab_core.config import Settings
+from hooklab_core.retrieval.embed import LazyEmbedder
+from hooklab_core.retrieval.examples import library_lookup
 from hooklab_core.scoring import NoModelScorer
 from hooklab_core.storage import Storage
 
@@ -40,9 +42,11 @@ def build_agent_service(
     source = PgReportSource(engine, storage)
     audit = PgAudit(engine)
     scorer = NoModelScorer()  # TODO(blocked on M3): the trained scorer replaces this.
+    embedder = LazyEmbedder(settings)
+    library = library_lookup(settings, engine)
 
     def make_gateway(workspace_id: uuid.UUID, run_id: str) -> ToolGateway:
-        ctx = ToolContext(workspace_id=workspace_id, reports=source, scorer=scorer)
+        ctx = ToolContext(workspace_id=workspace_id, reports=source, scorer=scorer, library=library)
         return ToolGateway(ctx, audit, caller="agent", run_id=run_id)
 
     llm = LlmService(
@@ -54,6 +58,7 @@ def build_agent_service(
         ),
         usd_inr=settings.usd_inr,
         cache=PgPromptCache(engine),
+        embedder=embedder,
         tracer=make_tracer(settings),
     )
     config = AgentConfig(

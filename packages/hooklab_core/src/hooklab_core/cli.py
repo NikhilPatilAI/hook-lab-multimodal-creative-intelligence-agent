@@ -161,3 +161,70 @@ def db_upgrade(
         typer.echo(f"database at revision {current_revision(engine)}")
     finally:
         engine.dispose()
+
+
+library_app = typer.Typer(
+    help="The reference hook library (needs HOOKLAB_DATABASE_URL).", no_args_is_help=True
+)
+app.add_typer(library_app, name="library")
+
+
+@library_app.command("ingest")
+def library_ingest(
+    path: Annotated[Path, typer.Argument(help="JSON Lines file of labelled library items.")],
+    embed: Annotated[bool, typer.Option(help="Embed hook text for meaning search.")] = True,
+) -> None:
+    """Load labelled items into the library (insert or update), then refresh percentiles."""
+    from hooklab_core.config import get_settings
+    from hooklab_core.db.engine import make_engine
+    from hooklab_core.retrieval.embed import load_embedder
+    from hooklab_core.retrieval.search import LibraryFileError, ingest, read_items
+
+    try:
+        items = read_items(path)
+    except (LibraryFileError, OSError) as exc:
+        typer.echo(f"not loaded: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    settings = get_settings()
+    if settings.database_url is None:
+        typer.echo("HOOKLAB_DATABASE_URL is not set.", err=True)
+        raise typer.Exit(2)
+    embedder = load_embedder(settings) if embed else None
+    if embed and embedder is None:
+        typer.echo("the embedding model is unavailable: loading for word search only", err=True)
+    engine = make_engine(settings.database_url.get_secret_value())
+    try:
+        with engine.begin() as conn:
+            count = ingest(conn, items, embedder)
+        typer.echo(f"loaded {count} items")
+    finally:
+        engine.dispose()
+
+
+@library_app.command("stats")
+def library_stats() -> None:
+    """Item counts per source and split."""
+    from sqlalchemy import text
+
+    from hooklab_core.config import get_settings
+    from hooklab_core.db.engine import make_engine
+
+    url = get_settings().database_url
+    if url is None:
+        typer.echo("HOOKLAB_DATABASE_URL is not set.", err=True)
+        raise typer.Exit(2)
+    engine = make_engine(url.get_secret_value())
+    try:
+        with engine.connect() as conn:
+            rows = conn.execute(
+                text(
+                    "SELECT source, split, count(*), count(embedding) FROM hook_library "
+                    "GROUP BY source, split ORDER BY source, split"
+                )
+            ).all()
+    finally:
+        engine.dispose()
+    if not rows:
+        typer.echo("the library is empty")
+    for source, split, count, embedded in rows:
+        typer.echo(f"{source} {split}: {count} items, {embedded} embedded")

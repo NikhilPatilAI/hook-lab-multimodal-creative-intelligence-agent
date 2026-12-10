@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from sqlalchemy import Connection, Engine
 
@@ -15,6 +15,8 @@ from hooklab_core.media.validate import UploadRejected
 from hooklab_core.perception.pipeline import Engines, PerceptionError, perceive
 from hooklab_core.queue import ClaimedJob, Queue
 from hooklab_core.report import Report, build_report
+from hooklab_core.retrieval.embed import TextEmbedder
+from hooklab_core.retrieval.examples import find_examples
 from hooklab_core.scoring import Scorer
 from hooklab_core.storage import Storage, StorageError
 
@@ -31,6 +33,8 @@ class AnalysisRunner:
     engines: Engines
     scorer: Scorer
     queue: Queue
+    # Returns the embedder, or None when it is unavailable (then examples match by words only).
+    embedder: Callable[[], TextEmbedder | None] = field(default=lambda: None)
 
     def analyse(self, job: ClaimedJob) -> Report:
         video = repo.get_video(self.engine, job.workspace_id, job.video_id)
@@ -60,6 +64,14 @@ class AnalysisRunner:
         )
         report = build_report(timeline, self.scorer)
         self.queue.add_event(job.id, "score", report.score.status, report.score.reason[:200])
+        examples = find_examples(
+            self.engine,
+            timeline,
+            self.embedder(),
+            min_percentile=self.settings.library_min_percentile,
+        )
+        self.queue.add_event(job.id, "examples", examples.status, examples.reason[:200])
+        report = report.model_copy(update={"examples": examples})
         return report
 
     def saver(self, job: ClaimedJob, report: Report) -> Callable[[Connection], uuid.UUID]:

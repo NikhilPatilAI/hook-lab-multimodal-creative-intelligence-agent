@@ -118,6 +118,12 @@ class Settings(BaseSettings):
         default=40.0, ge=0.0, le=100.0, description="Below this library percentile, try edits."
     )
     agent_max_surgeon_iterations: int = Field(default=3, ge=1, le=3)
+    library_min_percentile: float = Field(
+        default=60.0,
+        ge=0.0,
+        le=100.0,
+        description="Similar examples come only from library videos at or above this percentile.",
+    )
     rate_signup_per_ip_hour: int = Field(default=20, ge=0, description="0 turns the limit off.")
     rate_login_per_ip_15min: int = Field(default=30, ge=0)
     rate_login_per_email_15min: int = Field(default=10, ge=0)

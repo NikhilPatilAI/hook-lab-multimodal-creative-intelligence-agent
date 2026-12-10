@@ -626,6 +626,100 @@
         "title": "Evidence",
         "type": "object"
       },
+      "ExampleItem": {
+        "additionalProperties": false,
+        "description": "One library video that held viewers, shown as text and measured features only.",
+        "properties": {
+          "hook_text": {
+            "title": "Hook Text",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label_percentile": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Label Percentile",
+            "type": "number"
+          },
+          "match": {
+            "enum": [
+              "meaning",
+              "words",
+              "both"
+            ],
+            "title": "Match",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "why": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Why",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "hook_text",
+          "label_percentile",
+          "match",
+          "why"
+        ],
+        "title": "ExampleItem",
+        "type": "object"
+      },
+      "Examples": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExampleItem"
+            },
+            "maxItems": 3,
+            "title": "Items",
+            "type": "array"
+          },
+          "mode": {
+            "default": "none",
+            "enum": [
+              "hybrid",
+              "words",
+              "meaning",
+              "none"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "reason": {
+            "default": "",
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "Examples",
+        "type": "object"
+      },
       "FaceSample": {
         "additionalProperties": false,
         "description": "Face presence on one sampled frame: no identity, no landmarks, no attributes.",
@@ -973,6 +1067,15 @@
       "Report": {
         "additionalProperties": false,
         "properties": {
+          "examples": {
+            "$ref": "#/components/schemas/Examples",
+            "default": {
+              "items": [],
+              "mode": "none",
+              "reason": "Similar examples were not looked up for this report.",
+              "status": "unavailable"
+            }
+          },
           "limitations": {
             "items": {
               "type": "string"
@@ -981,7 +1084,7 @@
             "type": "array"
           },
           "report_version": {
-            "default": "report-1",
+            "default": "report-2",
             "title": "Report Version",
             "type": "string"
           },

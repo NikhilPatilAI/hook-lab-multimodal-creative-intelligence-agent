@@ -8,6 +8,7 @@ import { toVtt } from "@/lib/vtt";
 
 import { AskPanel } from "../agent/ask-panel";
 import { DeepCheck } from "../agent/deep-check";
+import { ExamplesCard } from "./examples-card";
 import { FindingsList } from "./findings-list";
 import { SafeArea } from "./safe-area";
 import { SamplePlayer } from "./sample-player";
@@ -117,6 +118,8 @@ export function ReportView({ report, videoSrc = null, reportId = null }: Props) 
           </div>
           <div className="mt-4"><FindingsList items={items} onSeek={seek} /></div>
         </section>
+
+        {report.examples && <ExamplesCard examples={report.examples} />}
 
         {reportId && <DeepCheck reportId={reportId} evidence={tl.evidence} onSeek={seek} />}
         {reportId && <AskPanel reportId={reportId} evidence={tl.evidence} onSeek={seek} />}

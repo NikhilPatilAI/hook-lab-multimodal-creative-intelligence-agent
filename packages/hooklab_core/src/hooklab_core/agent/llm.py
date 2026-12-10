@@ -15,7 +15,7 @@ import math
 import uuid
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Any, Final, Literal, Protocol
+from typing import Any, Final, Literal, NamedTuple, Protocol
 
 from sqlalchemy import Engine, delete, func, insert, select, text
 
@@ -23,6 +23,7 @@ from hooklab_core.agent.prompts import Message
 from hooklab_core.agent.tracing import NoopTracer, Tracer
 from hooklab_core.config import Settings
 from hooklab_core.db.tables import EMBEDDING_DIM, llm_cache, llm_calls
+from hooklab_core.retrieval.embed import EmbedderUnavailable
 
 Tier = Literal["cheap", "strong"]
 CallStatus = Literal["ok", "error", "budget"]
@@ -291,6 +292,19 @@ class Embedder(Protocol):
     def embed(self, text_in: str) -> list[float]: ...
 
 
+class Semantic(NamedTuple):
+    """A semantic lookup key: the question's vector, and the hash of everything before the
+    question (the report and the conversation). A hit needs both to match."""
+
+    context: str
+    vector: list[float]
+
+
+def context_hash(messages: Sequence[Message]) -> str:
+    raw = json.dumps(list(messages[:-1]), sort_keys=True)
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
 @dataclass(frozen=True)
 class CacheHit:
     text: str
@@ -301,7 +315,7 @@ class CacheHit:
 
 class PromptCache(Protocol):
     def get(
-        self, key: str, workspace_id: uuid.UUID, task: str, tier: str, embedding: list[float] | None
+        self, key: str, workspace_id: uuid.UUID, task: str, tier: str, semantic: Semantic | None
     ) -> CacheHit | None: ...
 
     def put(
@@ -311,7 +325,7 @@ class PromptCache(Protocol):
         task: str,
         tier: str,
         prompt: str,
-        embedding: list[float] | None,
+        semantic: Semantic | None,
         completion: Completion,
     ) -> None: ...
 
@@ -327,24 +341,26 @@ def _cosine(a: Sequence[float], b: Sequence[float]) -> float:
 
 @dataclass
 class MemoryCache:
-    rows: dict[str, tuple[uuid.UUID, str, str, list[float] | None, Completion]] = field(
+    rows: dict[str, tuple[uuid.UUID, str, str, Semantic | None, Completion]] = field(
         default_factory=dict
     )
 
     def get(
-        self, key: str, workspace_id: uuid.UUID, task: str, tier: str, embedding: list[float] | None
+        self, key: str, workspace_id: uuid.UUID, task: str, tier: str, semantic: Semantic | None
     ) -> CacheHit | None:
         row = self.rows.get(key)
         if row is not None and row[0] == workspace_id:
             c = row[4]
             return CacheHit(c.text, c.input_tokens, c.output_tokens, 1.0)
-        if embedding is None:
+        if semantic is None:
             return None
         best: tuple[float, Completion] | None = None
-        for row_ws, row_task, row_tier, row_emb, completion in self.rows.values():
-            if row_ws != workspace_id or row_task != task or row_tier != tier or row_emb is None:
+        for row_ws, row_task, row_tier, row_sem, completion in self.rows.values():
+            if row_ws != workspace_id or row_task != task or row_tier != tier or row_sem is None:
                 continue
-            sim = _cosine(embedding, row_emb)
+            if row_sem.context != semantic.context:
+                continue
+            sim = _cosine(semantic.vector, row_sem.vector)
             if sim >= SEMANTIC_MIN_SIMILARITY and (best is None or sim > best[0]):
                 best = (sim, completion)
         if best is None:
@@ -358,10 +374,10 @@ class MemoryCache:
         task: str,
         tier: str,
         prompt: str,
-        embedding: list[float] | None,
+        semantic: Semantic | None,
         completion: Completion,
     ) -> None:
-        self.rows[key] = (workspace_id, task, tier, embedding, completion)
+        self.rows[key] = (workspace_id, task, tier, semantic, completion)
 
     def discard(self, key: str, workspace_id: uuid.UUID) -> None:
         row = self.rows.get(key)
@@ -388,7 +404,7 @@ class PgPromptCache:
         self._engine = engine
 
     def get(
-        self, key: str, workspace_id: uuid.UUID, task: str, tier: str, embedding: list[float] | None
+        self, key: str, workspace_id: uuid.UUID, task: str, tier: str, semantic: Semantic | None
     ) -> CacheHit | None:
         with self._engine.connect() as conn:
             row = conn.execute(
@@ -398,17 +414,23 @@ class PgPromptCache:
             ).first()
             if row is not None:
                 return CacheHit(row[0], row[1], row[2], 1.0)
-            if embedding is None:
+            if semantic is None:
                 return None
             near = conn.execute(
                 text(
                     "SELECT response, input_tokens, output_tokens, "
                     "1 - (embedding <=> CAST(:vec AS vector)) AS similarity "
                     "FROM llm_cache WHERE workspace_id = :ws AND task = :task AND model = :tier "
-                    "AND embedding IS NOT NULL "
+                    "AND context_hash = :ctx AND embedding IS NOT NULL "
                     "ORDER BY embedding <=> CAST(:vec AS vector) LIMIT 1"
                 ),
-                {"vec": _vector_literal(embedding), "ws": workspace_id, "task": task, "tier": tier},
+                {
+                    "vec": _vector_literal(semantic.vector),
+                    "ctx": semantic.context,
+                    "ws": workspace_id,
+                    "task": task,
+                    "tier": tier,
+                },
             ).first()
         if near is None or float(near[3]) < SEMANTIC_MIN_SIMILARITY:
             return None
@@ -421,17 +443,18 @@ class PgPromptCache:
         task: str,
         tier: str,
         prompt: str,
-        embedding: list[float] | None,
+        semantic: Semantic | None,
         completion: Completion,
     ) -> None:
-        if embedding is not None and len(embedding) != EMBEDDING_DIM:
+        if semantic is not None and len(semantic.vector) != EMBEDDING_DIM:
             raise ValueError(f"cache embeddings have {EMBEDDING_DIM} dimensions")
         with self._engine.begin() as conn:
             conn.execute(
                 text(
                     "INSERT INTO llm_cache (key_hash, workspace_id, task, model, prompt, "
-                    "embedding, response, input_tokens, output_tokens) VALUES (:key, :ws, :task, "
-                    ":tier, :prompt, CAST(:vec AS vector), :response, :inp, :out) "
+                    "embedding, context_hash, response, input_tokens, output_tokens) VALUES (:key, "
+                    ":ws, :task, :tier, :prompt, CAST(:vec AS vector), :ctx, :response, :inp, "
+                    ":out) "
                     "ON CONFLICT (key_hash) DO NOTHING"
                 ),
                 {
@@ -440,7 +463,8 @@ class PgPromptCache:
                     "task": task,
                     "tier": tier,
                     "prompt": prompt,
-                    "vec": None if embedding is None else _vector_literal(embedding),
+                    "vec": None if semantic is None else _vector_literal(semantic.vector),
+                    "ctx": None if semantic is None else semantic.context,
                     "response": completion.text,
                     "inp": completion.input_tokens,
                     "out": completion.output_tokens,
@@ -550,11 +574,17 @@ class LlmService:
             raise LlmUnavailable("no language model is configured")
         tier = TASK_TIERS.get(task, "strong")
         key = cache_key(workspace_id, task, tier, _mask(messages, canary))
-        embedding: list[float] | None = None
+        semantic: Semantic | None = None
         if self.cache is not None and not fresh:
             if self.embedder is not None and task in SEMANTIC_TASKS:
-                embedding = self.embedder.embed(messages[-1]["content"])
-            hit = self.cache.get(key, workspace_id, task, tier, embedding)
+                masked = _mask(messages, canary)
+                try:
+                    vector = self.embedder.embed(masked[-1]["content"])
+                except EmbedderUnavailable:
+                    vector = None
+                if vector is not None:
+                    semantic = Semantic(context_hash(masked), vector)
+            hit = self.cache.get(key, workspace_id, task, tier, semantic)
             if hit is not None:
                 self.ledger.record(
                     LlmCall(
@@ -633,7 +663,7 @@ class LlmService:
             masked = _mask(messages, canary)
             prompt = json.dumps(masked, ensure_ascii=False)
             stored = replace(completion, text=_mask_text(completion.text, canary))
-            self.cache.put(key, workspace_id, task, tier, prompt, embedding, stored)
+            self.cache.put(key, workspace_id, task, tier, prompt, semantic, stored)
         return LlmResult(
             completion.text,
             completion.model,

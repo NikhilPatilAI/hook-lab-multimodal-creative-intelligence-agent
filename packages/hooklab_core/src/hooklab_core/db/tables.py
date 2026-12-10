@@ -10,6 +10,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Column,
+    Computed,
     DateTime,
     Double,
     ForeignKey,
@@ -25,7 +26,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.types import UserDefinedType
 
 metadata: Final = MetaData(
@@ -261,6 +262,9 @@ llm_cache: Final = Table(
     Column("model", Text, nullable=False),
     Column("prompt", Text, nullable=False),
     Column("embedding", Vector(EMBEDDING_DIM)),
+    # SHA-256 of every message but the last (the report and the conversation so far). A semantic
+    # hit must match it, so a similar question about another report never reuses an answer.
+    Column("context_hash", Text),
     Column("response", Text, nullable=False),
     Column("input_tokens", Integer, nullable=False),
     Column("output_tokens", Integer, nullable=False),
@@ -283,6 +287,42 @@ rate_limits: Final = Table(
     Column("window_start", DateTime(timezone=True), nullable=False),
     Column("hits", Integer, nullable=False),
     PrimaryKeyConstraint("bucket", "key", "window_start", name="pk_rate_limits"),
+)
+
+
+# The reference hook library (M7): labelled videos from the training data, global and read-only to
+# users. ``hook_text`` comes from other people's videos and is untrusted data. ``tsv`` uses the
+# ``simple`` configuration: no stemming, so Hinglish and Devanagari words stay whole.
+hook_library: Final = Table(
+    "hook_library",
+    metadata,
+    _id(),
+    Column("source", Text, nullable=False),
+    Column("source_id", Text, nullable=False),
+    Column("split", Text, nullable=False),
+    Column("label", Double, nullable=False),
+    Column("label_percentile", Double, nullable=False, server_default="0"),
+    Column("hook_text", Text, nullable=False),
+    Column("language", Text, nullable=False),
+    Column("features", JSONB, nullable=False),
+    Column("embedding", Vector(EMBEDDING_DIM)),
+    Column(
+        "tsv",
+        TSVECTOR,
+        Computed("to_tsvector('simple'::regconfig, hook_text)", persisted=True),
+    ),
+    _created(),
+    UniqueConstraint("source", "source_id", name="uq_hook_library_source"),
+    CheckConstraint("split IN ('train', 'val', 'test')", name="split"),
+    CheckConstraint("label >= 0 AND label <= 1", name="label"),
+    Index("ix_hook_library_split", "split", "label_percentile"),
+    Index(
+        "ix_hook_library_embedding",
+        "embedding",
+        postgresql_using="hnsw",
+        postgresql_ops={"embedding": "vector_cosine_ops"},
+    ),
+    Index("ix_hook_library_tsv", "tsv", postgresql_using="gin"),
 )
 
 

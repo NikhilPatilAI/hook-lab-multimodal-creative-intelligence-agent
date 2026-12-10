@@ -10,7 +10,7 @@ N ?= 2000
 .DEFAULT_GOAL := help
 
 .PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check \
-	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval agent-evals redteam seed deploy mcp 	web-install web web-build web-check e2e openapi sample-report
+	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval agent-evals eval-retrieval redteam seed deploy mcp 	web-install web web-build web-check e2e openapi sample-report
 
 help: ## List every target
 	@$(RUN) python scripts/make_help.py Makefile
@@ -103,6 +103,9 @@ mcp: ## MCP server for Claude Desktop and other clients on http://127.0.0.1:8001
 
 agent-evals: ## Recorded agent scenarios, writes evals/results/agent_scenarios (M8)
 	$(RUN) python scripts/agent_scenarios.py
+
+eval-retrieval: ## Retrieval eval (cross-language matching, outcome once M3 lands), writes evals/results (M7)
+	$(RUN) python scripts/eval_retrieval.py
 
 redteam: ## Prompt injection and score manipulation suite, fails on any success (M11)
 	$(RUN) python scripts/redteam.py

@@ -25,6 +25,7 @@ from hooklab_core.db.migrate import upgrade
 from hooklab_core.jobs import AnalysisRunner, PermanentJobError
 from hooklab_core.perception.pipeline import build_engines
 from hooklab_core.queue import Queue
+from hooklab_core.retrieval.embed import LazyEmbedder
 from hooklab_core.scoring import NoModelScorer
 from hooklab_core.storage import LocalStorage
 
@@ -140,6 +141,7 @@ def build_worker(settings: Settings) -> Worker:
         engines=build_engines(settings),
         scorer=NoModelScorer(),
         queue=queue,
+        embedder=LazyEmbedder(settings).get,
     )
     for note in runner.engines.notes:
         log.warning("%s", note)

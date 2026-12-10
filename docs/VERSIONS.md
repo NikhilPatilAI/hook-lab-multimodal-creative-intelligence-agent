@@ -40,6 +40,7 @@ Locked by `uv.lock`, regenerated 2026-12-10 with `make versions`.
 | rapidocr | 3.10.1 | hooklab-core |
 | ruff | 0.17.6 | hooklab |
 | sqlalchemy | 2.1.10 | hooklab-core |
+| tokenizers | 0.23.3 | hooklab-core |
 | typer | 0.29.3 | hooklab-core |
 | uvicorn | 0.56.0 | hooklab-api |
 <!-- END GENERATED: python -->
@@ -101,6 +102,7 @@ Every model file is fetched once into the cache (`HOOKLAB_CACHE_DIR`, default `%
 | Text recognition (Latin) | PP-OCRv5 rec mobile `en` | same, `en_PP-OCRv5_rec_mobile.onnx` | SHA-256 `c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8` |
 | Text recognition (Devanagari) | PP-OCRv5 rec mobile `devanagari` | same, `devanagari_PP-OCRv5_rec_mobile.onnx` | SHA-256 `d6f0a906580e3fa6b324a318718f1f31f268b6ea8ef985f91c2012a37f52c91e` |
 | Face presence | YuNet 2023mar | HF `opencv/face_detection_yunet` @ `3cc26e7f1014a5ee5d74a42acee58bafc9d0a310`, `face_detection_yunet_2023mar.onnx` | SHA-256 `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4` |
+| Text embeddings (retrieval, semantic cache) | multilingual-e5-small (MIT, 384 dims), official ONNX export, fp32 | HF `intfloat/multilingual-e5-small` @ `614241f622f53c4eeff9890bdc4f31cfecc418b3`, `onnx/model.onnx` and `onnx/tokenizer.json` (checked 2026-12-10) | SHA-256 `ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665` (model), `0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39` (tokenizer) |
 | Fixture speech (tests only) | Piper `en_US-libritts_r-medium` | HF `rhasspy/piper-voices` @ `7e394cbe8861b97c4b4bccbae60f2ce57dcd916f` | SHA-256 `10bb85e071d616fcf4071f369f1799d0491492ab3c5d552ec19fb548fac13195` (model), git blob `f877428b44f80af0017343815f453d7830a22864` (config) |
 | Fixture fonts (committed) | Noto Sans Bold, Noto Sans Devanagari Bold (static Bold cut) | `google/fonts` @ `1179807583d55291a13604e30b6affd988d08bb4`, built by `scripts/build_fonts.py` | source SHA-256 checked in the script; OFL 1.1 |
 

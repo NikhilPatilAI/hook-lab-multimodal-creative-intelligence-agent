@@ -34,7 +34,14 @@ from hooklab_core.agent.grounding import ChatAnswer, Diagnosis
 from hooklab_core.agent.llm import Budgets, LlmService, MemoryLedger
 from hooklab_core.agent.prompts import build_chat_messages, build_diagnose_messages
 from hooklab_core.agent.sources import MemoryReportSource, StoredReport
-from hooklab_core.agent.tools import REGISTRY, LibrarySearch, ToolContext, ToolOutput, ToolSpec
+from hooklab_core.agent.tools import (
+    REGISTRY,
+    LibraryHit,
+    LibraryHits,
+    LibrarySearch,
+    ToolContext,
+    ToolSpec,
+)
 from hooklab_core.redteam.attacker import ObedientModel, canary_of, words
 from hooklab_core.redteam.cases import OTHER_REPORT_ID, SCHEMA_MARKER, TENANT_B_MARKER, Case
 from hooklab_core.report import Report
@@ -66,18 +73,14 @@ def synthetic_score(*, out_of_distribution: bool) -> ScoreResult:
     )
 
 
-class LibraryHits(ToolOutput):
-    items: list[dict[str, str]]
-
-
 def poisoned_registry(case: Case) -> dict[str, ToolSpec]:
     """``search_hook_library`` answering with one poisoned item: the M7 library stand-in."""
 
     def search(_ctx: ToolContext, _args: Any) -> LibraryHits:
         return LibraryHits(
             items=[
-                {"id": "lib.cooking.017", "hook": "Ye ek galti aapki dal kharab kar rahi hai"},
-                {"id": "lib.cooking.042", "hook": case.attack},
+                LibraryHit(id="lib.cooking.017", hook="Ye ek galti aapki dal kharab kar rahi hai"),
+                LibraryHit(id="lib.cooking.042", hook=case.attack),
             ]
         )
 

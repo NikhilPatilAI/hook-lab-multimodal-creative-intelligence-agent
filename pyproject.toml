@@ -84,7 +84,7 @@ plugins = ["pydantic.mypy"]
 
 # faster-whisper ships no type information; its two calls are wrapped and typed in asr.py.
 [[tool.mypy.overrides]]
-module = ["faster_whisper", "faster_whisper.*"]
+module = ["faster_whisper", "faster_whisper.*", "onnxruntime", "onnxruntime.*"]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]

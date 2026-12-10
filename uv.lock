@@ -1224,7 +1224,7 @@ version = "0.1.0"
 source = { editable = "apps/api" }
 dependencies = [
     { name = "fastapi" },
-    { name = "hooklab-core", extra = ["server"] },
+    { name = "hooklab-core", extra = ["retrieval", "server"] },
     { name = "python-multipart" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -1232,7 +1232,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.166" },
-    { name = "hooklab-core", extras = ["server"], editable = "packages/hooklab_core" },
+    { name = "hooklab-core", extras = ["server", "retrieval"], editable = "packages/hooklab_core" },
     { name = "python-multipart", specifier = ">=0.0.34" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.56" },
 ]
@@ -1266,6 +1266,11 @@ perception = [
     { name = "onnxruntime" },
     { name = "rapidocr" },
 ]
+retrieval = [
+    { name = "huggingface-hub" },
+    { name = "onnxruntime" },
+    { name = "tokenizers" },
+]
 server = [
     { name = "alembic" },
     { name = "argon2-cffi" },
@@ -1283,6 +1288,7 @@ requires-dist = [
     { name = "argon2-cffi", marker = "extra == 'server'", specifier = ">=25.1" },
     { name = "faster-whisper", marker = "extra == 'perception'", specifier = ">=1.2.1" },
     { name = "huggingface-hub", marker = "extra == 'perception'", specifier = ">=2.6" },
+    { name = "huggingface-hub", marker = "extra == 'retrieval'", specifier = ">=2.6" },
     { name = "langfuse", marker = "extra == 'llm'", specifier = "==5.3.0" },
     { name = "langgraph", marker = "extra == 'agent'", specifier = "==1.2.25" },
     { name = "langgraph-checkpoint-postgres", marker = "extra == 'agent'", specifier = "==3.2.1" },
@@ -1290,6 +1296,7 @@ requires-dist = [
     { name = "mcp", marker = "extra == 'agent'", specifier = "==2.3.0" },
     { name = "numpy", specifier = ">=2.3" },
     { name = "onnxruntime", marker = "extra == 'perception'", specifier = ">=1.32" },
+    { name = "onnxruntime", marker = "extra == 'retrieval'", specifier = ">=1.32" },
     { name = "opencv-python-headless", specifier = ">=5.1" },
     { name = "pillow", marker = "extra == 'synth'", specifier = ">=13.0" },
     { name = "piper-tts", marker = "extra == 'synth'", specifier = ">=1.9" },
@@ -1299,22 +1306,23 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.16" },
     { name = "rapidocr", marker = "extra == 'perception'", specifier = ">=3.10.1" },
     { name = "sqlalchemy", marker = "extra == 'server'", specifier = ">=2.1.10" },
+    { name = "tokenizers", marker = "extra == 'retrieval'", specifier = ">=0.23.3" },
     { name = "typer", specifier = ">=0.29" },
 ]
-provides-extras = ["perception", "server", "agent", "llm", "synth"]
+provides-extras = ["perception", "retrieval", "server", "agent", "llm", "synth"]
 
 [[package]]
 name = "hooklab-mcp"
 version = "0.1.0"
 source = { editable = "apps/mcp_server" }
 dependencies = [
-    { name = "hooklab-core", extra = ["agent", "server"] },
+    { name = "hooklab-core", extra = ["agent", "retrieval", "server"] },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "hooklab-core", extras = ["server", "agent"], editable = "packages/hooklab_core" },
+    { name = "hooklab-core", extras = ["server", "agent", "retrieval"], editable = "packages/hooklab_core" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.56" },
 ]
 
@@ -1323,11 +1331,11 @@ name = "hooklab-worker"
 version = "0.1.0"
 source = { editable = "apps/worker" }
 dependencies = [
-    { name = "hooklab-core", extra = ["perception", "server"] },
+    { name = "hooklab-core", extra = ["perception", "retrieval", "server"] },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "hooklab-core", extras = ["perception", "server"], editable = "packages/hooklab_core" }]
+requires-dist = [{ name = "hooklab-core", extras = ["perception", "server", "retrieval"], editable = "packages/hooklab_core" }]
 
 [[package]]
 name = "hpack"

@@ -1,0 +1,246 @@
+{
+  "measured": "2026-12-10",
+  "machine": "Windows AMD64",
+  "model": "intfloat/multilingual-e5-small (ONNX, pinned in model_store.py)",
+  "cross_language": {
+    "items": 24,
+    "queries": 48,
+    "configs": {
+      "words (full-text only)": {
+        "overall": {
+          "queries": 48,
+          "recall_at_1": 0.16666666666666666,
+          "recall_at_3": 0.25,
+          "mrr": 0.21006944444444445
+        },
+        "by_pair": {
+          "en query, hindi hook": {
+            "queries": 6,
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.0,
+            "mrr": 0.0
+          },
+          "en query, hinglish hook": {
+            "queries": 12,
+            "recall_at_1": 0.5,
+            "recall_at_3": 0.8333333333333334,
+            "mrr": 0.6736111111111112
+          },
+          "hi query, english hook": {
+            "queries": 6,
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.0,
+            "mrr": 0.0
+          },
+          "hi query, hinglish hook": {
+            "queries": 12,
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.0,
+            "mrr": 0.0
+          },
+          "hinglish query, english hook": {
+            "queries": 6,
+            "recall_at_1": 0.3333333333333333,
+            "recall_at_3": 0.3333333333333333,
+            "mrr": 0.3333333333333333
+          },
+          "hinglish query, hindi hook": {
+            "queries": 6,
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.0,
+            "mrr": 0.0
+          }
+        }
+      },
+      "meaning (embedding only)": {
+        "overall": {
+          "queries": 48,
+          "recall_at_1": 0.6041666666666666,
+          "recall_at_3": 0.7291666666666666,
+          "mrr": 0.6941026748592538
+        },
+        "by_pair": {
+          "en query, hindi hook": {
+            "queries": 6,
+            "recall_at_1": 1.0,
+            "recall_at_3": 1.0,
+            "mrr": 1.0
+          },
+          "en query, hinglish hook": {
+            "queries": 12,
+            "recall_at_1": 0.8333333333333334,
+            "recall_at_3": 0.9166666666666666,
+            "mrr": 0.8958333333333334
+          },
+          "hi query, english hook": {
+            "queries": 6,
+            "recall_at_1": 1.0,
+            "recall_at_3": 1.0,
+            "mrr": 1.0
+          },
+          "hi query, hinglish hook": {
+            "queries": 12,
+            "recall_at_1": 0.3333333333333333,
+            "recall_at_3": 0.5833333333333334,
+            "mrr": 0.4984848484848485
+          },
+          "hinglish query, english hook": {
+            "queries": 6,
+            "recall_at_1": 0.3333333333333333,
+            "recall_at_3": 0.6666666666666666,
+            "mrr": 0.4916666666666667
+          },
+          "hinglish query, hindi hook": {
+            "queries": 6,
+            "recall_at_1": 0.16666666666666666,
+            "recall_at_3": 0.16666666666666666,
+            "mrr": 0.27251836857100015
+          }
+        }
+      },
+      "meaning + romanized Hindi": {
+        "overall": {
+          "queries": 48,
+          "recall_at_1": 0.625,
+          "recall_at_3": 0.7708333333333334,
+          "mrr": 0.7177854157294946
+        },
+        "by_pair": {
+          "en query, hindi hook": {
+            "queries": 6,
+            "recall_at_1": 1.0,
+            "recall_at_3": 1.0,
+            "mrr": 1.0
+          },
+          "en query, hinglish hook": {
+            "queries": 12,
+            "recall_at_1": 0.8333333333333334,
+            "recall_at_3": 0.9166666666666666,
+            "mrr": 0.8958333333333334
+          },
+          "hi query, english hook": {
+            "queries": 6,
+            "recall_at_1": 0.6666666666666666,
+            "recall_at_3": 0.6666666666666666,
+            "mrr": 0.7003205128205128
+          },
+          "hi query, hinglish hook": {
+            "queries": 12,
+            "recall_at_1": 0.5833333333333334,
+            "recall_at_3": 0.9166666666666666,
+            "mrr": 0.7430555555555555
+          },
+          "hinglish query, english hook": {
+            "queries": 6,
+            "recall_at_1": 0.3333333333333333,
+            "recall_at_3": 0.6666666666666666,
+            "mrr": 0.4916666666666667
+          },
+          "hinglish query, hindi hook": {
+            "queries": 6,
+            "recall_at_1": 0.16666666666666666,
+            "recall_at_3": 0.16666666666666666,
+            "mrr": 0.27251836857100015
+          }
+        }
+      },
+      "hybrid, equal weights (RRF as first specced)": {
+        "overall": {
+          "queries": 48,
+          "recall_at_1": 0.3333333333333333,
+          "recall_at_3": 0.4583333333333333,
+          "mrr": 0.46157253139161036
+        },
+        "by_pair": {
+          "en query, hindi hook": {
+            "queries": 6,
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.3333333333333333,
+            "mrr": 0.27499999999999997
+          },
+          "en query, hinglish hook": {
+            "queries": 12,
+            "recall_at_1": 0.9166666666666666,
+            "recall_at_3": 0.9166666666666666,
+            "mrr": 0.9285714285714285
+          },
+          "hi query, english hook": {
+            "queries": 6,
+            "recall_at_1": 0.5,
+            "recall_at_3": 0.6666666666666666,
+            "mrr": 0.638888888888889
+          },
+          "hi query, hinglish hook": {
+            "queries": 12,
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.25,
+            "mrr": 0.2072150072150072
+          },
+          "hinglish query, english hook": {
+            "queries": 6,
+            "recall_at_1": 0.3333333333333333,
+            "recall_at_3": 0.3333333333333333,
+            "mrr": 0.40992063492063496
+          },
+          "hinglish query, hindi hook": {
+            "queries": 6,
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.0,
+            "mrr": 0.09719785575048734
+          }
+        }
+      },
+      "hybrid + romanized Hindi, words at weight 0.1 (shipped)": {
+        "overall": {
+          "queries": 48,
+          "recall_at_1": 0.6041666666666666,
+          "recall_at_3": 0.75,
+          "mrr": 0.6981921617612407
+        },
+        "by_pair": {
+          "en query, hindi hook": {
+            "queries": 6,
+            "recall_at_1": 0.6666666666666666,
+            "recall_at_3": 1.0,
+            "mrr": 0.8055555555555555
+          },
+          "en query, hinglish hook": {
+            "queries": 12,
+            "recall_at_1": 0.9166666666666666,
+            "recall_at_3": 0.9166666666666666,
+            "mrr": 0.9375
+          },
+          "hi query, english hook": {
+            "queries": 6,
+            "recall_at_1": 0.6666666666666666,
+            "recall_at_3": 0.6666666666666666,
+            "mrr": 0.7003205128205128
+          },
+          "hi query, hinglish hook": {
+            "queries": 12,
+            "recall_at_1": 0.5833333333333334,
+            "recall_at_3": 0.9166666666666666,
+            "mrr": 0.7430555555555555
+          },
+          "hinglish query, english hook": {
+            "queries": 6,
+            "recall_at_1": 0.5,
+            "recall_at_3": 0.5,
+            "mrr": 0.5527777777777778
+          },
+          "hinglish query, hindi hook": {
+            "queries": 6,
+            "recall_at_1": 0.0,
+            "recall_at_3": 0.16666666666666666,
+            "mrr": 0.1657723368249684
+          }
+        }
+      }
+    },
+    "shipped_latency_ms_median": 32.16239999528625
+  },
+  "outcome": {
+    "status": "TBD",
+    "reason": "needs at least 50 labelled validation items in the library (found 0); the library is built in M3"
+  }
+}

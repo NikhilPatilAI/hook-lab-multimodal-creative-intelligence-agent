@@ -116,6 +116,27 @@ def test_semantic_hit_only_for_near_duplicates() -> None:
     assert first.text == "one"
 
 
+def test_semantic_hit_never_crosses_to_another_report() -> None:
+    """The same question about a different report (a different data block) must not reuse the
+    first report's answer, however close the question is."""
+    model = RecordedModel({"chat": ["about report A", "about report B"]})
+    service = LlmService(
+        model,
+        MemoryLedger(),
+        budgets=Budgets(5.0, 500.0),
+        usd_inr=85.0,
+        cache=MemoryCache(),
+        embedder=FakeEmbedder(),
+    )
+    question: Message = {"role": "user", "content": "why do viewers leave?"}
+    report_a: list[Message] = [{"role": "user", "content": "REPORT A data"}, question]
+    report_b: list[Message] = [{"role": "user", "content": "REPORT B data"}, question]
+    a = service.complete(workspace_id=WS, run_id="r", task="chat", messages=report_a)
+    b = service.complete(workspace_id=WS, run_id="r", task="chat", messages=report_b)
+    assert (a.text, b.text) == ("about report A", "about report B")
+    assert not b.cached
+
+
 def _settings(**kw: Any) -> Settings:
     return Settings(_env_file=None, **kw)  # type: ignore[call-arg]
 

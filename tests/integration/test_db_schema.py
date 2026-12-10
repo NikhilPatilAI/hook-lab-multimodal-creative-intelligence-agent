@@ -28,6 +28,7 @@ TABLES = {
     "llm_calls",
     "llm_cache",
     "rate_limits",
+    "hook_library",
 }
 
 

@@ -10,6 +10,7 @@ export const STAGES = [
   { key: "asr", label: "Transcribing speech" },
   { key: "keyframes", label: "Reading on-screen text and faces" },
   { key: "score", label: "Hook Score" },
+  { key: "examples", label: "Finding similar videos" },
 ] as const;
 
 export type StageKey = (typeof STAGES)[number]["key"];

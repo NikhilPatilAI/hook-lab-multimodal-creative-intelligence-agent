@@ -92,6 +92,17 @@ make agent-evals     # the 70 recorded agent scenarios
 
 Connect Claude Desktop or Claude Code with a key from **API keys** (`/api-keys`): [apps/mcp_server/README.md](apps/mcp_server/README.md). Design: [ADR 0008](docs/adr/0008-agent-mcp-and-checkpoints.md). Set `HOOKLAB_ANTHROPIC_API_KEY` to use Claude Haiku 5.5 and Sonnet 5.5; budgets per run and per workspace month are in `HOOKLAB_AGENT_RUN_BUDGET_INR` and `HOOKLAB_WORKSPACE_MONTHLY_BUDGET_INR`.
 
+## Similar examples (M7)
+
+Each report has a **Videos that held viewers** card: up to three library videos that kept viewers past 5 seconds and resemble this one's opening words, each with what it does early next to what yours does ("Speech starts at 0.3 s (yours: 2.1 s)"). These are shared features, not proven causes. Search runs in Postgres: pgvector HNSW over multilingual-e5-small embeddings (CPU, ONNX) and full-text search, fused with reciprocal rank fusion ([ADR 0009](docs/adr/0009-hook-library-retrieval.md)). The library is built from labelled training data, so until that data is in (M3) the card says the library is empty.
+
+```bash
+make eval-retrieval   # cross-language matching now; similar-by-outcome once the library exists
+uv run hooklab library ingest items.jsonl
+```
+
+Measured on 48 cross-language queries ([evals/results/retrieval.md](evals/results/retrieval.md)): the right hook is in the top 3 for 75.0% of queries with the shipped setup, against 45.8% for an equal-weight fusion and 25.0% for full-text alone. Whether similar videos share outcomes: TBD (run make eval-retrieval after M3).
+
 ## Security (M11)
 
 The threat model is [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md): STRIDE per component, each control with the test that proves it. In short: FFmpeg reads only local files (`-protocol_whitelist file,pipe`, forced demuxer, memory caps); every route that takes an id answers 404 to other workspaces, checked by a test that walks the route table; sign up, log in, uploads, agent calls, key creation and MCP calls are rate limited in Postgres with `429` and `Retry-After`; the web app sends a strict CSP and refuses cross-site writes through its proxy. The red team runs in CI and fails the build on any successful attack.

@@ -52,6 +52,22 @@ YUNET: Final = HfFile(
     sha256="8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
 )
 
+# Multilingual text embedder (MIT), the official ONNX export in intfloat/multilingual-e5-small,
+# checked 2026-12-10. 384 dimensions, matching ``EMBEDDING_DIM``.
+E5_REVISION: Final = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+E5_MODEL: Final = HfFile(
+    repo="intfloat/multilingual-e5-small",
+    revision=E5_REVISION,
+    filename="onnx/model.onnx",
+    sha256="ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+)
+E5_TOKENIZER: Final = HfFile(
+    repo="intfloat/multilingual-e5-small",
+    revision=E5_REVISION,
+    filename="onnx/tokenizer.json",
+    sha256="0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+)
+
 # Piper voice for synthetic fixtures only: LibriTTS-R (CC BY 4.0), rhasspy/piper-voices.
 PIPER_VOICE: Final = HfFile(
     repo="rhasspy/piper-voices",

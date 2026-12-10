@@ -1,0 +1,20 @@
+# Evals
+
+Every number in Hook Lab's README, UI and docs comes from a script that writes to `evals/results/`. Nothing is filled in by hand; a metric that has not been measured says `TBD`.
+
+| Eval | Command | Results | Status |
+| --- | --- | --- | --- |
+| Score accuracy (SROCC, PLCC, KRCC, RMSE with bootstrap CIs) | `make eval` | `RESULTS.md` | TBD (M3, needs SnapUGC) |
+| OCR engines on synthetic frames | `scripts/ocr_benchmark.py` | `evals/results/ocr_benchmark.md` | measured (M2) |
+| Agent scenarios (recorded) | `make agent-evals` | `evals/results/agent_scenarios.md` | measured (M8) |
+| Red team | `make redteam` | `evals/results/redteam.md` | measured, CI gate (M11) |
+| Retrieval | `make eval-retrieval` | `evals/results/retrieval.md` | part 1 measured, part 2 TBD (M7) |
+
+## Retrieval (M7)
+
+Two questions, kept apart because they are easy to confuse.
+
+1. **Does a creator's hook find its match across languages?** 24 short hooks written for the eval (English, Hinglish, Hindi; not from any real video, `evals/retrieval/known_items.json`), each queried in its two other languages or scripts, every hook a distractor for the others. Recall@1, Recall@3 and MRR for five search setups, through the real Postgres path and the real model, inside a transaction that is rolled back. See `evals/results/retrieval.md`.
+2. **Does similar by search mean similar by outcome?** For each labelled validation video, search the train split and compare its label with its 3 neighbours' mean label: Spearman with a 1,000 sample bootstrap interval, for each setup and for random neighbours. This is the question that decides whether the examples on a report are worth showing. TBD (run make eval-retrieval after M3): there is no labelled library yet.
+
+Caveats: set 1 is small and author-written, and the shipped word weight was chosen on it (ADR 0009). Ties are broken by item id, which is random per run, so a re-run can move a query by one rank.

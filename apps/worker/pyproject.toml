@@ -5,7 +5,7 @@ description = "Hook Lab job worker: pulls analysis jobs from the Postgres queue.
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "hooklab-core[perception,server]",
+    "hooklab-core[perception,server,retrieval]",
 ]
 
 [project.scripts]

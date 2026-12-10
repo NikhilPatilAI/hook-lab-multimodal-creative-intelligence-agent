@@ -5,7 +5,7 @@ description = "Hook Lab MCP server: the tool registry over Streamable HTTP for e
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "hooklab-core[server,agent]",
+    "hooklab-core[server,agent,retrieval]",
     "uvicorn[standard]>=0.56",
 ]
 

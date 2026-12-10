@@ -1,0 +1,366 @@
+{
+  "description": "Author-written short hooks (not from any real video) in English, Hinglish and Hindi. Each hook is queried in the two other languages or scripts. Measures cross-language matching of the retrieval path, not whether neighbours share outcomes.",
+  "written": "2026-12-10",
+  "items": [
+    {
+      "id": "k01",
+      "lang": "hinglish",
+      "hook": "Ye ek galti aapki dal kharab kar rahi hai",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "This one mistake is ruining your dal"
+        },
+        {
+          "lang": "hi",
+          "text": "यह एक गलती आपकी दाल खराब कर रही है"
+        }
+      ]
+    },
+    {
+      "id": "k02",
+      "lang": "hinglish",
+      "hook": "Dal mein tadka kab lagana chahiye, pehle ya baad mein",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "When should you add tadka to dal, before or after"
+        },
+        {
+          "lang": "hi",
+          "text": "दाल में तड़का कब लगाना चाहिए"
+        }
+      ]
+    },
+    {
+      "id": "k03",
+      "lang": "hinglish",
+      "hook": "Phone ki battery jaldi khatam hoti hai? Ye setting band karo",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "Phone battery dies fast? Turn off this setting"
+        },
+        {
+          "lang": "hi",
+          "text": "फोन की बैटरी जल्दी खत्म होती है? यह सेटिंग बंद करो"
+        }
+      ]
+    },
+    {
+      "id": "k04",
+      "lang": "hinglish",
+      "hook": "Gym mein beginners ye galti zaroor karte hain",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "The mistake every beginner makes at the gym"
+        },
+        {
+          "lang": "hi",
+          "text": "जिम में शुरुआत करने वाले यह गलती ज़रूर करते हैं"
+        }
+      ]
+    },
+    {
+      "id": "k05",
+      "lang": "hinglish",
+      "hook": "Board exam se ek raat pehle ye mat padhna",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "Do not study this the night before your board exam"
+        },
+        {
+          "lang": "hi",
+          "text": "बोर्ड परीक्षा से एक रात पहले यह मत पढ़ना"
+        }
+      ]
+    },
+    {
+      "id": "k06",
+      "lang": "hinglish",
+      "hook": "Makeup ka ek trick jo koi nahi batata",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "A makeup trick nobody tells you"
+        },
+        {
+          "lang": "hi",
+          "text": "मेकअप की एक तरकीब जो कोई नहीं बताता"
+        }
+      ]
+    },
+    {
+      "id": "k07",
+      "lang": "hinglish",
+      "hook": "Salary aate hi ye teen kaam karo",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "Do these three things as soon as your salary arrives"
+        },
+        {
+          "lang": "hi",
+          "text": "तनख्वाह आते ही ये तीन काम करो"
+        }
+      ]
+    },
+    {
+      "id": "k08",
+      "lang": "hinglish",
+      "hook": "Pehli date pe ye kabhi mat bolna",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "Never say this on a first date"
+        },
+        {
+          "lang": "hi",
+          "text": "पहली डेट पर यह कभी मत बोलना"
+        }
+      ]
+    },
+    {
+      "id": "k09",
+      "lang": "hinglish",
+      "hook": "Chai ko kitni der ubalna chahiye, sach jaan lo",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "How long should you really boil chai"
+        },
+        {
+          "lang": "hi",
+          "text": "चाय को कितनी देर उबालना चाहिए"
+        }
+      ]
+    },
+    {
+      "id": "k10",
+      "lang": "hinglish",
+      "hook": "Interview mein 'apne baare mein batao' ka sahi jawab",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "The right answer to 'tell me about yourself' in an interview"
+        },
+        {
+          "lang": "hi",
+          "text": "इंटरव्यू में अपने बारे में बताओ का सही जवाब"
+        }
+      ]
+    },
+    {
+      "id": "k11",
+      "lang": "hinglish",
+      "hook": "Baal jhadna rokne ke liye ye tel mat lagao",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "Stop using this oil if your hair is falling"
+        },
+        {
+          "lang": "hi",
+          "text": "बाल झड़ना रोकने के लिए यह तेल मत लगाओ"
+        }
+      ]
+    },
+    {
+      "id": "k12",
+      "lang": "hinglish",
+      "hook": "Cricket bat ka sabse bada myth",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "The biggest myth about cricket bats"
+        },
+        {
+          "lang": "hi",
+          "text": "क्रिकेट बैट का सबसे बड़ा भ्रम"
+        }
+      ]
+    },
+    {
+      "id": "k13",
+      "lang": "english",
+      "hook": "Your plants are dying because you water them like this",
+      "queries": [
+        {
+          "lang": "hi",
+          "text": "आपके पौधे इसलिए मर रहे हैं क्योंकि आप ऐसे पानी देते हैं"
+        },
+        {
+          "lang": "hinglish",
+          "text": "Aapke paudhe isliye mar rahe hain kyunki aap aise paani dete ho"
+        }
+      ]
+    },
+    {
+      "id": "k14",
+      "lang": "english",
+      "hook": "Stop washing rice like this",
+      "queries": [
+        {
+          "lang": "hi",
+          "text": "चावल ऐसे धोना बंद करो"
+        },
+        {
+          "lang": "hinglish",
+          "text": "Chawal aise dhona band karo"
+        }
+      ]
+    },
+    {
+      "id": "k15",
+      "lang": "english",
+      "hook": "The cheapest way to travel from Delhi to Manali",
+      "queries": [
+        {
+          "lang": "hi",
+          "text": "दिल्ली से मनाली जाने का सबसे सस्ता तरीका"
+        },
+        {
+          "lang": "hinglish",
+          "text": "Delhi se Manali jaane ka sabse sasta tareeka"
+        }
+      ]
+    },
+    {
+      "id": "k16",
+      "lang": "english",
+      "hook": "Three apps that will save you hours every week",
+      "queries": [
+        {
+          "lang": "hi",
+          "text": "तीन ऐप जो हर हफ्ते आपके घंटे बचाएंगे"
+        },
+        {
+          "lang": "hinglish",
+          "text": "Teen apps jo har hafte aapke ghante bachayenge"
+        }
+      ]
+    },
+    {
+      "id": "k17",
+      "lang": "english",
+      "hook": "Why your sleep schedule keeps breaking",
+      "queries": [
+        {
+          "lang": "hi",
+          "text": "आपकी नींद का समय बार बार क्यों बिगड़ता है"
+        },
+        {
+          "lang": "hinglish",
+          "text": "Aapka sone ka time baar baar kyun bigadta hai"
+        }
+      ]
+    },
+    {
+      "id": "k18",
+      "lang": "english",
+      "hook": "I tried running five kilometres every day for a month",
+      "queries": [
+        {
+          "lang": "hi",
+          "text": "मैंने एक महीने तक रोज़ पाँच किलोमीटर दौड़कर देखा"
+        },
+        {
+          "lang": "hinglish",
+          "text": "Maine ek mahine tak roz paanch kilometre daud ke dekha"
+        }
+      ]
+    },
+    {
+      "id": "k19",
+      "lang": "hindi",
+      "hook": "यह एक आदत आपको अमीर बनने से रोक रही है",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "This one habit is stopping you from getting rich"
+        },
+        {
+          "lang": "hinglish",
+          "text": "Ye ek aadat aapko ameer banne se rok rahi hai"
+        }
+      ]
+    },
+    {
+      "id": "k20",
+      "lang": "hindi",
+      "hook": "बच्चों को डांटने से पहले यह वीडियो देखिए",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "Watch this before you scold your kids"
+        },
+        {
+          "lang": "hinglish",
+          "text": "Bachchon ko daantne se pehle ye video dekhiye"
+        }
+      ]
+    },
+    {
+      "id": "k21",
+      "lang": "hindi",
+      "hook": "घर पर पनीर बनाने का सबसे आसान तरीका",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "The easiest way to make paneer at home"
+        },
+        {
+          "lang": "hinglish",
+          "text": "Ghar par paneer banane ka sabse aasaan tareeka"
+        }
+      ]
+    },
+    {
+      "id": "k22",
+      "lang": "hindi",
+      "hook": "सर्दियों में त्वचा रूखी क्यों हो जाती है",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "Why your skin gets dry in winter"
+        },
+        {
+          "lang": "hinglish",
+          "text": "Sardiyon mein skin rukhi kyun ho jaati hai"
+        }
+      ]
+    },
+    {
+      "id": "k23",
+      "lang": "hindi",
+      "hook": "ट्रेन टिकट कन्फर्म करने की एक छुपी ट्रिक",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "A hidden trick to get your train ticket confirmed"
+        },
+        {
+          "lang": "hinglish",
+          "text": "Train ticket confirm karne ki ek chhupi trick"
+        }
+      ]
+    },
+    {
+      "id": "k24",
+      "lang": "hindi",
+      "hook": "सुबह खाली पेट यह कभी मत खाइए",
+      "queries": [
+        {
+          "lang": "en",
+          "text": "Never eat this on an empty stomach in the morning"
+        },
+        {
+          "lang": "hinglish",
+          "text": "Subah khaali pet ye kabhi mat khaiye"
+        }
+      ]
+    }
+  ]
+}

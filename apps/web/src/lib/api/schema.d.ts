@@ -609,6 +609,51 @@ export interface components {
             value: number | null;
         };
         /**
+         * ExampleItem
+         * @description One library video that held viewers, shown as text and measured features only.
+         */
+        ExampleItem: {
+            /** Hook Text */
+            hook_text: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label Percentile */
+            label_percentile: number;
+            /**
+             * Match
+             * @enum {string}
+             */
+            match: "meaning" | "words" | "both";
+            /** Source */
+            source: string;
+            /** Why */
+            why: string[];
+        };
+        /** Examples */
+        Examples: {
+            /** Items */
+            items?: components["schemas"]["ExampleItem"][];
+            /**
+             * Mode
+             * @default none
+             * @enum {string}
+             */
+            mode: "hybrid" | "words" | "meaning" | "none";
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+        };
+        /**
          * FaceSample
          * @description Face presence on one sampled frame: no identity, no landmarks, no attributes.
          */
@@ -746,11 +791,20 @@ export interface components {
         };
         /** Report */
         Report: {
+            /**
+             * @default {
+             *       "items": [],
+             *       "mode": "none",
+             *       "reason": "Similar examples were not looked up for this report.",
+             *       "status": "unavailable"
+             *     }
+             */
+            examples: components["schemas"]["Examples"];
             /** Limitations */
             limitations: string[];
             /**
              * Report Version
-             * @default report-1
+             * @default report-2
              */
             report_version: string;
             score: components["schemas"]["ScoreResult"];

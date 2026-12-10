@@ -7,9 +7,11 @@ from typing import Final
 from pydantic import BaseModel, ConfigDict
 
 from hooklab_core.perception.schema import Timeline
+from hooklab_core.retrieval.schema import UNAVAILABLE_NOT_RUN, Examples
 from hooklab_core.scoring import Scorer, ScoreResult
 
-REPORT_VERSION: Final = "report-1"
+# report-2 (M7) adds ``examples``; report-1 payloads still load, with examples "not looked up".
+REPORT_VERSION: Final = "report-2"
 
 
 class Report(BaseModel):
@@ -19,9 +21,10 @@ class Report(BaseModel):
     score: ScoreResult
     timeline: Timeline
     limitations: list[str]
+    examples: Examples = UNAVAILABLE_NOT_RUN
 
 
-def build_report(timeline: Timeline, scorer: Scorer) -> Report:
+def build_report(timeline: Timeline, scorer: Scorer, examples: Examples | None = None) -> Report:
     """Score the timeline with a trained model (or say there is none) and attach the limits."""
     score = scorer.score(timeline)
     limitations = list(timeline.warnings)
@@ -34,4 +37,9 @@ def build_report(timeline: Timeline, scorer: Scorer) -> Report:
             "Attention importance per window needs a trained scorer (it re-scores the video with "
             "each window blurred and muted), so windows show measured signals only."
         )
-    return Report(score=score, timeline=timeline, limitations=limitations)
+    return Report(
+        score=score,
+        timeline=timeline,
+        limitations=limitations,
+        examples=examples or UNAVAILABLE_NOT_RUN,
+    )

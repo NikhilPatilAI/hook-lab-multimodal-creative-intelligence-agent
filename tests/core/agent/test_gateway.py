@@ -17,7 +17,9 @@ from hooklab_core.agent.gateway import (
 )
 from hooklab_core.agent.sources import MemoryReportSource, StoredReport
 from hooklab_core.agent.tools import REGISTRY, ToolContext, ToolSpec, Unavailable
+from hooklab_core.perception.schema import Timeline
 from hooklab_core.report import Report
+from hooklab_core.retrieval.schema import ExampleItem, Examples
 from hooklab_core.scoring import NoModelScorer
 
 WS = uuid.UUID("00000000-0000-0000-0000-000000000001")
@@ -156,9 +158,59 @@ def test_slow_tool_times_out(setup: tuple[ToolGateway, MemoryAudit, uuid.UUID]) 
 
 def test_later_milestone_tools_say_so(setup: tuple[ToolGateway, MemoryAudit, uuid.UUID]) -> None:
     gateway, _, report_id = setup
+    record = gateway.call("propose_edits", {"report_id": str(report_id)}, allowed={"propose_edits"})
+    assert record.status == "unavailable"
+    assert record.result is not None
+    assert record.result["lands_in"] == "M9"
+
+
+def test_library_search_without_a_library_says_so(
+    setup: tuple[ToolGateway, MemoryAudit, uuid.UUID],
+) -> None:
+    gateway, _, report_id = setup
     record = gateway.call(
         "search_hook_library", {"report_id": str(report_id)}, allowed={"search_hook_library"}
     )
     assert record.status == "unavailable"
     assert record.result is not None
-    assert record.result["lands_in"] == "M7"
+    assert record.result["items"] == []
+    assert "not connected" in record.result["reason"]
+
+
+def test_library_search_returns_items_for_the_callers_report(
+    setup: tuple[ToolGateway, MemoryAudit, uuid.UUID],
+) -> None:
+    gateway, _, report_id = setup
+    seen: list[tuple[str, int]] = []
+    item = ExampleItem(
+        id=uuid.uuid4(),
+        source="snapugc",
+        hook_text="Ye ek galti aapki dal kharab kar rahi hai",
+        label_percentile=91.0,
+        match="both",
+        why=["Speech starts at 0.2 s (yours: 3.0 s)."],
+    )
+
+    def library(timeline: Timeline, k: int) -> Examples:
+        seen.append((timeline.video.filename, k))
+        return Examples(status="ok", mode="hybrid", items=[item])
+
+    gateway.ctx = replace(gateway.ctx, library=library)
+    record = gateway.call(
+        "search_hook_library",
+        {"report_id": str(report_id), "k": 2},
+        allowed={"search_hook_library"},
+    )
+    assert record.status == "ok"
+    assert record.result is not None
+    assert record.result["items"] == [
+        {
+            "id": str(item.id),
+            "hook": item.hook_text,
+            "percentile": 91.0,
+            "match": "both",
+            "why": item.why,
+        }
+    ]
+    assert seen
+    assert seen[0][1] == 2

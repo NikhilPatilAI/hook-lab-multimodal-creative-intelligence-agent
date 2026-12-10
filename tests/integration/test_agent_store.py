@@ -10,7 +10,7 @@ from sqlalchemy import Engine, func, select
 from tests.integration.helpers import make_workspace
 
 from hooklab_core.agent.gateway import AuditEntry, PgAudit
-from hooklab_core.agent.llm import Completion, LlmCall, PgLedger, PgPromptCache
+from hooklab_core.agent.llm import Completion, LlmCall, PgLedger, PgPromptCache, Semantic
 from hooklab_core.auth import hash_password, hash_token, new_api_key
 from hooklab_core.db import repo
 from hooklab_core.db.tables import EMBEDDING_DIM, tool_audit
@@ -66,18 +66,20 @@ def test_prompt_cache_exact_and_semantic_hits_stay_in_their_workspace(pg_engine:
     other = make_workspace(pg_engine, "other")
     cache = PgPromptCache(pg_engine)
     done = Completion("cached answer", "anthropic/claude-sonnet-5-5", 100, 20)
-    cache.put("k1", ws, "chat", "strong", "prompt", _unit(0), done)
+    cache.put("k1", ws, "chat", "strong", "prompt", Semantic("ctx-a", _unit(0)), done)
     exact = cache.get("k1", ws, "chat", "strong", None)
     assert exact is not None
     assert exact.text == "cached answer"
-    near = cache.get("k2", ws, "chat", "strong", _unit(0, tilt=0.05))
+    near = cache.get("k2", ws, "chat", "strong", Semantic("ctx-a", _unit(0, tilt=0.05)))
     assert near is not None
     assert near.similarity > 0.97
-    assert cache.get("k2", ws, "chat", "strong", _unit(5)) is None
+    assert cache.get("k2", ws, "chat", "strong", Semantic("ctx-a", _unit(5))) is None
+    # The same question with another report or conversation in front of it never hits.
+    assert cache.get("k2", ws, "chat", "strong", Semantic("ctx-b", _unit(0, tilt=0.05))) is None
     assert cache.get("k1", other, "chat", "strong", None) is None
-    assert cache.get("k2", other, "chat", "strong", _unit(0, tilt=0.05)) is None
+    assert cache.get("k2", other, "chat", "strong", Semantic("ctx-a", _unit(0, tilt=0.05))) is None
     with pytest.raises(ValueError, match="dimensions"):
-        cache.put("k3", ws, "chat", "strong", "p", [1.0, 0.0], done)
+        cache.put("k3", ws, "chat", "strong", "p", Semantic("ctx-a", [1.0, 0.0]), done)
 
 
 def test_api_keys_resolve_to_their_workspace_until_revoked(pg_engine: Engine) -> None:
