@@ -96,7 +96,7 @@ train-tier2: ## Fine-tune the small VLM tier on a GPU (M6)
 	@$(RUN) python scripts/milestone_gate.py M6 train-tier2
 
 eval: ## Metrics with bootstrap CIs, writes evals/results and RESULTS.md (M3)
-	@$(RUN) python scripts/milestone_gate.py M3 eval
+	$(RUN) python ml/train/tier0.py && $(RUN) python ml/eval/results.py
 
 mcp: ## MCP server for Claude Desktop and other clients on http://127.0.0.1:8001/mcp (M8)
 	$(RUN) hooklab-mcp

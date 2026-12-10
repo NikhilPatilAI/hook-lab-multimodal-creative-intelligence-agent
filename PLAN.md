@@ -80,7 +80,8 @@ DoD: `make eval` produces real metrics with confidence intervals on the test spl
 * [x] SnapUGC source checked: no licence found, download is Nikhil's decision (`docs/DATA_CARD.md`); 2,010 clips of 6,272 tried (32.0% of links alive); label is a rank (ADR 0010)
 * [x] Frozen splits with committed ID lists and hash (`ml/splits/snapugc_v1`, 1,400/311/299); dHash dedup: 1 cross-split pair, val member excluded
 * [ ] Tier 0: 42 hook features (`hooklab_core.modeling.features`), LightGBM, TreeSHAP, split conformal: code done and tested; training runs on the VM (see Next step), results not yet copied back
-* [ ] Tier 0 scorer in reports, with rank wording (ADR 0010)
+* [x] `Tier0Scorer` (`hooklab_core.modeling.tier0`): rank in `ScoreResult.percentile` with the conformal interval, `hold_rate_5s` left empty; `make eval` trains then writes `RESULTS.md` (all TBD until a real run)
+* [ ] Wire `load_tier0` into the worker, MCP server and agent runtime (replacing `NoModelScorer` where a model exists) and change the score card to rank wording (ADR 0010)
 * [ ] Tier 1: SigLIP 2 frames, audio and multilingual text embeddings, fusion MLP with MSE plus ranking loss and modality dropout
 * [ ] Eval harness: SROCC, PLCC, KRCC, RMSE with 1,000 bootstrap CIs, slices, latency, rupee cost; `RESULTS.md` generated
 

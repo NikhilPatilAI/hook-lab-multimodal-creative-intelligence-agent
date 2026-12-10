@@ -36,10 +36,13 @@ class ScoreResult(BaseModel):
             if self.hold_rate_5s is not None or self.interval_90 is not None:
                 raise ValueError("an unavailable score carries no numbers")
             return self
-        if self.hold_rate_5s is None or self.interval_90 is None:
+        # A hold-rate model fills hold_rate_5s; a model trained on a rank label (SnapUGC,
+        # ADR 0010) fills only percentile. The interval belongs to whichever is the value.
+        value = self.hold_rate_5s if self.hold_rate_5s is not None else self.percentile
+        if value is None or self.interval_90 is None:
             raise ValueError("a score needs its value and its 90% interval")
         low, high = self.interval_90
-        if not 0.0 <= low <= self.hold_rate_5s <= high <= 100.0:
+        if not 0.0 <= low <= value <= high <= 100.0:
             raise ValueError("the interval must contain the score and stay within 0 to 100")
         return self
 
