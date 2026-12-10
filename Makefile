@@ -10,7 +10,7 @@ N ?= 2000
 .DEFAULT_GOAL := help
 
 .PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check \
-	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval redteam seed deploy 	web-install web web-build web-check e2e openapi sample-report
+	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval agent-evals redteam seed deploy mcp 	web-install web web-build web-check e2e openapi sample-report
 
 help: ## List every target
 	@$(RUN) python scripts/make_help.py Makefile
@@ -97,6 +97,12 @@ train-tier2: ## Fine-tune the small VLM tier on a GPU (M6)
 
 eval: ## Metrics with bootstrap CIs, writes evals/results and RESULTS.md (M3)
 	@$(RUN) python scripts/milestone_gate.py M3 eval
+
+mcp: ## MCP server for Claude Desktop and other clients on http://127.0.0.1:8001/mcp (M8)
+	$(RUN) hooklab-mcp
+
+agent-evals: ## Recorded agent scenarios, writes evals/results/agent_scenarios (M8)
+	$(RUN) python scripts/agent_scenarios.py
 
 redteam: ## Prompt injection and score manipulation suite (M11)
 	@$(RUN) python scripts/milestone_gate.py M11 redteam

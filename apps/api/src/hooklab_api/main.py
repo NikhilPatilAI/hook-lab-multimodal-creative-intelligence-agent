@@ -12,9 +12,11 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import Engine, text
 
-from hooklab_api.routes import auth, jobs, reports, videos
+from hooklab_api.routes import agent, api_keys, auth, jobs, reports, videos
 from hooklab_api.state import AppState, get_state
 from hooklab_core import __version__
+from hooklab_core.agent.checkpoint import PgCheckpointer
+from hooklab_core.agent.runtime import build_agent_service, conninfo_for
 from hooklab_core.config import Settings, get_settings
 from hooklab_core.db.engine import make_engine
 from hooklab_core.db.migrate import upgrade
@@ -57,9 +59,17 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
                 backoff_base_s=settings.job_backoff_base_s,
                 backoff_cap_s=settings.job_backoff_cap_s,
             )
+            conninfo, schema = await run_in_threadpool(conninfo_for, db)
+            checkpointer = await run_in_threadpool(PgCheckpointer, conninfo, schema=schema)
+            state.checkpointer = checkpointer
+            state.agent = build_agent_service(settings, db, state.storage, checkpointer.saver)
         try:
             yield
         finally:
+            if state.checkpointer is not None:
+                state.checkpointer.close()
+                state.checkpointer = None
+                state.agent = None
             if owned is not None:
                 owned.dispose()
 
@@ -95,7 +105,7 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
             return body
         return JSONResponse(body.model_dump(), status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
 
-    for module in (auth, videos, jobs, reports):
+    for module in (auth, videos, jobs, reports, agent, api_keys):
         api.include_router(module.router)
     return api
 

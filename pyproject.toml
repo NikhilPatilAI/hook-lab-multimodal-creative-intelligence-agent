@@ -5,9 +5,10 @@ description = "Hook Lab: know whether your first 5 seconds will hold viewers, be
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "hooklab-core[perception,server]",
+    "hooklab-core[perception,server,agent,llm]",
     "hooklab-api",
     "hooklab-worker",
+    "hooklab-mcp",
 ]
 
 [dependency-groups]
@@ -30,21 +31,24 @@ package = false
 default-groups = ["dev"]
 
 [tool.uv.workspace]
-members = ["packages/hooklab_core", "apps/api", "apps/worker"]
+members = ["packages/hooklab_core", "apps/api", "apps/worker", "apps/mcp_server"]
 
 [tool.uv.sources]
 hooklab-core = { workspace = true }
 hooklab-api = { workspace = true }
 hooklab-worker = { workspace = true }
+hooklab-mcp = { workspace = true }
 
 # Ruff: lint and format for every Python file in the repo.
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["packages/hooklab_core/src", "apps/api/src", "apps/worker/src", "tests", "scripts"]
+src = ["packages/hooklab_core/src", "apps/api/src", "apps/worker/src", "apps/mcp_server/src", "tests", "scripts"]
 extend-exclude = ["tests/fixtures/generated", "apps/web"]
 
 [tool.ruff.lint]
+# U+02C6 is the datamarking character (agent/prompts.py), used on purpose.
+allowed-confusables = ["ˆ"]
 select = [
     "E", "W", "F", "I", "B", "UP", "SIM", "RUF", "S", "PTH", "C4", "PT", "N", "PIE", "T20",
 ]
@@ -61,7 +65,7 @@ ignore = [
 "scripts/**" = ["T20"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["hooklab_core", "hooklab_api", "hooklab_worker"]
+known-first-party = ["hooklab_core", "hooklab_api", "hooklab_worker", "hooklab_mcp"]
 
 # mypy: strict on hooklab_core (spec requirement) and on the API.
 [tool.mypy]
@@ -73,8 +77,9 @@ files = [
     "packages/hooklab_core/src/hooklab_core",
     "apps/api/src/hooklab_api",
     "apps/worker/src/hooklab_worker",
+    "apps/mcp_server/src/hooklab_mcp",
 ]
-mypy_path = ["packages/hooklab_core/src", "apps/api/src", "apps/worker/src"]
+mypy_path = ["packages/hooklab_core/src", "apps/api/src", "apps/worker/src", "apps/mcp_server/src"]
 plugins = ["pydantic.mypy"]
 
 # faster-whisper ships no type information; its two calls are wrapped and typed in asr.py.
@@ -99,7 +104,7 @@ markers = [
 timeout = 600
 
 [tool.coverage.run]
-source = ["hooklab_core", "hooklab_api", "hooklab_worker"]
+source = ["hooklab_core", "hooklab_api", "hooklab_worker", "hooklab_mcp"]
 branch = true
 
 [tool.coverage.report]

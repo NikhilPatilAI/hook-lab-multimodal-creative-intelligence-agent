@@ -1,0 +1,20 @@
+[project]
+name = "hooklab-mcp"
+version = "0.1.0"
+description = "Hook Lab MCP server: the tool registry over Streamable HTTP for external MCP clients."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "hooklab-core[server,agent]",
+    "uvicorn[standard]>=0.56",
+]
+
+[project.scripts]
+hooklab-mcp = "hooklab_mcp.main:main"
+
+[tool.uv.sources]
+hooklab-core = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"

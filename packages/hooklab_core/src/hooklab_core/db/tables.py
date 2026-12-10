@@ -7,6 +7,7 @@ from typing import Final
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     Column,
     DateTime,
@@ -25,6 +26,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.types import UserDefinedType
 
 metadata: Final = MetaData(
     naming_convention={
@@ -35,6 +37,21 @@ metadata: Final = MetaData(
         "ix": "ix_%(table_name)s_%(column_0_name)s",
     }
 )
+
+EMBEDDING_DIM: Final = 384
+
+
+class Vector(UserDefinedType[list[float]]):
+    """pgvector's ``vector(n)`` column, declared without a client library."""
+
+    cache_ok = True
+
+    def __init__(self, dim: int) -> None:
+        self.dim = dim
+
+    def get_col_spec(self, **_kw: object) -> str:
+        return f"vector({self.dim})"
+
 
 JOB_STATUSES: Final = ("queued", "running", "succeeded", "failed", "dead")
 TERMINAL_STATUSES: Final = frozenset({"succeeded", "failed", "dead"})
@@ -160,3 +177,109 @@ reports: Final = Table(
     _created(),
     Index("ix_reports_workspace_id", "workspace_id", "created_at"),
 )
+
+
+# Agent layer (M8).
+
+api_keys: Final = Table(
+    "api_keys",
+    metadata,
+    _id(),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("user_id", Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("name", Text, nullable=False),
+    Column("prefix", Text, nullable=False),
+    Column("key_hash", Text, nullable=False, unique=True),
+    _created(),
+    Column("last_used_at", DateTime(timezone=True)),
+    Column("revoked_at", DateTime(timezone=True)),
+    Index("ix_api_keys_workspace_id", "workspace_id", "created_at"),
+)
+
+agent_threads: Final = Table(
+    "agent_threads",
+    metadata,
+    _id(),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("report_id", Uuid, ForeignKey("reports.id", ondelete="CASCADE"), nullable=False),
+    Column("kind", Text, nullable=False),
+    Column("status", Text, nullable=False),
+    _created(),
+    Column("updated_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    CheckConstraint("kind IN ('analyze', 'chat')", name="kind"),
+    CheckConstraint("status IN ('running', 'interrupted', 'done', 'failed')", name="status"),
+    Index("ix_agent_threads_workspace_id", "workspace_id", "report_id", "created_at"),
+)
+
+tool_audit: Final = Table(
+    "tool_audit",
+    metadata,
+    Column("id", BigInteger, Identity(always=True), primary_key=True),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("caller", Text, nullable=False),
+    Column("run_id", Text),
+    Column("node", Text),
+    Column("tool", Text, nullable=False),
+    Column("idempotency_key", Text, nullable=False),
+    Column("status", Text, nullable=False),
+    Column("duration_ms", Integer, nullable=False),
+    Column("cost_inr", Double, nullable=False),
+    Column("args", JSONB, nullable=False),
+    Column("result", JSONB),
+    _created(),
+    CheckConstraint(
+        "status IN ('ok', 'unavailable', 'error', 'forbidden', 'timeout')", name="status"
+    ),
+    Index("ix_tool_audit_workspace_id", "workspace_id", "idempotency_key"),
+)
+
+llm_calls: Final = Table(
+    "llm_calls",
+    metadata,
+    Column("id", BigInteger, Identity(always=True), primary_key=True),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("run_id", Text, nullable=False),
+    Column("task", Text, nullable=False),
+    Column("model", Text, nullable=False),
+    Column("input_tokens", Integer, nullable=False),
+    Column("output_tokens", Integer, nullable=False),
+    Column("cost_inr", Double, nullable=False),
+    Column("cached", Boolean, nullable=False),
+    Column("status", Text, nullable=False),
+    _created(),
+    CheckConstraint("status IN ('ok', 'error', 'budget')", name="status"),
+    Index("ix_llm_calls_workspace_id", "workspace_id", "created_at"),
+    Index("ix_llm_calls_run_id", "run_id"),
+)
+
+llm_cache: Final = Table(
+    "llm_cache",
+    metadata,
+    Column("key_hash", Text, primary_key=True),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("task", Text, nullable=False),
+    Column("model", Text, nullable=False),
+    Column("prompt", Text, nullable=False),
+    Column("embedding", Vector(EMBEDDING_DIM)),
+    Column("response", Text, nullable=False),
+    Column("input_tokens", Integer, nullable=False),
+    Column("output_tokens", Integer, nullable=False),
+    _created(),
+    Index(
+        "ix_llm_cache_embedding",
+        "embedding",
+        postgresql_using="hnsw",
+        postgresql_ops={"embedding": "vector_cosine_ops"},
+    ),
+)
+
+
+# Tables owned by LangGraph's PostgresSaver (agent/checkpoint.py), created by its own setup() and
+# migrated by LangGraph, not Alembic: autogenerate and the drift test leave them alone.
+EXTERNAL_TABLES: Final = frozenset(
+    {"checkpoints", "checkpoint_blobs", "checkpoint_writes", "checkpoint_migrations"}
+)
+
+
+def include_name(name: str | None, type_: str, _parent_names: object) -> bool:
+    return not (type_ == "table" and name in EXTERNAL_TABLES)

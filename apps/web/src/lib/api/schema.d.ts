@@ -38,6 +38,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/agent-runs/{thread_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["get_run_v1_agent_runs__thread_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/agent-runs/{thread_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume Run */
+        post: operations["resume_run_v1_agent_runs__thread_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Keys */
+        get: operations["list_keys_v1_api_keys_get"];
+        put?: never;
+        /** Create Key */
+        post: operations["create_key_v1_api_keys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/api-keys/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke Key */
+        delete: operations["revoke_key_v1_api_keys__key_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/login": {
         parameters: {
             query?: never;
@@ -177,6 +246,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/reports/{report_id}/agent-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Runs */
+        get: operations["list_runs_v1_reports__report_id__agent_runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/{report_id}/analysis-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Analysis */
+        post: operations["start_analysis_v1_reports__report_id__analysis_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/{report_id}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chat */
+        post: operations["chat_v1_reports__report_id__chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/videos": {
         parameters: {
             query?: never;
@@ -235,6 +355,163 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AgentRunOut */
+        AgentRunOut: {
+            analysis: components["schemas"]["AnalysisResultOut"] | null;
+            /**
+             * Cost Inr
+             * @description LLM spend of this run so far, from the call ledger.
+             */
+            cost_inr: number;
+            interrupt: components["schemas"]["InterruptOut"] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "analyze" | "chat";
+            /**
+             * Report Id
+             * Format: uuid
+             */
+            report_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "done" | "interrupted";
+            /**
+             * Thread Id
+             * Format: uuid
+             */
+            thread_id: string;
+            /** Trace */
+            trace: components["schemas"]["TraceEventOut"][];
+            /** Turns */
+            turns: components["schemas"]["ChatTurnOut"][];
+        };
+        /** AgentThreadOut */
+        AgentThreadOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "analyze" | "chat";
+            /**
+             * Report Id
+             * Format: uuid
+             */
+            report_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "interrupted" | "done" | "failed";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** AnalysisResultOut */
+        AnalysisResultOut: {
+            /** Context */
+            context: string | null;
+            /** Covers */
+            covers: {
+                [key: string]: unknown;
+            } | null;
+            diagnosis: components["schemas"]["Diagnosis"];
+            /**
+             * Diagnosis Source
+             * @enum {string}
+             */
+            diagnosis_source: "llm" | "template";
+            /** Limitations */
+            limitations: string[];
+            /** Rewrite */
+            rewrite: {
+                [key: string]: unknown;
+            } | null;
+            /** Route */
+            route: string;
+            /** @description Copied from the trained model's output, never an LLM. */
+            score: components["schemas"]["ScoreResult"];
+            /** Surgeon */
+            surgeon: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** AnalysisStartIn */
+        AnalysisStartIn: {
+            /**
+             * Wants Covers
+             * @default false
+             */
+            wants_covers: boolean;
+            /**
+             * Wants Rewrite
+             * @default false
+             */
+            wants_rewrite: boolean;
+        };
+        /** ApiKeyCreatedOut */
+        ApiKeyCreatedOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Key
+             * @description Shown once. Hook Lab stores only its hash.
+             */
+            key: string;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Name */
+            name: string;
+            /** Prefix */
+            prefix: string;
+        };
+        /** ApiKeyIn */
+        ApiKeyIn: {
+            /** Name */
+            name: string;
+        };
+        /** ApiKeyOut */
+        ApiKeyOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Used At */
+            last_used_at: string | null;
+            /** Name */
+            name: string;
+            /** Prefix */
+            prefix: string;
+        };
         /** AudioResult */
         AudioResult: {
             /** Has Audio */
@@ -263,6 +540,50 @@ export interface components {
             y0: number;
             /** Y1 */
             y1: number;
+        };
+        /** ChatIn */
+        ChatIn: {
+            /** Question */
+            question: string;
+            /**
+             * Thread Id
+             * @description Continue this chat; leave out to start a new one.
+             */
+            thread_id?: string | null;
+        };
+        /** ChatTurnOut */
+        ChatTurnOut: {
+            /** Answer */
+            answer: string;
+            /** Evidence Ids */
+            evidence_ids: string[];
+            /** Question */
+            question: string;
+            /**
+             * Source
+             * @description template: written by code from the evidence (no language model).
+             * @enum {string}
+             */
+            source: "llm" | "template";
+        };
+        /** Claim */
+        Claim: {
+            /** Evidence Ids */
+            evidence_ids: string[];
+            /** Text */
+            text: string;
+        };
+        /** Diagnosis */
+        Diagnosis: {
+            /** Claims */
+            claims: components["schemas"]["Claim"][];
+            /**
+             * First Fix
+             * @default
+             */
+            first_fix: string;
+            /** Summary */
+            summary: string;
         };
         /**
          * Evidence
@@ -315,6 +636,22 @@ export interface components {
             status: string;
             /** Version */
             version: string;
+        };
+        /** InterruptOut */
+        InterruptOut: {
+            /** Est Cost Inr */
+            est_cost_inr?: number | null;
+            /** Message */
+            message?: string | null;
+            /** Question */
+            question?: string | null;
+            /** Tool */
+            tool?: string | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "question" | "approval";
         };
         /** JobOut */
         JobOut: {
@@ -473,6 +810,16 @@ export interface components {
             video_id: string;
         };
         /**
+         * ResumeIn
+         * @description The creator's reply to an interrupt: an answer to a question, or an approval.
+         */
+        ResumeIn: {
+            /** Answer */
+            answer?: string | null;
+            /** Approved */
+            approved?: boolean | null;
+        };
+        /**
          * ScoreResult
          * @description Predicted share of viewers still watching at 5 s, on a 0 to 100 scale.
          */
@@ -589,6 +936,54 @@ export interface components {
              * Format: uuid
              */
             workspace_id: string;
+        };
+        /**
+         * TraceEventOut
+         * @description One step of a run, for the trace panel. Prompts and tool arguments are not included.
+         */
+        TraceEventOut: {
+            /** Answered */
+            answered?: boolean | null;
+            /** Approved */
+            approved?: boolean | null;
+            /** Attempt */
+            attempt?: number | null;
+            /** Cached */
+            cached?: boolean | null;
+            /** Cost Inr */
+            cost_inr?: number | null;
+            /** Duration Ms */
+            duration_ms?: number | null;
+            /** Error */
+            error?: string | null;
+            /** Input Tokens */
+            input_tokens?: number | null;
+            /** Kind */
+            kind: string;
+            /** Model */
+            model?: string | null;
+            /** Node */
+            node?: string | null;
+            /** Output Tokens */
+            output_tokens?: number | null;
+            /** Question */
+            question?: string | null;
+            /** Reason */
+            reason?: string | null;
+            /** Replayed */
+            replayed?: boolean | null;
+            /** Status */
+            status?: string | null;
+            /** Summary */
+            summary?: string | null;
+            /** Task */
+            task?: string | null;
+            /** To */
+            to?: string | null;
+            /** Tool */
+            tool?: string | null;
+            /** Violation */
+            violation?: string | null;
         };
         /** Transcript */
         Transcript: {
@@ -786,6 +1181,154 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Readiness"];
+                };
+            };
+        };
+    };
+    get_run_v1_agent_runs__thread_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_run_v1_agent_runs__thread_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResumeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_keys_v1_api_keys_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeyOut"][];
+                };
+            };
+        };
+    };
+    create_key_v1_api_keys_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApiKeyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeyCreatedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_key_v1_api_keys__key_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -996,6 +1539,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_runs_v1_reports__report_id__agent_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentThreadOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_analysis_v1_reports__report_id__analysis_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalysisStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    chat_v1_reports__report_id__chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentRunOut"];
                 };
             };
             /** @description Validation Error */

@@ -69,3 +69,12 @@ def normalize_email(raw: str) -> str:
 
 
 _DUMMY_HASH: Final = hash_password("hooklab-timing-equaliser")
+
+
+API_KEY_PREFIX: Final = "hlk_"
+
+
+def new_api_key() -> tuple[str, str]:
+    """A fresh MCP API key and its hash. Shown once at creation; only the hash is stored."""
+    key = API_KEY_PREFIX + secrets.token_urlsafe(32)
+    return key, hash_token(key)

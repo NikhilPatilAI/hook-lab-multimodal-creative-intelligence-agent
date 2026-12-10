@@ -65,7 +65,25 @@ sequenceDiagram
 
 Every read of videos, jobs and reports filters on the workspace of the bearer token; another workspace's id answers 404, not 403, so ids cannot be probed. Tokens are stored only as SHA-256; passwords as argon2id. The stage cache is shared across workspaces because it is keyed by the file's own hash: a hit returns only data derived from a file the uploader already holds.
 
+## Agent (M8)
+
+```text
+browser ──/api/hl──▶ API ──▶ AgentService ──▶ LangGraph graph ──▶ ToolGateway ──▶ tool registry
+                      │            │                │                  │ allow-list per node, audit
+                      │            │                └─▶ LlmService ─▶ budgets, ledger, cache, LiteLLM
+                      │            └─▶ PostgresSaver (checkpoints, interrupts survive restarts)
+Claude Desktop ──▶ MCP server (API key) ─────────────────────────────▶ tool registry
+```
+
+* **Analyze graph:** `load_report → diagnose → route → ask_context (interrupt) | covers (approval interrupt) | rewrite | surgeon_loop → compose_report`. Route on the score block only: out of distribution or a wide interval asks the creator for context.
+* **Chat graph:** `load_report → respond`, at most 3 tool steps per turn, one thread per conversation.
+* **Untrusted text** (transcript, on-screen text, tool results) reaches the model only inside datamarked data blocks; the system prompt holds rules and a per-run canary.
+* **Grounding:** schema, evidence ids, no score-like numbers, no canary. One retry with the cache bypassed, then the template.
+* **Concurrency:** a thread is claimed with a conditional update before it runs; a second resume gets 409.
+* Details and the reasons: [ADR 0008](adr/0008-agent-mcp-and-checkpoints.md).
+
 ## Measured
 
 * Upload to report over real HTTP, real engines, one worker: [evals/results/api_roundtrip.md](../evals/results/api_roundtrip.md).
 * Perception stage times: [evals/results/perception_timings.md](../evals/results/perception_timings.md).
+* Agent scenarios with recorded responses: [evals/results/agent_scenarios.md](../evals/results/agent_scenarios.md).

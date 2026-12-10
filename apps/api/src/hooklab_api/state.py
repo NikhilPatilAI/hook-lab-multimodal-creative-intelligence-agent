@@ -8,6 +8,8 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy import Engine
 
+from hooklab_core.agent.checkpoint import PgCheckpointer
+from hooklab_core.agent.graph import AgentService
 from hooklab_core.config import Settings
 from hooklab_core.queue import Queue
 from hooklab_core.storage import LocalStorage
@@ -19,6 +21,8 @@ class AppState:
     storage: LocalStorage
     engine: Engine | None = None
     queue: Queue | None = None
+    checkpointer: PgCheckpointer | None = None
+    agent: AgentService | None = None
 
 
 @dataclass(frozen=True)
@@ -48,3 +52,15 @@ def get_db(state: Annotated[AppState, Depends(get_state)]) -> Db:
 
 
 DbDep = Annotated[Db, Depends(get_db)]
+
+
+def get_agent(state: Annotated[AppState, Depends(get_state)]) -> AgentService:
+    if state.agent is None:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "The agent needs the database (set HOOKLAB_DATABASE_URL).",
+        )
+    return state.agent
+
+
+AgentDep = Annotated[AgentService, Depends(get_agent)]

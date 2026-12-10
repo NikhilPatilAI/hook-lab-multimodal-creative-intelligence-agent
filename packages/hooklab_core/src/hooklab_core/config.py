@@ -84,6 +84,44 @@ class Settings(BaseSettings):
     worker_heartbeat_s: float = Field(default=15.0, gt=0.0)
     worker_poll_s: float = Field(default=1.0, gt=0.0)
 
+    # MCP server and agent (M8).
+    mcp_host: str = Field(default="127.0.0.1", description="MCP server bind address.")
+    mcp_port: int = Field(default=8001, ge=1, le=65535)
+    mcp_public_url: str = Field(
+        default="http://127.0.0.1:8001", description="Base URL MCP clients use."
+    )
+    anthropic_api_key: SecretStr | None = Field(
+        default=None, description="Optional: unlocks live LLM calls through LiteLLM."
+    )
+    gemini_api_key: SecretStr | None = Field(default=None, description="Optional Gemini key.")
+    llm_cheap_models: list[str] = Field(
+        default_factory=lambda: ["anthropic/claude-haiku-5-5"],
+        description="Cheap tier (classification, short checks), first that has a key wins.",
+    )
+    llm_strong_models: list[str] = Field(
+        default_factory=lambda: ["anthropic/claude-sonnet-5-5"],
+        description="Strong tier (diagnosis, chat answers, rewrites).",
+    )
+    usd_inr: float = Field(default=85.0, gt=0.0, description="FX rate for the rupee ledger.")
+    agent_run_budget_inr: float = Field(
+        default=5.0, ge=0.0, description="Most one agent run may spend on LLM calls."
+    )
+    workspace_monthly_budget_inr: float = Field(
+        default=500.0, ge=0.0, description="Most one workspace may spend on LLM calls a month."
+    )
+    agent_interval_width_max: float = Field(
+        default=30.0,
+        gt=0.0,
+        description="A 90% interval wider than this (points) makes the agent ask for context.",
+    )
+    agent_surgeon_percentile: float = Field(
+        default=40.0, ge=0.0, le=100.0, description="Below this library percentile, try edits."
+    )
+    agent_max_surgeon_iterations: int = Field(default=3, ge=1, le=3)
+    langfuse_public_key: SecretStr | None = Field(default=None)
+    langfuse_secret_key: SecretStr | None = Field(default=None)
+    langfuse_host: str | None = Field(default=None)
+
     def media_limits(self) -> MediaLimits:
         return MediaLimits(
             max_bytes=self.max_upload_mb * 1024 * 1024, max_duration_s=self.max_duration_s

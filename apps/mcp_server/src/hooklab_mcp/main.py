@@ -1,0 +1,59 @@
+"""``hooklab-mcp``: serve the tool registry over Streamable HTTP for external MCP clients.
+
+Clients authenticate with a per-user API key (create one in the app or with
+``POST /v1/api-keys``) sent as ``Authorization: Bearer hlk_...``.
+"""
+
+from __future__ import annotations
+
+import sys
+import uuid
+
+import uvicorn
+
+from hooklab_core.agent.gateway import PgAudit, ToolGateway
+from hooklab_core.agent.sources import PgReportSource
+from hooklab_core.agent.tools import ToolContext
+from hooklab_core.auth import hash_token
+from hooklab_core.config import Settings, get_settings
+from hooklab_core.db import repo
+from hooklab_core.db.engine import make_engine
+from hooklab_core.db.migrate import upgrade
+from hooklab_core.scoring import NoModelScorer
+from hooklab_core.storage import LocalStorage
+from hooklab_mcp.server import ApiKeyVerifier, build_server
+
+
+def create_app(settings: Settings) -> object:
+    if settings.database_url is None:
+        raise SystemExit("HOOKLAB_DATABASE_URL is required for the MCP server")
+    engine = make_engine(settings.database_url.get_secret_value())
+    if settings.auto_migrate:
+        upgrade(engine)
+    source = PgReportSource(engine, LocalStorage(settings.storage_dir))
+    audit = PgAudit(engine)
+    scorer = NoModelScorer()  # TODO(blocked on M3): the trained scorer replaces this.
+
+    def make_gateway(workspace_id: uuid.UUID) -> ToolGateway:
+        ctx = ToolContext(workspace_id=workspace_id, reports=source, scorer=scorer)
+        return ToolGateway(ctx, audit, caller="mcp")
+
+    def lookup(key: str) -> uuid.UUID | None:
+        principal = repo.principal_for_api_key(engine, hash_token(key))
+        return None if principal is None else principal.workspace_id
+
+    server = build_server(
+        make_gateway, verifier=ApiKeyVerifier(lookup), public_url=settings.mcp_public_url
+    )
+    return server.streamable_http_app(host=settings.mcp_host)
+
+
+def main() -> int:
+    settings = get_settings()
+    app = create_app(settings)
+    uvicorn.run(app, host=settings.mcp_host, port=settings.mcp_port, log_level="info")  # type: ignore[arg-type]
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

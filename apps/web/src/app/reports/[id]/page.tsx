@@ -33,7 +33,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         </div>
       </div>
       <div className="mt-8">
-        <ReportView report={data.report} videoSrc={`/api/hl/v1/videos/${data.video_id}/file`} />
+        <ReportView report={data.report} reportId={data.id} videoSrc={`/api/hl/v1/videos/${data.video_id}/file`} />
       </div>
     </div>
   );

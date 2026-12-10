@@ -4,7 +4,7 @@
 
 Hook Lab predicts the share of viewers who keep watching a Reel or YouTube Short past the first 5 seconds, shows where in those seconds they are likely to drop and why, and recommends only the edits its model has re-scored and verified. Built Hinglish first, for Indian creators, small agencies and D2C brands.
 
-> **Status:** early build. The scaffold (M0), competitor research (M1), the perception pipeline (M2), the API with its Postgres job queue (M4) and the web app (M5) are done; `make demo` with Docker is still to be run. There is no trained model yet (M3 waits on the training data's licence check), so reports carry no Hook Score yet and say so. The live checklist is in [PLAN.md](PLAN.md).
+> **Status:** early build. The scaffold (M0), competitor research (M1), the perception pipeline (M2), the API with its Postgres job queue (M4), the web app (M5) and the agent with its MCP server (M8) are done; `make demo` with Docker is still to be run. No LLM key is connected yet, so agent answers are written by code from the measured evidence and say so. There is no trained model yet (M3 waits on the training data's licence check), so reports carry no Hook Score yet and say so. The live checklist is in [PLAN.md](PLAN.md).
 
 Live demo: coming with the deployment (M14).
 
@@ -24,6 +24,8 @@ Generated from `evals/results/` by `make eval`. Nothing is filled in by hand.
 | Tier 1 (embedding fusion) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 | Tier 2 (fine-tuned small VLM) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 | Zero-shot API baseline | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
+
+Agent behaviour, from recorded responses ([evals/results/agent_scenarios.md](evals/results/agent_scenarios.md), `make agent-evals`): 70 of 70 scenarios pass, covering routing, interrupts, grounding, score honesty, prompt injection, tool safety, cache, budgets and DEMO_MODE. Live answer quality: TBD (needs an LLM key).
 
 ## Quickstart (developers)
 
@@ -77,13 +79,24 @@ make e2e             # Playwright smoke test against the running stack
 
 `make demo` (everything in Docker Compose on a fresh machine) is not run yet: the dev laptop has no Docker.
 
+## Agent and MCP (M8)
+
+On a report, **Diagnosis** runs the analysis agent: a summary and claims that each cite evidence you can tap to jump the video, and a question card when the model is unsure about the video. The paused run is stored in Postgres, so it survives an API restart and a page reload. **Ask Hook Lab** answers questions about the report, Hinglish included, and every answer has a "How this answer was made" panel with the tools used, any rejected answer and the cost in rupees. LLMs only explain: the score is copied by code, and an answer that states a number, cites unknown evidence or breaks its schema is retried once and then replaced by a template.
+
+```bash
+make mcp             # MCP server on http://127.0.0.1:8001/mcp
+make agent-evals     # the 70 recorded agent scenarios
+```
+
+Connect Claude Desktop or Claude Code with a key from **API keys** (`/api-keys`): [apps/mcp_server/README.md](apps/mcp_server/README.md). Design: [ADR 0008](docs/adr/0008-agent-mcp-and-checkpoints.md). Set `HOOKLAB_ANTHROPIC_API_KEY` to use Claude Haiku 5.5 and Sonnet 5.5; budgets per run and per workspace month are in `HOOKLAB_AGENT_RUN_BUDGET_INR` and `HOOKLAB_WORKSPACE_MONTHLY_BUDGET_INR`.
+
 `make help` lists every target. Targets for milestones that are not built yet exit with an error that names the milestone.
 
 ## Repository layout
 
 ```text
 apps/api            FastAPI service            apps/worker      Postgres queue workers
-apps/scorer         model inference (M6)       apps/mcp_server  MCP server (M8)
+apps/scorer         model inference (M6)       apps/mcp_server  MCP server for Claude Desktop
 apps/web            Next.js web app                  packages/hooklab_core  shared library and CLI
 ml/                 data, training, eval (M3)  evals/           red team, scenarios, results
 infra/              Dockerfiles, Bicep, SQL    docs/            spec, ADRs, cards, research
@@ -92,6 +105,7 @@ infra/              Dockerfiles, Bicep, SQL    docs/            spec, ADRs, card
 ## Limitations (honest, and updated as the build moves)
 
 * No model has been trained yet, so there is no Hook Score yet: reports show `score.status: unavailable` with the reason, never a placeholder number.
+* No LLM key is connected, so the agent's answers are templates written by code from the evidence; live answer quality is unmeasured.
 * Sign in is email and password only; rate limits, quotas and OAuth come in M11 and M13.
 * The training data (SnapUGC) is mostly non-Indian content; how well predictions transfer to Indian creators is unmeasured until the Prediction Ledger (M12) has real channel data.
 * Predictions describe what tends to hold viewers on average. They are predicted, not guaranteed.

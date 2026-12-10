@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from hooklab_core.agent.grounding import Diagnosis
 from hooklab_core.report import Report
+from hooklab_core.scoring import ScoreResult
 
 
 class SignupIn(BaseModel):
@@ -98,3 +100,120 @@ class ReportSummaryOut(BaseModel):
     created_at: datetime
     score_status: str
     dead_windows: int = Field(description="Half second windows in the first 5 s with nothing on.")
+
+
+# Agent runs and chat (M8).
+
+
+class AnalysisStartIn(BaseModel):
+    wants_covers: bool = False
+    wants_rewrite: bool = False
+
+
+class ResumeIn(BaseModel):
+    """The creator's reply to an interrupt: an answer to a question, or an approval."""
+
+    answer: str | None = Field(default=None, max_length=1000)
+    approved: bool | None = None
+
+
+class ChatIn(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
+    thread_id: uuid.UUID | None = Field(
+        default=None, description="Continue this chat; leave out to start a new one."
+    )
+
+
+class InterruptOut(BaseModel):
+    type: Literal["question", "approval"]
+    question: str | None = None
+    message: str | None = None
+    tool: str | None = None
+    est_cost_inr: float | None = None
+
+
+class ChatTurnOut(BaseModel):
+    question: str
+    answer: str
+    evidence_ids: list[str]
+    source: Literal["llm", "template"] = Field(
+        description="template: written by code from the evidence (no language model)."
+    )
+
+
+class AnalysisResultOut(BaseModel):
+    score: ScoreResult = Field(description="Copied from the trained model's output, never an LLM.")
+    diagnosis: Diagnosis
+    diagnosis_source: Literal["llm", "template"]
+    route: str
+    context: str | None
+    surgeon: dict[str, Any] | None
+    rewrite: dict[str, Any] | None
+    covers: dict[str, Any] | None
+    limitations: list[str]
+
+
+class TraceEventOut(BaseModel):
+    """One step of a run, for the trace panel. Prompts and tool arguments are not included."""
+
+    kind: str
+    node: str | None = None
+    task: str | None = None
+    tool: str | None = None
+    status: str | None = None
+    summary: str | None = None
+    error: str | None = None
+    violation: str | None = None
+    model: str | None = None
+    input_tokens: int | None = None
+    output_tokens: int | None = None
+    cost_inr: float | None = None
+    cached: bool | None = None
+    replayed: bool | None = None
+    duration_ms: int | None = None
+    attempt: int | None = None
+    to: str | None = None
+    reason: str | None = None
+    question: str | None = None
+    approved: bool | None = None
+    answered: bool | None = None
+
+
+class AgentRunOut(BaseModel):
+    thread_id: uuid.UUID
+    report_id: uuid.UUID
+    kind: Literal["analyze", "chat"]
+    status: Literal["done", "interrupted"]
+    interrupt: InterruptOut | None
+    analysis: AnalysisResultOut | None
+    turns: list[ChatTurnOut]
+    trace: list[TraceEventOut]
+    cost_inr: float = Field(description="LLM spend of this run so far, from the call ledger.")
+
+
+class AgentThreadOut(BaseModel):
+    id: uuid.UUID
+    report_id: uuid.UUID
+    kind: Literal["analyze", "chat"]
+    status: Literal["running", "interrupted", "done", "failed"]
+    created_at: datetime
+    updated_at: datetime
+
+
+# API keys for MCP clients.
+
+
+class ApiKeyIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+
+
+class ApiKeyOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    prefix: str
+    created_at: datetime
+    last_used_at: datetime | None
+
+
+class ApiKeyCreatedOut(ApiKeyOut):
+    key: str = Field(description="Shown once. Hook Lab stores only its hash.")

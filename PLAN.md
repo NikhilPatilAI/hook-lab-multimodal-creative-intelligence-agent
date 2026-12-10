@@ -5,7 +5,8 @@ Spec: `docs/BUILD_PROMPT.md`. Rules: `AGENTS.md`. Milestones run in order; a box
 ## Current state / Next step
 
 * **State (2026-12-10):** M0, M1, M2, M4 and M5 done, except M4's scores (blocked on M3) and M5's `make demo` (blocked on Docker). The web app runs end to end on the real stack: sign up, upload, live stages, report with a synced player, `/science`; the Playwright smoke test passes against the running API, worker and web app (`make e2e`). Glassmorphism UI, English copy, Unbounded headings over Geist body (ADR 0007).
-* **Next step:** the critical path is M3, which waits on Nikhil clearing the SnapUGC terms: without its retention labels M6 has nothing to train and M7 nothing to filter by. Unblocked meanwhile: M8's MCP server and agent graph on recorded responses, and the M5 Docker Compose demo once Docker is installed. Local runs need `HOOKLAB_DATABASE_URL` at 127.0.0.1, the WSL Postgres keepalive, `make dev`, `make worker` and `make web`.
+* **M8 done (2026-12-10), except live LLM answers (blocked on a key) and real interrupt branches (blocked on M3 scores):** agent core, MCP server, agent API routes, Diagnosis card with question and approval cards, Ask Hook Lab chat with trace panels, API keys screen (`/api-keys`) with Claude Desktop and Claude Code setup. DoD run: 70/70 recorded scenarios (`make agent-evals`); a paused run resumed from the UI after restarting the API (by hand, plus `tests/api/test_agent_api.py` and `tests/integration/test_agent_resume.py`). Also run: MCP over HTTP with a real key; 472 Python tests at 90.72% coverage; web lint, typecheck, 31 unit tests; Playwright smoke and agent e2e on the live stack. ADR 0008.
+* **Next step:** M7 retrieval (pgvector HNSW plus full-text with RRF and a local CPU embedder). It is unblocked, and it turns on the agent's `search_hook_library` tool and the semantic cache's vector path. The critical path is still M3 (SnapUGC terms). Local runs need `HOOKLAB_DATABASE_URL` at 127.0.0.1 and the WSL Postgres keepalive.
 
 ## Blocked on Nikhil
 
@@ -104,7 +105,10 @@ DoD: `make demo` on a fresh machine gives a working product end to end on CPU, a
 
 ### M8. MCP server and agent
 
-* [ ] MCP tools, LangGraph graph with interrupts and Postgres checkpointer, LiteLLM routing, budgets, semantic cache, Langfuse, Ask Hook Lab chat with trace panel, 50+ recorded scenarios
+* [x] MCP tools (MCP SDK 2.3, own bridge, ADR 0008), LangGraph graphs with interrupts and the Postgres checkpointer, LiteLLM routing, budgets and rupee ledger, workspace-scoped semantic cache, Langfuse (no-op without keys), Ask Hook Lab chat with trace panel, 70 recorded scenarios passing
+* [x] Agent API routes, API keys for MCP clients with a web screen, resume from the UI after an API restart (DoD), Playwright agent e2e
+* [ ] TODO(blocked: keys): live LLM answers and their quality eval; Langfuse traces with real keys
+* [ ] TODO(blocked: M3): interrupt and surgeon branches on real scores (covered today by labelled synthetic score blocks in the scenarios)
 
 ### M9. Hook Surgeon
 

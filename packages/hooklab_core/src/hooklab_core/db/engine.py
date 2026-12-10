@@ -25,7 +25,8 @@ def make_engine(url: str, *, schema: str | None = None, pool_size: int = 5) -> E
     if schema is not None:
         if not _SCHEMA.match(schema):
             raise ValueError(f"bad schema name: {schema!r}")
-        connect_args["options"] = f"-c search_path={schema}"
+        # public stays on the path for extension types such as pgvector's ``vector``.
+        connect_args["options"] = f"-c search_path={schema},public"
     return create_engine(
         sqlalchemy_url(url),
         pool_pre_ping=True,

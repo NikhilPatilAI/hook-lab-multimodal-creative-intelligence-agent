@@ -11,11 +11,21 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Connection, Engine, delete, insert, select, text
+from sqlalchemy import Connection, Engine, delete, insert, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 
-from hooklab_core.db.tables import api_tokens, jobs, memberships, reports, users, videos, workspaces
+from hooklab_core.db.tables import (
+    agent_threads,
+    api_keys,
+    api_tokens,
+    jobs,
+    memberships,
+    reports,
+    users,
+    videos,
+    workspaces,
+)
 from hooklab_core.report import Report
 
 
@@ -294,3 +304,184 @@ def list_reports(engine: Engine, workspace_id: uuid.UUID, limit: int = 50) -> li
         )
         for row in rows
     ]
+
+
+# MCP API keys (F9).
+
+
+@dataclass(frozen=True, slots=True)
+class ApiKeyRow:
+    id: uuid.UUID
+    name: str
+    prefix: str
+    created_at: datetime
+    last_used_at: datetime | None
+
+
+def create_api_key(
+    engine: Engine, principal: Principal, name: str, key_hash: str, prefix: str
+) -> ApiKeyRow:
+    with engine.begin() as conn:
+        row = conn.execute(
+            insert(api_keys)
+            .values(
+                workspace_id=principal.workspace_id,
+                user_id=principal.user_id,
+                name=name,
+                prefix=prefix,
+                key_hash=key_hash,
+            )
+            .returning(
+                api_keys.c.id,
+                api_keys.c.name,
+                api_keys.c.prefix,
+                api_keys.c.created_at,
+                api_keys.c.last_used_at,
+            )
+        ).one()
+    return ApiKeyRow(*row)
+
+
+def list_api_keys(engine: Engine, workspace_id: uuid.UUID) -> list[ApiKeyRow]:
+    with engine.connect() as conn:
+        rows = conn.execute(
+            select(
+                api_keys.c.id,
+                api_keys.c.name,
+                api_keys.c.prefix,
+                api_keys.c.created_at,
+                api_keys.c.last_used_at,
+            )
+            .where(api_keys.c.workspace_id == workspace_id, api_keys.c.revoked_at.is_(None))
+            .order_by(api_keys.c.created_at.desc())
+        ).all()
+    return [ApiKeyRow(*row) for row in rows]
+
+
+def revoke_api_key(engine: Engine, workspace_id: uuid.UUID, key_id: uuid.UUID) -> bool:
+    with engine.begin() as conn:
+        result = conn.execute(
+            update(api_keys)
+            .where(
+                api_keys.c.id == key_id,
+                api_keys.c.workspace_id == workspace_id,
+                api_keys.c.revoked_at.is_(None),
+            )
+            .values(revoked_at=text("now()"))
+        )
+    return result.rowcount == 1
+
+
+def principal_for_api_key(engine: Engine, key_hash: str) -> Principal | None:
+    """The key's user and workspace if the key is live and the user is still a member. Marks the
+    key as used."""
+    with engine.begin() as conn:
+        row = conn.execute(
+            update(api_keys)
+            .where(
+                api_keys.c.key_hash == key_hash,
+                api_keys.c.revoked_at.is_(None),
+                select(memberships.c.user_id)
+                .where(
+                    memberships.c.user_id == api_keys.c.user_id,
+                    memberships.c.workspace_id == api_keys.c.workspace_id,
+                )
+                .exists(),
+            )
+            .values(last_used_at=text("now()"))
+            .returning(api_keys.c.user_id, api_keys.c.workspace_id)
+        ).one_or_none()
+    return None if row is None else Principal(user_id=row[0], workspace_id=row[1])
+
+
+# Agent threads (F8): one row per analyze run or chat conversation, for workspace scoping.
+
+
+@dataclass(frozen=True, slots=True)
+class AgentThreadRow:
+    id: uuid.UUID
+    report_id: uuid.UUID
+    kind: str
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
+
+def create_agent_thread(
+    engine: Engine, workspace_id: uuid.UUID, report_id: uuid.UUID, kind: str
+) -> uuid.UUID:
+    with engine.begin() as conn:
+        thread_id: uuid.UUID = conn.execute(
+            insert(agent_threads)
+            .values(workspace_id=workspace_id, report_id=report_id, kind=kind, status="running")
+            .returning(agent_threads.c.id)
+        ).scalar_one()
+    return thread_id
+
+
+def get_agent_thread(
+    engine: Engine, workspace_id: uuid.UUID, thread_id: uuid.UUID
+) -> AgentThreadRow | None:
+    with engine.connect() as conn:
+        row = conn.execute(
+            select(
+                agent_threads.c.id,
+                agent_threads.c.report_id,
+                agent_threads.c.kind,
+                agent_threads.c.status,
+                agent_threads.c.created_at,
+                agent_threads.c.updated_at,
+            ).where(agent_threads.c.id == thread_id, agent_threads.c.workspace_id == workspace_id)
+        ).one_or_none()
+    return None if row is None else AgentThreadRow(*row)
+
+
+def claim_agent_thread(
+    engine: Engine, workspace_id: uuid.UUID, thread_id: uuid.UUID, expected: str
+) -> bool:
+    """Atomically move a thread from ``expected`` to running. False when another request got
+    there first (or the thread is not in that state), so a run is never driven twice at once."""
+    with engine.begin() as conn:
+        claimed = conn.execute(
+            update(agent_threads)
+            .where(
+                agent_threads.c.id == thread_id,
+                agent_threads.c.workspace_id == workspace_id,
+                agent_threads.c.status == expected,
+            )
+            .values(status="running", updated_at=text("now()"))
+            .returning(agent_threads.c.id)
+        ).first()
+    return claimed is not None
+
+
+def set_agent_thread_status(engine: Engine, thread_id: uuid.UUID, status: str) -> None:
+    with engine.begin() as conn:
+        conn.execute(
+            update(agent_threads)
+            .where(agent_threads.c.id == thread_id)
+            .values(status=status, updated_at=text("now()"))
+        )
+
+
+def list_agent_threads(
+    engine: Engine, workspace_id: uuid.UUID, report_id: uuid.UUID
+) -> list[AgentThreadRow]:
+    with engine.connect() as conn:
+        rows = conn.execute(
+            select(
+                agent_threads.c.id,
+                agent_threads.c.report_id,
+                agent_threads.c.kind,
+                agent_threads.c.status,
+                agent_threads.c.created_at,
+                agent_threads.c.updated_at,
+            )
+            .where(
+                agent_threads.c.workspace_id == workspace_id,
+                agent_threads.c.report_id == report_id,
+            )
+            .order_by(agent_threads.c.created_at.desc())
+            .limit(20)
+        ).all()
+    return [AgentThreadRow(*row) for row in rows]

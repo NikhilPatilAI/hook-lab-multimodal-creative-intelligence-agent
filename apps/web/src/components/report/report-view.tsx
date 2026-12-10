@@ -6,15 +6,17 @@ import type { Report } from "@/lib/api/types";
 import { findings } from "@/lib/evidence";
 import { toVtt } from "@/lib/vtt";
 
+import { AskPanel } from "../agent/ask-panel";
+import { DeepCheck } from "../agent/deep-check";
 import { FindingsList } from "./findings-list";
 import { SafeArea } from "./safe-area";
 import { SamplePlayer } from "./sample-player";
 import { ScoreCard } from "./score-card";
 import { Timeline } from "./timeline";
 
-type Props = { report: Report; videoSrc?: string | null };
+type Props = { report: Report; videoSrc?: string | null; reportId?: string | null };
 
-export function ReportView({ report, videoSrc = null }: Props) {
+export function ReportView({ report, videoSrc = null, reportId = null }: Props) {
   const tl = report.timeline;
   const videoRef = useRef<HTMLVideoElement>(null);
   const [current, setCurrent] = useState(0);
@@ -115,6 +117,9 @@ export function ReportView({ report, videoSrc = null }: Props) {
           </div>
           <div className="mt-4"><FindingsList items={items} onSeek={seek} /></div>
         </section>
+
+        {reportId && <DeepCheck reportId={reportId} evidence={tl.evidence} onSeek={seek} />}
+        {reportId && <AskPanel reportId={reportId} evidence={tl.evidence} onSeek={seek} />}
 
         {words && (
           <section aria-labelledby="tr-h" className="glass rounded-[var(--radius-glass)] p-4 sm:p-5">
