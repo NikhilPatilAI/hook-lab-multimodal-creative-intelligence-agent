@@ -11,7 +11,7 @@ import logging
 import threading
 from collections.abc import Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Final, Protocol
+from typing import TYPE_CHECKING, Any, Final, Protocol, runtime_checkable
 
 import numpy as np
 
@@ -31,6 +31,7 @@ class EmbedderUnavailable(RuntimeError):
     """The embedding model could not be loaded."""
 
 
+@runtime_checkable
 class TextEmbedder(Protocol):
     dim: int
 

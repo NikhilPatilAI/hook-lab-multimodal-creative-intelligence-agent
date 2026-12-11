@@ -1,6 +1,7 @@
 [project]
 name = "hooklab-core"
 version = "0.1.0"
+license = "Apache-2.0"
 description = "Hook Lab core: perception, features, scoring client, retrieval, agent, surgeon and security."
 readme = "README.md"
 requires-python = ">=3.12"

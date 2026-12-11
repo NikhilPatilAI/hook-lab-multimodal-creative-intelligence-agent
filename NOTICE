@@ -1,0 +1,16 @@
+Hook Lab
+Copyright 2026 Nikhil Patil
+
+The source code in this repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Parts this licence does not cover:
+
+* Noto fonts in packages/hooklab_core/src/hooklab_core/assets/fonts keep their SIL Open Font
+  License 1.1 (OFL.txt in that folder).
+* Piper text to speech (GPL 3.0) is used only to render synthetic test and demo videos. It runs
+  as a separate program in the seed image and is not part of the application images.
+* Third-party models downloaded at run time (speech, OCR, face, vision and text embedding models)
+  keep their own licences; docs/VERSIONS.md lists each model and where it comes from.
+* Trained Hook Lab weights are derived from the SnapUGC dataset, which publishes no licence. The
+  Apache licence covers the code that trains and serves them, not rights in that data. See
+  docs/DATA_CARD.md before using the weights.

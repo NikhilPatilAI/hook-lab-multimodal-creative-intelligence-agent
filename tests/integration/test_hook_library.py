@@ -169,3 +169,36 @@ def test_find_examples_says_when_the_library_is_empty(pg_engine: Engine) -> None
     assert examples.status == "unavailable"
     assert "library is empty" in examples.reason
     assert examples.items == []
+
+
+def test_an_empty_library_never_loads_the_text_model(pg_engine: Engine) -> None:
+    # The model is about 850 MB in memory; a lookup that cannot match anything must not load it.
+    report = Report.model_validate(json.loads(BASE.read_text(encoding="utf-8")))
+    loads: list[int] = []
+
+    def factory() -> TopicEmbedder:
+        loads.append(1)
+        return TopicEmbedder()
+
+    examples = find_examples(pg_engine, report.timeline, factory, min_percentile=60.0)
+    assert examples.status == "unavailable"
+    assert loads == []
+
+
+def test_a_model_factory_is_used_once_the_library_has_items(library: Engine) -> None:
+    report = Report.model_validate(json.loads(BASE.read_text(encoding="utf-8")))
+    timeline = report.timeline
+    words = timeline.transcript.words if timeline.transcript else []
+    hinglish = [w.model_copy(update={"text": "dal"}) for w in words[:1]] + list(words[1:])
+    transcript = timeline.transcript.model_copy(update={"words": hinglish})  # type: ignore[union-attr]
+    timeline = timeline.model_copy(update={"transcript": transcript})
+    loads: list[int] = []
+
+    def factory() -> TopicEmbedder:
+        loads.append(1)
+        return TopicEmbedder()
+
+    examples = find_examples(library, timeline, factory, min_percentile=60.0)
+    assert examples.status == "ok"
+    assert examples.mode in ("hybrid", "meaning")
+    assert loads == [1]

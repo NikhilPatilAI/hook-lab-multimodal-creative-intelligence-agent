@@ -1,0 +1,22 @@
+{
+ "what": "make demo on a fresh machine with only Docker (and make), then the Playwright e2e specs against it. Values copied from the run's logs, docker inspect and docker stats.",
+ "run_on": "2026-12-11",
+ "machine": "Azure Standard_D4s_v5 (4 vCPU, 16 GB), Ubuntu 24.04, Docker Engine 29.10.2, Compose v5.8.1, nothing else installed; deleted after the run",
+ "source": "working tree of main at e11bc75 plus the uncommitted make demo files, no data/ folder (a fresh clone)",
+ "make_demo_wall_s": 552,
+ "make_demo_exit_code": 0,
+ "without_weights": {
+  "sample_reports": ["strong_start: score unavailable (33 s)", "slow_start: score unavailable (21 s)", "static_slide: score unavailable (3 s)"],
+  "playwright": "smoke and agent specs passed, screens spec skipped (it only captures screenshots), 33.4 s",
+  "worker_mem_after_e2e_mb": 1114
+ },
+ "with_tier1_weights": {
+  "playwright": "smoke and agent specs passed, screens spec skipped, 21.4 s",
+  "score_status_of_e2e_reports": "ok",
+  "worker_mem_after_e2e_mb": 1750,
+  "worker_peak_one_analysis_mb": "see worker_memory.json"
+ },
+ "container_restarts": 0,
+ "oom_kills": 0,
+ "same_stack_on_the_dev_laptop": "WSL 2 with 3,838 MB (half of 7.8 GB) and 1 GB swap: with Tier 1 weights the worker was killed for memory 3 times under the e2e specs; without weights swap filled and a 37 s analysis took 170 s, so both e2e specs timed out"
+}

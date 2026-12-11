@@ -1,0 +1,62 @@
+{
+ "measured_at": "2026-12-11T12:57:49+00:00",
+ "machine": "Linux x86_64, 15982 MB visible, 4 logical CPUs, CPU only",
+ "video": "strong_start.mp4",
+ "tier1_installed": true,
+ "embeddings_computed": true,
+ "asr_model": "small int8",
+ "steps": [
+  {
+   "after": "start",
+   "rss_mb": 79,
+   "peak_mb": 79
+  },
+  {
+   "after": "engines built (lazy)",
+   "rss_mb": 79,
+   "peak_mb": 79
+  },
+  {
+   "after": "stage validate (ok)",
+   "rss_mb": 80,
+   "peak_mb": 81
+  },
+  {
+   "after": "stage normalize (ok)",
+   "rss_mb": 80,
+   "peak_mb": 81
+  },
+  {
+   "after": "stage audio (ok)",
+   "rss_mb": 93,
+   "peak_mb": 95
+  },
+  {
+   "after": "stage visual (ok)",
+   "rss_mb": 744,
+   "peak_mb": 760
+  },
+  {
+   "after": "stage asr (ok)",
+   "rss_mb": 1072,
+   "peak_mb": 1173
+  },
+  {
+   "after": "stage keyframes (ok)",
+   "rss_mb": 891,
+   "peak_mb": 1173
+  },
+  {
+   "after": "stage embeddings (ok)",
+   "rss_mb": 2106,
+   "peak_mb": 2462
+  },
+  {
+   "after": "similar-examples text model",
+   "rss_mb": 2106,
+   "peak_mb": 2462
+  }
+ ],
+ "peak_mb": 2462,
+ "note": "One worker process; models stay loaded between videos. The API and MCP server load the similar-examples text model too when the agent searches the library."
+}

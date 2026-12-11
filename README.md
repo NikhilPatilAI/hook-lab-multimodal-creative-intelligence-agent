@@ -4,7 +4,7 @@
 
 Hook Lab predicts how well a Reel or YouTube Short holds viewers past the first 5 seconds (today as a rank against 2,010 Snapchat Spotlight videos, because that dataset publishes ranks, not raw retention: ADR 0010), shows where in those seconds they are likely to drop and why, and recommends only the edits its model has re-scored and verified. Built Hinglish first, for Indian creators, small agencies and D2C brands.
 
-> **Status:** early build. The scaffold (M0), competitor research (M1), the perception pipeline (M2), the API with its Postgres job queue (M4), the web app (M5) and the agent with its MCP server (M8) are done; `make demo` with Docker is still to be run. Tier 0 (hook features) and Tier 1 (what the first 5 seconds look, sound and read like) are trained, and every report is scored by the two stacked, as a Hook Rank with a 90% interval (M3). The live LLM is Azure gpt-6-sol when its key is set; without it, agent answers are written by code from the measured evidence and say so. The live checklist is in [PLAN.md](PLAN.md).
+> **Status:** early build. The scaffold (M0), competitor research (M1), the perception pipeline (M2), the API with its Postgres job queue (M4), the web app (M5) and the agent with its MCP server (M8) are done, and `make demo` runs the whole product in Docker on a fresh machine. Tier 0 (hook features) and Tier 1 (what the first 5 seconds look, sound and read like) are trained, and every report is scored by the two stacked, as a Hook Rank with a 90% interval (M3). The live LLM is Azure gpt-6-sol when its key is set; without it, agent answers are written by code from the measured evidence and say so. The live checklist is in [PLAN.md](PLAN.md).
 
 Live demo: coming with the deployment (M14).
 
@@ -85,7 +85,19 @@ make web             # third terminal: http://127.0.0.1:3000
 make e2e             # Playwright smoke test against the running stack
 ```
 
-`make demo` (everything in Docker Compose on a fresh machine) is not run yet: the dev laptop has no Docker.
+### Everything in Docker: `make demo`
+
+Needs only Docker with Compose (and `make`): no keys, no GPU, no Python or Node on the host.
+
+```bash
+make demo            # build, start, seed; prints the URL and the demo login
+make demo-down       # stop, keeping the data
+make demo-reset      # stop and delete the database, uploads, downloaded models and demo login
+```
+
+The seed signs up `demo@hooklab.test` with a generated password (kept in the seed volume, printed once), renders three synthetic sample videos and analyses them. On a fresh 4 core, 16 GB Ubuntu VM with nothing but Docker, `make demo` finished in 552 s, model downloads and image builds included, and the Playwright smoke and agent specs then passed against it with no container restarts ([evals/results/make_demo.json](evals/results/make_demo.json)). A fresh clone has no trained weights, so its reports say the score is unavailable and why; put weights in `data/models` (or point `HOOKLAB_MODELS_HOST_DIR` at them) and every report gets a Hook Rank.
+
+Memory is the real requirement. One worker analysing a video with Tier 1 weights peaks at 2,462 MB ([evals/results/worker_memory.json](evals/results/worker_memory.json), from `scripts/worker_memory.py`). WSL 2 gives Docker half the RAM by default, 3.8 GB on an 8 GB laptop, and there the Tier 1 stack runs out of memory: give Docker 6 GB or more. Docker inside WSL without Docker Desktop works with `make demo DOCKER="wsl docker"`; if a Postgres already holds port 5432, set `HOOKLAB_PG_PORT=5433`.
 
 ## Agent and MCP (M8)
 
@@ -131,8 +143,9 @@ infra/              Dockerfiles, Bicep, SQL    docs/            spec, ADRs, card
 
 ## Limitations (honest, and updated as the build moves)
 
-* No model has been trained yet, so there is no Hook Score yet: reports show `score.status: unavailable` with the reason, never a placeholder number.
-* No LLM key is connected, so the agent's answers are templates written by code from the evidence; live answer quality is unmeasured.
+* The score is a rank among Snapchat Spotlight videos, because the training data publishes ranks, not retention (ADR 0010): it is not a share of viewers. Its 90% interval is still about 75 rank points wide.
+* Trained weights are not published (the SnapUGC data has no licence), so `make demo` on a fresh clone shows reports whose score says it is unavailable and why; with weights in `data/models` the same demo scores every report.
+* Without an LLM key (the demo has none) the agent's answers are templates written by code from the evidence. With a key the live model writes them; live answer quality is not measured yet.
 * Sign in is email and password only; quotas and OAuth come in M12 and M13.
 * The red team's attacker obeys every attack that reaches it, which tests the code around the model, not a real model's judgement. Attacks that write numbers as words ("a perfect hundred") are not filtered yet.
 * The training data (SnapUGC) is mostly non-Indian content; how well predictions transfer to Indian creators is unmeasured until the Prediction Ledger (M12) has real channel data.

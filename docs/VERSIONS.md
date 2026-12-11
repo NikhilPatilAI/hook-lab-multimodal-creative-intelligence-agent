@@ -82,6 +82,10 @@ Exact pins in `apps/web/package.json` and `package-lock.json`. Checked against n
 | Item | Version | Checked | Source |
 | --- | --- | --- | --- |
 | Postgres with pgvector | `pgvector/pgvector:1.0.0-pg17` | 2026-12-09 | Docker Hub tags; pg17 chosen for parity with Azure Flexible Server |
+| Python base image | `python:3.13-slim` (Python 3.13.18, Debian 13, ffmpeg 7.1.6 from Debian) | 2026-12-11 | Docker Hub; `infra/docker/python.Dockerfile` |
+| Node base image | `node:22-slim` (Node 22.24) | 2026-12-11 | Docker Hub; `infra/docker/web.Dockerfile` |
+| uv image | `ghcr.io/astral-sh/uv:0.13.13` | 2026-12-11 | GitHub Container Registry, same uv as CI |
+| Docker Engine, Compose | 29.1.3 and 2.40.3 (dev laptop, WSL); 29.10.2 and v5.8.1 (fresh VM test) | 2026-12-11 | Docker apt repository |
 | actions/checkout | v7 (v7.0.1) | 2026-12-09 | GitHub releases |
 | astral-sh/setup-uv | v10 (v10.4.2) | 2026-12-09 | GitHub releases |
 | actions/cache | v6 (v6.1.0) | 2026-12-09 | GitHub releases |

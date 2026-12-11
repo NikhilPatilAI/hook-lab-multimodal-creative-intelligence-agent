@@ -3,6 +3,9 @@
 # Python (scripts/ and the hooklab CLI) so every target also works on Windows (run from Git Bash).
 
 UV ?= uv
+# Docker CLI for make demo. On a machine where Docker lives in WSL: make demo DOCKER="wsl docker"
+DOCKER ?= docker
+COMPOSE := $(DOCKER) compose
 RUN := $(UV) run
 VIDEO ?=
 N ?= 2000
@@ -10,7 +13,7 @@ N ?= 2000
 .DEFAULT_GOAL := help
 
 .PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check \
-	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval agent-evals eval-retrieval redteam seed deploy mcp 	web-install web web-build web-check e2e openapi sample-report
+	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval agent-evals eval-retrieval redteam seed demo-down demo-reset deploy mcp 	web-install web web-build web-check e2e openapi sample-report
 
 help: ## List every target
 	@$(RUN) python scripts/make_help.py Makefile
@@ -80,8 +83,14 @@ openapi: ## Export the API schema and regenerate the typed web client
 sample-report: ## Regenerate the landing page sample report from the slow_start fixture
 	$(RUN) python scripts/export_sample_report.py
 
-demo: ## Start everything in DEMO_MODE with Docker Compose. TODO(blocked: no Docker on the dev machine)
-	@$(RUN) python scripts/milestone_gate.py "M5 (blocked: needs Docker)" demo
+demo: ## Whole product in DEMO_MODE with Docker Compose on CPU, seeded; prints the URL and login (needs only Docker)
+	$(COMPOSE) --profile core up -d --build --wait && $(COMPOSE) --profile seed run --rm --build seed
+
+demo-down: ## Stop the make demo stack (keeps its data)
+	$(COMPOSE) --profile core --profile seed down
+
+demo-reset: ## Stop the make demo stack and delete its database, uploads, models and demo login
+	$(COMPOSE) --profile core --profile seed down --volumes
 
 data: ## Download a SnapUGC subset: make data N=2000 (M3)
 	@$(RUN) python scripts/milestone_gate.py M3 data
@@ -113,8 +122,8 @@ eval-retrieval: ## Retrieval eval (cross-language matching, outcome once M3 land
 redteam: ## Prompt injection and score manipulation suite, fails on any success (M11)
 	$(RUN) python scripts/redteam.py
 
-seed: ## Seed the demo account and sample reports, part of make demo. TODO(blocked: Docker)
-	@$(RUN) python scripts/milestone_gate.py "M5 (blocked: needs Docker)" seed
+seed: ## Seed the demo account and sample reports into the running make demo stack
+	$(COMPOSE) --profile seed run --rm seed
 
 deploy: ## Deploy to Azure Container Apps (M14)
 	@$(RUN) python scripts/milestone_gate.py M14 deploy

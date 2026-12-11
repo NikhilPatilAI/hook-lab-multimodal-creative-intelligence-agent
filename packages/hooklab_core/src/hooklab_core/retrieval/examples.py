@@ -90,16 +90,29 @@ def why_it_worked(item: HookFeatures, mine: HookFeatures) -> list[str]:
     return lines[:3]
 
 
+# A loaded model, a function that loads one (``None`` when unavailable), or no model at all.
+EmbedderSource = TextEmbedder | Callable[[], TextEmbedder | None] | None
+
+
+def _resolve(source: EmbedderSource) -> TextEmbedder | None:
+    if source is None or isinstance(source, TextEmbedder):
+        return source
+    return source()
+
+
 def find_examples(
     engine: Engine,
     timeline: Timeline,
-    embedder: TextEmbedder | None,
+    embedder: EmbedderSource,
     *,
     min_percentile: float,
     k: int = EXAMPLES_K,
 ) -> Examples:
     """Up to three train-split library videos that held viewers and resemble this one. Never
-    raises: a lookup that fails becomes an ``unavailable`` block with the reason."""
+    raises: a lookup that fails becomes an ``unavailable`` block with the reason.
+
+    Pass a loader rather than a loaded model where you can: the text model costs about 850 MB of
+    memory and is loaded only once there is a library to search."""
     query = query_text(timeline)
     try:
         with engine.begin() as conn:
@@ -116,7 +129,11 @@ def find_examples(
                     "and matching by look alone needs the visual model, which is not trained yet.",
                 )
             result = hybrid_search(
-                conn, query, embedder, k=min(k, EXAMPLES_K), min_percentile=min_percentile
+                conn,
+                query,
+                _resolve(embedder),
+                k=min(k, EXAMPLES_K),
+                min_percentile=min_percentile,
             )
     except Exception:  # a broken lookup must not fail the analysis
         log.exception("hook library lookup failed")
@@ -152,9 +169,9 @@ def library_lookup(
     lazy = LazyEmbedder(settings)
 
     def lookup(timeline: Timeline, k: int) -> Examples:
-        model = embedder if embedder is not None else lazy.get()
+        source: EmbedderSource = embedder if embedder is not None else lazy.get
         return find_examples(
-            engine, timeline, model, min_percentile=settings.library_min_percentile, k=k
+            engine, timeline, source, min_percentile=settings.library_min_percentile, k=k
         )
 
     return lookup

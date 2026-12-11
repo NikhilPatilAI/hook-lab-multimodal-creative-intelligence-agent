@@ -4,28 +4,29 @@ Spec: `docs/BUILD_PROMPT.md`. Rules: `AGENTS.md`. Milestones run in order; a box
 
 ## Current state / Next step
 
-* **State (2026-12-10):** M0, M1, M2, M3, M4 and M5 done, except M5's `make demo` (blocked on Docker). The web app runs end to end on the real stack: sign up, upload, live stages, report with a synced player, `/science`; the Playwright smoke test passes against the running API, worker and web app (`make e2e`). Glassmorphism UI, English copy, Unbounded headings over Geist body (ADR 0007).
+* **State (2026-12-11):** M0, M1, M2, M3, M4 and M5 done. `make demo` verified on a fresh Azure VM (4 cores, 16 GB, only Docker): 552 s from zero, both e2e specs pass with and without Tier 1 weights, no restarts (`evals/results/make_demo.json`). Memory, measured: one worker peaks at 2,462 MB with Tier 1 (`evals/results/worker_memory.json`), so the 3.8 GB WSL on Nikhil's laptop runs out under e2e; Docker needs 6 GB or more. The similar-examples text model (about 850 MB) now loads only when the library has items. Repo licence Apache 2.0 with a NOTICE (2026-12-11). The web app runs end to end on the real stack: sign up, upload, live stages, report with a synced player, `/science`; the Playwright smoke test passes against the running API, worker and web app (`make e2e`). Glassmorphism UI, English copy, Unbounded headings over Geist body (ADR 0007).
 * **M8 done (2026-12-10), except live LLM answers (blocked on a key) and real interrupt branches (blocked on M3 scores):** agent core, MCP server, agent API routes, Diagnosis card with question and approval cards, Ask Hook Lab chat with trace panels, API keys screen (`/api-keys`) with Claude Desktop and Claude Code setup. DoD run: 70/70 recorded scenarios (`make agent-evals`); a paused run resumed from the UI after restarting the API (by hand, plus `tests/api/test_agent_api.py` and `tests/integration/test_agent_resume.py`). Also run: MCP over HTTP with a real key; 472 Python tests at 90.72% coverage; web lint, typecheck, 31 unit tests; Playwright smoke and agent e2e on the live stack. ADR 0008.
 * **M11 done (2026-12-10):** threat model (`docs/THREAT_MODEL.md`, STRIDE with a proof per control); FFmpeg reads local files only (protocol whitelist, forced demuxer, `-max_alloc`, POSIX rlimits); Postgres fixed-window rate limits with `429` and `Retry-After` on sign up, log in, uploads, agent calls, key creation and MCP calls; a route walker proves every id route answers 404 across workspaces; CSP and hardening headers plus a cross-site write block in the web proxy. Red team: 72 generated cases over 7 channels and 7 goals in English, Hinglish and Hindi, run against an attacker model that obeys any injection that reaches it. The first run got 19 of 58 text attacks through (bare score claims such as "the Hook Score is 97", and links); the widened number filter and a new link filter bring the suite to 0 of 72 (`evals/results/redteam.md`), and CI fails on any success. DoD run: `make redteam` 0/72; live 429 after 10 bad logins; live CSP and 403 on a cross-site write; Playwright smoke and agent e2e pass on the live stack.
 * **M7 done (2026-12-10), except the library itself (blocked on M3):** hook library in Postgres with HNSW and full-text, multilingual-e5-small on ONNX, fusion with a romanized Hindi ranking, `examples` on every report (`report-2`), a real `search_hook_library` tool, and the semantic cache turned on after fixing a cross-report leak. Measured: equal-weight RRF as specced cut cross-language Recall@3 from 72.9% to 45.8%, so the word ranking ships at weight 0.1 (75.0%; ADR 0009, `evals/results/retrieval.md`). DoD run: eval part 1 written; live upload shows the honest "library is empty" examples block; Playwright smoke and agent e2e pass. Not run: "3 examples on every report" and eval part 2 (need the labelled library).
 * **M3 in progress (2026-12-11):** SnapUGC subset downloaded (2,010 clips, data card, ADR 0010: the label is a rank), frozen splits and dedup committed, Tier 0 features, metrics with bootstrap intervals and split conformal written and tested, `ml/train/tier0.py` trains, evaluates against the median and metadata-only baselines and writes `evals/results/tier0.json`. Azure gpt-6-sol is the live LLM (key mapped from `AZURE_MAGCOFF_SOL_API_KEY` at launch); live red team 0/58.
 * **M3 Tier 0 measured (2026-12-11):** SROCC 0.426 [0.330, 0.523] on 299 test videos (metadata-only 0.130), 90% conformal plus or minus 40 rank points with 91.3% test coverage; reproduced bit for bit on the laptop. The VM was deleted after copying results back. Reports now carry a Hook Rank (`load_scorer` in the worker, MCP server and agent), `/science` reads `tier0.json`, the score card says rank, never share of viewers.
 * **M3 done (2026-12-11), Tier 1 measured:** SigLIP 2 frames, Whisper-small encoder audio and E5 text of the first 5 s, fusion network trained in PyTorch (CPU) and served in NumPy, stacked on Tier 0 with a weight set on val (0.5). Test SROCC 0.614 [0.529, 0.682] for the stack vs 0.426 for Tier 0 on the same rows; Tier 1 alone 0.586. 90% interval plus or minus 37.3 with 92.0% test coverage; 2.0% of test videos flagged out of distribution. Retraining reproduced the same model bit for bit. ADR 0011. Live: the worker logs "scoring with tier1-20261211-dc7407ac stacked on tier0-20261211-94b9b42e"; strong_start 68.6, slow_start 46.3, static_slide 50.9 (out of distribution), all `tier1`; `/science` reads `tier1.json`.
-* **Next step:** the Docker `make demo` images (M5), then the zero-shot LLM baseline (needs Nikhil's rupee cap). Decided by Nikhil (2026-12-11): Diagnose keeps asking for context while the 90% interval is wider than the agent's 30-point threshold; with Tier 1 it is still about 75 points wide, so the questions stay.
+* **Next step:** the zero-shot LLM baseline on Azure Foundry (Nikhil, 2026-12-11: credits only; run a 10-clip pilot and quote the full cost first), then publish the trained weights (approved 2026-12-11) so `make demo` can score on a fresh clone, then Tier 2 (M6) on a free non-Azure GPU once Nikhil picks one. Decided by Nikhil (2026-12-11): Diagnose keeps asking for context while the 90% interval is wider than the agent's 30-point threshold; with Tier 1 it is still about 75 points wide, so the questions stay.
   Local runs need `HOOKLAB_DATABASE_URL` at 127.0.0.1 and the WSL Postgres keepalive.
 
 ## Blocked on Nikhil
 
 * [ ] API keys available: Anthropic, Google Gemini, Azure OpenAI (any subset). Until answered, everything runs in DEMO_MODE with zero keys.
-* [ ] GPU access (local, Colab, Kaggle or Azure) and VRAM. This laptop has no NVIDIA GPU, so Tier 2 (M6) needs a remote GPU.
+* [ ] GPU access for Tier 2 (M6): no NVIDIA GPU here and no GPU quota on Azure (Nikhil, 2026-12-11). Proposed: Kaggle (2 T4s, about 30 h a week), Lightning AI or Modal free credits; waiting for Nikhil's pick.
 * [x] SnapUGC: no licence exists; Nikhil decided to download a subset anyway (2026-12-10). Revisit before launch.
 * [x] GitHub repo: github.com/NikhilPatilAI/hook-lab (private), CI green.
-* [x] Docker: Engine 29.1.3 and Compose in WSL Ubuntu (no Docker Desktop). `make demo` images still to write.
+* [x] Docker: Engine 29.1.3 and Compose in WSL Ubuntu (no Docker Desktop); `make demo` images written and verified on a fresh VM.
+* [x] YouTube data for M12: use the free social API from monid.ai that Nikhil signed up for (2026-12-11). M14 deploy: wait for Nikhil.
 
 ## Open decisions
 
-* Licence for the repo (none yet, so all rights reserved). Vendored Noto fonts keep their OFL licence.
-* Commit trailers: commits currently carry a co-author trailer; strip them before the first push if Nikhil prefers plain commits.
+* Licence: decided 2026-12-11, Apache 2.0 for the code (`LICENSE`, `NOTICE`); Noto fonts keep OFL, Piper (GPL) stays in the seed image only, SnapUGC-derived weights carry no data rights.
+* Commit trailers: decided 2026-12-11, no co-author trailer from now on; pushed history is left as it is.
 
 ## Milestones
 
@@ -101,7 +102,7 @@ DoD: `make demo` on a fresh machine gives a working product end to end on CPU, a
 * [x] API additions: `GET /v1/reports`, report envelope with ids, `GET /v1/videos/{id}/file` with Range; OpenAPI export with a drift test
 * [x] Unit tests (Vitest) for findings, captions, upload checks, stage progress, proxy allow-lists; Playwright smoke test passing on the real stack
 * [x] README and resume bullets updated with real numbers (`docs/RESUME_BULLETS.md`, model numbers stay `[X]` until M3)
-* [ ] TODO(blocked: Docker): `make demo` with Docker Compose in DEMO_MODE on a fresh machine, seeding a demo account and sample reports (`make seed`)
+* [x] `make demo` with Docker Compose in DEMO_MODE on a fresh machine, seeding a demo account and sample reports (`make seed`); DoD run on a fresh Azure VM, Playwright smoke and agent specs pass (2026-12-11)
 
 ### M6. Tier 2, ensemble, calibration, OOD
 

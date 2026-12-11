@@ -67,7 +67,7 @@ class AnalysisRunner:
         examples = find_examples(
             self.engine,
             timeline,
-            self.embedder(),
+            self.embedder,
             min_percentile=self.settings.library_min_percentile,
         )
         self.queue.add_event(job.id, "examples", examples.status, examples.reason[:200])

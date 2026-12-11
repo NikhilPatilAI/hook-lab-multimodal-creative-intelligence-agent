@@ -1186,6 +1186,9 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+demo-seed = [
+    { name = "hooklab-core", extra = ["synth"] },
+]
 dev = [
     { name = "hooklab-core", extra = ["synth"] },
     { name = "httpx2" },
@@ -1212,6 +1215,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+demo-seed = [{ name = "hooklab-core", extras = ["synth"], editable = "packages/hooklab_core" }]
 dev = [
     { name = "hooklab-core", extras = ["synth"], editable = "packages/hooklab_core" },
     { name = "httpx2", specifier = ">=2.18" },

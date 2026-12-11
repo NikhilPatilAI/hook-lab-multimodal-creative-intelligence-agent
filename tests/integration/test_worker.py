@@ -134,6 +134,24 @@ def test_upload_to_report_then_a_reupload_hits_the_cache(
     assert not worker.run_once(), "the queue is empty"
 
 
+def test_an_empty_library_never_loads_the_text_model(
+    setup: tuple[Worker, AnalysisRunner, LocalStorage, uuid.UUID], clip: Path
+) -> None:
+    # The similar-examples model costs about 850 MB of memory; with nothing to search it must
+    # stay unloaded, or the worker no longer fits a small Docker host.
+    worker, runner, storage, ws = setup
+    loads: list[int] = []
+
+    def factory() -> None:
+        loads.append(1)
+
+    runner.embedder = factory
+    job_id = runner.queue.enqueue(ws, _upload(runner.engine, storage, ws, clip))
+    assert worker.run_once()
+    assert _job(runner.engine, job_id).status == "succeeded"
+    assert loads == []
+
+
 def test_a_file_that_is_not_a_video_fails_without_retries(
     setup: tuple[Worker, AnalysisRunner, LocalStorage, uuid.UUID], tmp_path: Path
 ) -> None:
