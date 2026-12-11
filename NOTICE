@@ -13,4 +13,4 @@ Parts this licence does not cover:
   keep their own licences; docs/VERSIONS.md lists each model and where it comes from.
 * Trained Hook Lab weights are derived from the SnapUGC dataset, which publishes no licence. The
   Apache licence covers the code that trains and serves them, not rights in that data. See
-  docs/DATA_CARD.md before using the weights.
+  docs/MODEL_CARD.md and docs/DATA_CARD.md before using the weights.

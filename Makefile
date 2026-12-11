@@ -5,6 +5,8 @@
 UV ?= uv
 # Docker CLI for make demo. On a machine where Docker lives in WSL: make demo DOCKER="wsl docker"
 DOCKER ?= docker
+PYTHON ?= python3
+WEIGHTS_TAG ?= weights-v1
 COMPOSE := $(DOCKER) compose
 RUN := $(UV) run
 VIDEO ?=
@@ -13,7 +15,7 @@ N ?= 2000
 .DEFAULT_GOAL := help
 
 .PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check \
-	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval agent-evals eval-retrieval redteam seed demo-down demo-reset deploy mcp 	web-install web web-build web-check e2e openapi sample-report
+	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval agent-evals eval-retrieval redteam seed demo-down demo-reset weights deploy mcp 	web-install web web-build web-check e2e openapi sample-report
 
 help: ## List every target
 	@$(RUN) python scripts/make_help.py Makefile
@@ -91,6 +93,9 @@ demo-down: ## Stop the make demo stack (keeps its data)
 
 demo-reset: ## Stop the make demo stack and delete its database, uploads, models and demo login
 	$(COMPOSE) --profile core --profile seed down --volumes
+
+weights: ## Download the published Tier 0 and Tier 1 weights (gh with access to the repo) and install them into data/models
+	gh release download $(WEIGHTS_TAG) --repo NikhilPatilAI/hook-lab -D data/weights --clobber && $(PYTHON) scripts/install_weights.py data/weights/hooklab-$(WEIGHTS_TAG).tar.gz --sums data/weights/SHA256SUMS
 
 data: ## Download a SnapUGC subset: make data N=2000 (M3)
 	@$(RUN) python scripts/milestone_gate.py M3 data

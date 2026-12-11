@@ -95,7 +95,7 @@ make demo-down       # stop, keeping the data
 make demo-reset      # stop and delete the database, uploads, downloaded models and demo login
 ```
 
-The seed signs up `demo@hooklab.test` with a generated password (kept in the seed volume, printed once), renders three synthetic sample videos and analyses them. On a fresh 4 core, 16 GB Ubuntu VM with nothing but Docker, `make demo` finished in 552 s, model downloads and image builds included, and the Playwright smoke and agent specs then passed against it with no container restarts ([evals/results/make_demo.json](evals/results/make_demo.json)). A fresh clone has no trained weights, so its reports say the score is unavailable and why; put weights in `data/models` (or point `HOOKLAB_MODELS_HOST_DIR` at them) and every report gets a Hook Rank.
+The seed signs up `demo@hooklab.test` with a generated password (kept in the seed volume, printed once), renders three synthetic sample videos and analyses them. On a fresh 4 core, 16 GB Ubuntu VM with nothing but Docker, `make demo` finished in 552 s, model downloads and image builds included, and the Playwright smoke and agent specs then passed against it with no container restarts ([evals/results/make_demo.json](evals/results/make_demo.json)). A fresh clone has no trained weights, so its reports say the score is unavailable and why. Run `make weights` first (it needs `gh` signed in with access to this repository, and Python; on Windows `make weights PYTHON=python`): it downloads the published release, checks its SHA-256 and installs it into `data/models`, and then every report gets a Hook Rank.
 
 Memory is the real requirement. One worker analysing a video with Tier 1 weights peaks at 2,462 MB ([evals/results/worker_memory.json](evals/results/worker_memory.json), from `scripts/worker_memory.py`). WSL 2 gives Docker half the RAM by default, 3.8 GB on an 8 GB laptop, and there the Tier 1 stack runs out of memory: give Docker 6 GB or more. Docker inside WSL without Docker Desktop works with `make demo DOCKER="wsl docker"`; if a Postgres already holds port 5432, set `HOOKLAB_PG_PORT=5433`.
 
@@ -144,7 +144,7 @@ infra/              Dockerfiles, Bicep, SQL    docs/            spec, ADRs, card
 ## Limitations (honest, and updated as the build moves)
 
 * The score is a rank among Snapchat Spotlight videos, because the training data publishes ranks, not retention (ADR 0010): it is not a share of viewers. Its 90% interval is still about 75 rank points wide.
-* Trained weights are not published (the SnapUGC data has no licence), so `make demo` on a fresh clone shows reports whose score says it is unavailable and why; with weights in `data/models` the same demo scores every report.
+* Trained weights are published as the release `weights-v1` of this (private) repository, with a model card (`docs/MODEL_CARD.md`). SnapUGC has no licence, so the Apache licence covers the code, not rights in the data the weights learned from. Without `make weights`, `make demo` shows reports whose score says it is unavailable and why.
 * Without an LLM key (the demo has none) the agent's answers are templates written by code from the evidence. With a key the live model writes them; live answer quality is not measured yet.
 * Sign in is email and password only; quotas and OAuth come in M12 and M13.
 * The red team's attacker obeys every attack that reaches it, which tests the code around the model, not a real model's judgement. Attacks that write numbers as words ("a perfect hundred") are not filtered yet.
