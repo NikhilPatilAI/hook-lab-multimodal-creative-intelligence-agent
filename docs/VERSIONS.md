@@ -154,5 +154,6 @@ Every model file is fetched once into the cache (`HOOKLAB_CACHE_DIR`, default `%
 
 | Package | Version | Checked | Notes |
 | --- | --- | --- | --- |
+| kaggle (CLI) | 2.2.5 | 2026-12-11 | PyPI, released 2026-10-22; run with `uv tool run --from kaggle==2.2.5 --with six` because it imports `six` without declaring it. Token in `%USERPROFILE%\.kaggle\kaggle.json` (legacy key, created 2026-12-11) |
 | paddleocr | 3.8.0 | 2026-12-09 | run by `scripts/ocr_benchmark.py` in an isolated `uv run --isolated` environment |
 | paddlepaddle | 3.3.1 | 2026-12-09 | CPU wheel for cp313 win_amd64 on PyPI |
