@@ -53,9 +53,20 @@ export type Tier0Eval = {
   conformal: { target: number; halfwidth: number; test_coverage: number };
 };
 
+export type Tier1Eval = {
+  measured_at: string;
+  model_version: string;
+  stacked_with: string;
+  blend_weight_tier1: number;
+  tiers: { tier1_fusion: TierMetrics; stacked_tier0_tier1: TierMetrics; tier0_same_rows: TierMetrics };
+  conformal: { target: number; stacked_halfwidth: number; stacked_test_coverage: number };
+  ood: { threshold: number; test_flagged_share: number };
+};
+
 export const results = {
   ocr: () => load<OcrBenchmark>("ocr_benchmark.json"),
   timings: () => load<PerceptionTimings>("perception_timings.json"),
   roundtrip: () => load<ApiRoundtrip>("api_roundtrip.json"),
   tier0: () => load<Tier0Eval>("tier0.json"),
+  tier1: () => load<Tier1Eval>("tier1.json"),
 };

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { results, type Tier0Eval } from "@/lib/results";
+import { results, type Tier0Eval, type Tier1Eval } from "@/lib/results";
 
 export const metadata: Metadata = { title: "Science" };
 export const dynamic = "force-dynamic";
@@ -9,13 +9,19 @@ const TBD = "TBD (run make eval)";
 
 const ci = (m: { value: number; ci_low: number; ci_high: number }, d = 2) => `${m.value.toFixed(d)} [${m.ci_low.toFixed(d)}, ${m.ci_high.toFixed(d)}]`;
 
-function claims(t0: Tier0Eval | null): { claim: string; metric: string; value: string }[] {
+/** Claims about the model reports are scored with: Tier 0 + Tier 1 when Tier 1 is measured, else Tier 0. */
+function claims(t0: Tier0Eval | null, t1: Tier1Eval | null): { claim: string; metric: string; value: string }[] {
   const t = t0?.tiers;
+  const served = t1 ? t1.tiers.stacked_tier0_tier1 : t?.tier0_lightgbm;
+  const interval = t1
+    ? { coverage: t1.conformal.stacked_test_coverage, halfwidth: t1.conformal.stacked_halfwidth }
+    : t0 && { coverage: t0.conformal.test_coverage, halfwidth: t0.conformal.halfwidth };
   return [
-    { claim: "The Hook Rank orders videos the way Spotlight viewers did", metric: "Spearman rank correlation on held-out videos, with a 95% bootstrap interval", value: t ? ci(t.tier0_lightgbm.srocc) : TBD },
-    { claim: "It is close in absolute terms", metric: "Pearson correlation, and RMSE in rank points (0 to 100)", value: t ? `${ci(t.tier0_lightgbm.plcc)}; RMSE ${t.tier0_lightgbm.rmse.value.toFixed(1)}` : TBD },
+    { claim: "The Hook Rank orders videos the way Spotlight viewers did", metric: "Spearman rank correlation on held-out videos, with a 95% bootstrap interval", value: served ? ci(served.srocc) : TBD },
+    { claim: "It is close in absolute terms", metric: "Pearson correlation, and RMSE in rank points (0 to 100)", value: served ? `${ci(served.plcc)}; RMSE ${served.rmse.value.toFixed(1)}` : TBD },
     { claim: "It beats a naive guess", metric: "Metadata-only model (Spearman) and training median (RMSE)", value: t ? `${ci(t.baseline_metadata_only.srocc)}; RMSE ${t.baseline_train_median.rmse.toFixed(1)}` : TBD },
-    { claim: "Its 90% interval holds 90% of the time", metric: "Split conformal, calibrated on validation, coverage on test", value: t0 ? `${(t0.conformal.test_coverage * 100).toFixed(1)}% (plus or minus ${t0.conformal.halfwidth.toFixed(0)})` : TBD },
+    { claim: "Looking and listening adds to the hook features", metric: "Spearman of hook features alone vs with embeddings, same test videos", value: t1 ? `${ci(t1.tiers.tier0_same_rows.srocc)} vs ${ci(t1.tiers.stacked_tier0_tier1.srocc)}` : TBD },
+    { claim: "Its 90% interval holds 90% of the time", metric: "Split conformal, calibrated on validation, coverage on test", value: interval ? `${(interval.coverage * 100).toFixed(1)}% (plus or minus ${interval.halfwidth.toFixed(0)})` : TBD },
     { claim: "It beats simply asking an LLM", metric: "Zero-shot LLM baseline on the same split", value: TBD },
   ];
 }
@@ -33,7 +39,7 @@ function Panel({ title, source, children }: { title: string; source: string; chi
 }
 
 export default async function SciencePage() {
-  const [ocr, timings, roundtrip, tier0] = await Promise.all([results.ocr(), results.timings(), results.roundtrip(), results.tier0()]);
+  const [ocr, timings, roundtrip, tier0, tier1] = await Promise.all([results.ocr(), results.timings(), results.roundtrip(), results.tier0(), results.tier1()]);
   const chosen = ocr?.engines["rapidocr-dual"];
   return (
     <div className="mx-auto mt-14 max-w-4xl px-4 sm:mt-20">
@@ -43,21 +49,25 @@ export default async function SciencePage() {
       </p>
 
       <div className="mt-10 grid gap-5">
-        <Panel title="Hook Score accuracy" source="evals/results/tier0.json">
+        <Panel title="Hook Score accuracy" source={tier1 ? "evals/results/tier1.json, evals/results/tier0.json" : "evals/results/tier0.json"}>
           {tier0 === null ? (
             <p className="mb-4 max-w-[62ch] rounded-2xl bg-[#fff2d6] px-4 py-3 text-sm text-[#7a4b00]">
               No score model has been evaluated yet, so every accuracy number below is still to be measured.
             </p>
           ) : (
             <p className="mb-4 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">
-              Tier 0 (<span className="font-mono text-[13px]">{tier0.model_version}</span>) on {tier0.tiers.tier0_lightgbm.n} held-out Snapchat Spotlight videos. The dataset publishes each video&apos;s rank, not its raw retention, so the score is a rank from 0 to 100, not a share of viewers. Mostly English videos: accuracy on Reels and Hinglish is still to be measured.
+              {tier1 ? (
+                <>Hook features and what the first 5 seconds look, sound and read like (<span className="font-mono text-[13px]">{tier1.model_version}</span> stacked on <span className="font-mono text-[13px]">{tier1.stacked_with}</span>) on {tier1.tiers.stacked_tier0_tier1.n} held-out Snapchat Spotlight videos.</>
+              ) : (
+                <>Tier 0 (<span className="font-mono text-[13px]">{tier0.model_version}</span>) on {tier0.tiers.tier0_lightgbm.n} held-out Snapchat Spotlight videos.</>
+              )} The dataset publishes each video&apos;s rank, not its raw retention, so the score is a rank from 0 to 100, not a share of viewers. Mostly English videos: accuracy on Reels and Hinglish is still to be measured.
             </p>
           )}
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-[14px]">
               <thead className="text-ink-3"><tr><th className="pb-2 pr-4 font-medium">What we want to claim</th><th className="pb-2 pr-4 font-medium">How it is measured</th><th className="pb-2 font-medium">Value</th></tr></thead>
               <tbody className="divide-y divide-white/70">
-                {claims(tier0).map((c) => (
+                {claims(tier0, tier1).map((c) => (
                   <tr key={c.claim}><td className="py-3 pr-4 font-medium">{c.claim}</td><td className="py-3 pr-4 text-ink-2">{c.metric}</td><td className="py-3 font-mono text-[13px] text-ink-2">{c.value}</td></tr>
                 ))}
               </tbody>

@@ -11,8 +11,8 @@ The SnapUGC label is rank-normalised by its authors, so every score here is a **
 | Tier 0: LightGBM on 42 hook features | 299 | 0.426 [0.330, 0.523] | 0.293 [0.225, 0.366] | 0.464 [0.378, 0.557] | 23.64 [22.18, 25.16] |
 | Baseline: metadata only (title, description) | 299 | 0.130 [0.025, 0.243] | 0.091 [0.016, 0.174] | 0.121 [0.013, 0.237] | 26.46 [25.10, 28.02] |
 | Baseline: training median | 299 | n/a (constant) | n/a | n/a | 26.71 |
-| Tier 1: embedding fusion | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
-| Tier 0 + Tier 1, stacked (served) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
+| Tier 1: embedding fusion | 299 | 0.586 [0.493, 0.662] | 0.419 [0.351, 0.479] | 0.591 [0.502, 0.665] | 23.44 [21.27, 25.64] |
+| Tier 0 + Tier 1, stacked (served) | 299 | 0.614 [0.529, 0.682] | 0.440 [0.373, 0.496] | 0.617 [0.533, 0.686] | 20.95 [19.27, 22.60] |
 | Tier 2: fine-tuned VLM | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 | Zero-shot API baseline | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 
@@ -45,6 +45,34 @@ Model `tier0-20261211-94b9b42e`, measured 2026-12-11T06:41:29+00:00. Rows: train
 * `t_first_word`: 1.34
 * `duration_s`: 0.96
 * `t_first_cut`: 0.76
+
+## Tier 1: embedding fusion, stacked with Tier 0
+
+Model `tier1-20261211-dc7407ac` stacked on `tier0-20261211-94b9b42e`, measured 2026-12-11T10:24:26+00:00. Rows: train 1400, val 310, test 299; 0 clips without embeddings. 5 seeds averaged, hidden size 64, ranking loss weight 0.2. Stack weight on Tier 1: 0.50, chosen on val.
+
+### What each modality adds (test, Tier 1 alone, modality masked at inference)
+
+| Modality | Present in test | SROCC without it | SROCC with it alone | Mean change when removed (rank points) |
+|---|---|---|---|---|
+| visual | 299 | 0.400 | 0.531 | 14.0 |
+| audio | 299 | 0.545 | n/a | 9.5 |
+| text | 289 | 0.578 | n/a | 2.7 |
+
+### Slices (Tier 0 + Tier 1)
+
+| Slice | n | SROCC | KRCC | PLCC | RMSE |
+|---|---|---|---|---|---|
+| has_speech | 158 | 0.604 [0.474, 0.704] | 0.435 [0.338, 0.520] | 0.605 [0.484, 0.702] | 21.47 [19.11, 24.13] |
+| no_speech | 141 | 0.619 [0.492, 0.716] | 0.438 [0.347, 0.522] | 0.630 [0.514, 0.721] | 20.36 [18.03, 22.61] |
+| clip_full_10s | 100 | 0.664 [0.513, 0.769] | 0.493 [0.378, 0.586] | 0.673 [0.539, 0.776] | 20.41 [17.47, 23.23] |
+| clip_shorter_than_10s | 199 | 0.547 [0.436, 0.646] | 0.386 [0.306, 0.462] | 0.552 [0.447, 0.646] | 21.22 [19.09, 23.26] |
+
+### Interval, out of distribution, speed and cost (Tier 0 + Tier 1)
+
+* 90% split conformal interval: plus or minus 37.3 rank points, calibrated on val; coverage on test 92.0% (Tier 1 alone: plus or minus 41.4, 92.6%).
+* Out of distribution: kNN cosine distance in SigLIP 2 space above 0.321 (99% quantile of validation distances); 2.0% of test videos flagged.
+* Embeddings stage (frames, audio, text, one video, laptop CPU, 20 clips): p50 3924 ms, p95 4380 ms. Fusion step: p50 1.36 ms, p95 2.63 ms.
+* Cost per video: Rs 0.00 (no API calls).
 
 ## Protocol differences from published SnapUGC results
 

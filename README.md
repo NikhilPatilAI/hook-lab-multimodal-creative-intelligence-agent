@@ -4,7 +4,7 @@
 
 Hook Lab predicts how well a Reel or YouTube Short holds viewers past the first 5 seconds (today as a rank against 2,010 Snapchat Spotlight videos, because that dataset publishes ranks, not raw retention: ADR 0010), shows where in those seconds they are likely to drop and why, and recommends only the edits its model has re-scored and verified. Built Hinglish first, for Indian creators, small agencies and D2C brands.
 
-> **Status:** early build. The scaffold (M0), competitor research (M1), the perception pipeline (M2), the API with its Postgres job queue (M4), the web app (M5) and the agent with its MCP server (M8) are done; `make demo` with Docker is still to be run. Tier 0 is trained and scores every report as a Hook Rank with a 90% interval (M3; Tier 1 is next). The live LLM is Azure gpt-6-sol when its key is set; without it, agent answers are written by code from the measured evidence and say so. The live checklist is in [PLAN.md](PLAN.md).
+> **Status:** early build. The scaffold (M0), competitor research (M1), the perception pipeline (M2), the API with its Postgres job queue (M4), the web app (M5) and the agent with its MCP server (M8) are done; `make demo` with Docker is still to be run. Tier 0 (hook features) and Tier 1 (what the first 5 seconds look, sound and read like) are trained, and every report is scored by the two stacked, as a Hook Rank with a 90% interval (M3). The live LLM is Azure gpt-6-sol when its key is set; without it, agent answers are written by code from the measured evidence and say so. The live checklist is in [PLAN.md](PLAN.md).
 
 Live demo: coming with the deployment (M14).
 
@@ -18,17 +18,18 @@ Live demo: coming with the deployment (M14).
 
 Generated from `evals/results/` by `make eval`. Nothing is filled in by hand.
 
-Test split: 299 held-out SnapUGC videos ([RESULTS.md](RESULTS.md), `evals/results/tier0.json`). The label is a rank, so SROCC is the headline; 95% bootstrap intervals in brackets.
+Test split: 299 held-out SnapUGC videos ([RESULTS.md](RESULTS.md), `evals/results/tier0.json`, `evals/results/tier1.json`). The label is a rank, so SROCC is the headline; 95% bootstrap intervals in brackets.
 
 | Model | SROCC | PLCC | Cost per video |
 | --- | --- | --- | --- |
 | Tier 0 (42 hook features, LightGBM) | 0.426 [0.330, 0.523] | 0.464 [0.378, 0.557] | Rs 0.00 (CPU, no API) |
 | Baseline: title and description only | 0.130 [0.025, 0.243] | 0.121 [0.013, 0.237] | Rs 0.00 |
-| Tier 1 (embedding fusion) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
+| Tier 1 (SigLIP 2, Whisper encoder and E5 embeddings, fusion network) | 0.586 [0.493, 0.662] | 0.591 [0.502, 0.665] | Rs 0.00 (CPU, no API) |
+| Tier 0 + Tier 1, stacked (served) | 0.614 [0.529, 0.682] | 0.617 [0.533, 0.686] | Rs 0.00 (CPU, no API) |
 | Tier 2 (fine-tuned small VLM) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 | Zero-shot API baseline | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 
-Tier 0's 90% conformal interval is plus or minus 40 rank points and covers 91.3% of test videos: honest, and wide. Not comparable to published SnapUGC results (a 2,010-clip surviving subset, a hash split, first 10 s only).
+The served model's 90% conformal interval is plus or minus 37.3 rank points and covers 92.0% of test videos (Tier 0 alone: plus or minus 39.7, 91.3%): honest, and still wide. The frames carry most of Tier 1: masking them drops it to 0.400, masking audio to 0.545, text to 0.578. Not comparable to published SnapUGC results (a 2,010-clip surviving subset, a hash split, first 10 s only).
 
 Agent behaviour, from recorded responses ([evals/results/agent_scenarios.md](evals/results/agent_scenarios.md), `make agent-evals`): 70 of 70 scenarios pass, covering routing, interrupts, grounding, score honesty, prompt injection, tool safety, cache, budgets and DEMO_MODE. Live answer quality: TBD (needs an LLM key).
 

@@ -48,6 +48,7 @@ from hooklab_core.modeling.embeddings import (
     SiglipVision,
     WhisperEncoderAudio,
 )
+from hooklab_core.modeling.features import tier0_features
 from hooklab_core.modeling.fusion import (
     PARAM_SHAPES,
     FusionInputs,
@@ -372,7 +373,8 @@ def main() -> int:
         )
 
     timelines_te = [t for *_r, t in rows["test"]]
-    speech = np.array([bool(t.transcript and t.transcript.words) for t in timelines_te])
+    # same definition as Tier 0's slices: at least one word starting in the first 5 s
+    speech = np.array([tier0_features(t)["words_5s"] > 0 for t in timelines_te])
     full_clip = np.array([t.video.duration_s >= 9.9 for t in timelines_te])
 
     buffer = io.BytesIO()
