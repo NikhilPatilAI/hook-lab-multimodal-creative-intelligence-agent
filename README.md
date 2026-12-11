@@ -27,9 +27,9 @@ Test split: 299 held-out SnapUGC videos ([RESULTS.md](RESULTS.md), `evals/result
 | Tier 1 (SigLIP 2, Whisper encoder and E5 embeddings, fusion network) | 0.586 [0.493, 0.662] | 0.591 [0.502, 0.665] | Rs 0.00 (CPU, no API) |
 | Tier 0 + Tier 1, stacked (served) | 0.614 [0.529, 0.682] | 0.617 [0.533, 0.686] | Rs 0.00 (CPU, no API) |
 | Tier 2 (fine-tuned small VLM) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
-| Zero-shot API baseline | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
+| Zero-shot API baseline (gpt-6-sol shown 8 frames and the text of the first 5 s; 289 of 299 scored) | 0.394 [0.296, 0.496] | 0.400 [0.308, 0.496] | Rs 0.37 (one API call, median 2.3 s) |
 
-The served model's 90% conformal interval is plus or minus 37.3 rank points and covers 92.0% of test videos (Tier 0 alone: plus or minus 39.7, 91.3%): honest, and still wide. The frames carry most of Tier 1: masking them drops it to 0.400, masking audio to 0.545, text to 0.578. Not comparable to published SnapUGC results (a 2,010-clip surviving subset, a hash split, first 10 s only).
+The served model's 90% conformal interval is plus or minus 37.3 rank points and covers 92.0% of test videos (Tier 0 alone: plus or minus 39.7, 91.3%): honest, and still wide. The frames carry most of Tier 1: masking them drops it to 0.400, masking audio to 0.545, text to 0.578. Asking a strong LLM is the obvious shortcut, and it ranks worse: the served model's interval sits above the zero-shot model's on the same test split, at no API cost (`evals/results/zeroshot.json`; Azure's content filter refused 10 of the 299 videos). Not comparable to published SnapUGC results (a 2,010-clip surviving subset, a hash split, first 10 s only).
 
 Agent behaviour, from recorded responses ([evals/results/agent_scenarios.md](evals/results/agent_scenarios.md), `make agent-evals`): 70 of 70 scenarios pass, covering routing, interrupts, grounding, score honesty, prompt injection, tool safety, cache, budgets and DEMO_MODE. Live answer quality: TBD (needs an LLM key).
 

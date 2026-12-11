@@ -40,7 +40,7 @@ export type ApiRoundtrip = {
 };
 
 type Interval = { value: number; ci_low: number; ci_high: number };
-type TierMetrics = { n: number; srocc: Interval; krcc: Interval; plcc: Interval; rmse: Interval };
+export type TierMetrics = { n: number; srocc: Interval; krcc: Interval; plcc: Interval; rmse: Interval };
 export type Tier0Eval = {
   measured_at: string;
   model_version: string;
@@ -63,10 +63,22 @@ export type Tier1Eval = {
   ood: { threshold: number; test_flagged_share: number };
 };
 
+export type ZeroShotEval = {
+  measured_at: string;
+  model: string;
+  videos_scored: number;
+  test_videos_eligible: number;
+  mean_cost_per_video_inr: number;
+  median_latency_s: number;
+  /** Bootstrap metrics, or a TBD sentence when too few videos were scored to rank. */
+  metrics: TierMetrics | string;
+};
+
 export const results = {
   ocr: () => load<OcrBenchmark>("ocr_benchmark.json"),
   timings: () => load<PerceptionTimings>("perception_timings.json"),
   roundtrip: () => load<ApiRoundtrip>("api_roundtrip.json"),
   tier0: () => load<Tier0Eval>("tier0.json"),
   tier1: () => load<Tier1Eval>("tier1.json"),
+  zeroshot: () => load<ZeroShotEval>("zeroshot.json"),
 };

@@ -89,9 +89,51 @@ def _slices(slices: dict[str, Any]) -> list[str]:
     return out
 
 
-def render_results(tier0: dict[str, Any] | None, tier1: dict[str, Any] | None = None) -> str:
+def _unscored(rows: list[dict[str, Any]]) -> str:
+    missed = [r for r in rows if r.get("score") is None]
+    if not missed:
+        return "Every attempted video was scored."
+    refused = sum("ContentPolicy" in (r.get("error") or "") for r in missed)
+    malformed = sum((r.get("error") or "").startswith(("bad answer", "not JSON")) for r in missed)
+    other = len(missed) - refused - malformed
+    parts = []
+    if refused:
+        parts.append(f"{refused} refused by the provider's content filter")
+    if malformed:
+        parts.append(f"{malformed} with no valid answer after a retry")
+    if other:
+        parts.append(f"{other} other API errors")
+    return f"Unscored: {', '.join(parts)}. They are left out of the metrics, not guessed."
+
+
+def _zeroshot_section(z: dict[str, Any]) -> list[str]:
+    budget = " (stopped by the budget cap)" if z.get("stopped_by_budget") else ""
+    return [
+        "## Zero-shot API baseline",
+        "",
+        f"`{z['model']}` was shown {z['frames_per_video']} frames from the first 5 s plus the "
+        "transcript, on-screen text and title of that window, with a fixed rubric asking for an "
+        f"integer from 0 to 100 (`ml/eval/zeroshot.py`, measured {z['measured_at']}). It scored "
+        f"{z['videos_scored']} of {z['test_videos_eligible']} test videos"
+        f"{budget}. This number is an evaluation baseline only: it is never shown to a creator.",
+        "",
+        f"* Cost: Rs {z['spent_inr']:.2f} in all, Rs {z['mean_cost_per_video_inr']:.3f} per "
+        f"video, under a hard cap of Rs {z['budget_cap_inr']:.0f}.",
+        f"* Latency: median {z['median_latency_s']:.1f} s per video (one API call).",
+        f"* {_unscored(z.get('rows', []))}",
+        "",
+    ]
+
+
+def render_results(
+    tier0: dict[str, Any] | None,
+    tier1: dict[str, Any] | None = None,
+    zeroshot: dict[str, Any] | None = None,
+) -> str:
     tiers = (tier0 or {}).get("tiers", {})
     tiers1 = (tier1 or {}).get("tiers", {})
+    zs_metrics = (zeroshot or {}).get("metrics")
+    zs_row = zs_metrics if isinstance(zs_metrics, dict) else None
     lines = [
         "# Results",
         "",
@@ -111,7 +153,7 @@ def render_results(tier0: dict[str, Any] | None, tier1: dict[str, Any] | None = 
         _row("Tier 1: embedding fusion", tiers1.get("tier1_fusion")),
         _row("Tier 0 + Tier 1, stacked (served)", tiers1.get("stacked_tier0_tier1")),
         _row("Tier 2: fine-tuned VLM", tiers.get("tier2")),
-        _row("Zero-shot API baseline", tiers.get("zero_shot")),
+        _row("Zero-shot API baseline", zs_row),
         "",
     ]
     if tier0 is None:
@@ -151,6 +193,8 @@ def render_results(tier0: dict[str, Any] | None, tier1: dict[str, Any] | None = 
     lines.append("")
     if tier1 is not None:
         lines += _tier1_section(tier1)
+    if zeroshot is not None:
+        lines += _zeroshot_section(zeroshot)
     lines += [
         "## Protocol differences from published SnapUGC results",
         "",

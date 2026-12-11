@@ -143,3 +143,52 @@ def test_tier2_and_zero_shot_stay_tbd_when_tier1_has_run() -> None:
     for row in ("Tier 2", "Zero-shot API"):
         line = next(x for x in md.splitlines() if x.startswith(f"| {row}"))
         assert "TBD (run make eval)" in line
+
+
+def _zeroshot(metrics: Any = None) -> dict[str, Any]:
+    full = {
+        "n": 297,
+        "srocc": _metric(0.2512),
+        "plcc": _metric(0.24),
+        "krcc": _metric(0.17),
+        "rmse": _metric(30.1),
+    }
+    return {
+        "measured_at": "2026-12-11T14:10:00+00:00",
+        "model": "azure/gpt-6-sol",
+        "frames_per_video": 8,
+        "test_videos_eligible": 299,
+        "videos_attempted": 299,
+        "videos_scored": 297,
+        "spent_inr": 115.4,
+        "mean_cost_per_video_inr": 0.386,
+        "median_latency_s": 2.2,
+        "budget_cap_inr": 150.0,
+        "stopped_by_budget": False,
+        "metrics": full if metrics is None else metrics,
+        "rows": [
+            {"score": 40, "error": None},
+            {"score": None, "error": "ContentPolicyViolationError: refused"},
+            {"score": None, "error": "bad answer: 'x'"},
+        ],
+    }
+
+
+def test_zero_shot_row_and_section_come_from_zeroshot_json() -> None:
+    md = render_results(_tier0(), _tier1(), _zeroshot())
+    row = next(x for x in md.splitlines() if x.startswith("| Zero-shot API"))
+    assert "| 297 | 0.251 [0.201, 0.301] |" in row
+    assert "azure/gpt-6-sol" in md
+    assert "297 of 299" in md
+    assert "Rs 115.40" in md
+    assert "Rs 0.386" in md
+    assert "2.2 s" in md
+    assert "never shown" in md
+    assert "1 refused by the provider's content filter" in md
+    assert "1 with no valid answer after a retry" in md
+
+
+def test_a_zero_shot_run_too_small_to_rank_stays_tbd() -> None:
+    md = render_results(_tier0(), _tier1(), _zeroshot(metrics="TBD: 10 scored videos"))
+    row = next(x for x in md.splitlines() if x.startswith("| Zero-shot API"))
+    assert "TBD (run make eval)" in row

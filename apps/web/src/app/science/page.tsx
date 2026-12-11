@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { results, type Tier0Eval, type Tier1Eval } from "@/lib/results";
+import { results, type Tier0Eval, type Tier1Eval, type TierMetrics, type ZeroShotEval } from "@/lib/results";
 
 export const metadata: Metadata = { title: "Science" };
 export const dynamic = "force-dynamic";
@@ -10,7 +10,19 @@ const TBD = "TBD (run make eval)";
 const ci = (m: { value: number; ci_low: number; ci_high: number }, d = 2) => `${m.value.toFixed(d)} [${m.ci_low.toFixed(d)}, ${m.ci_high.toFixed(d)}]`;
 
 /** Claims about the model reports are scored with: Tier 0 + Tier 1 when Tier 1 is measured, else Tier 0. */
-function claims(t0: Tier0Eval | null, t1: Tier1Eval | null): { claim: string; metric: string; value: string }[] {
+/** The LLM comparison is worded as a win only when the two 95% intervals do not overlap. */
+function llmClaim(served: TierMetrics | undefined, zs: ZeroShotEval | null): { claim: string; metric: string; value: string } {
+  const m = zs && typeof zs.metrics !== "string" ? zs.metrics : null;
+  if (!served || !zs || !m) return { claim: "It beats simply asking an LLM", metric: "Zero-shot LLM baseline on the same split", value: TBD };
+  const wins = served.srocc.ci_low > m.srocc.ci_high;
+  return {
+    claim: wins ? "It beats simply asking an LLM" : "Compared with simply asking an LLM",
+    metric: `Spearman, Hook Rank vs ${zs.model.replace(/^azure\//, "")} shown the same first 5 seconds (${zs.videos_scored} of ${zs.test_videos_eligible} test videos scored by the LLM)`,
+    value: `${ci(served.srocc)} vs ${ci(m.srocc)}; the LLM costs Rs ${zs.mean_cost_per_video_inr.toFixed(2)} and ${zs.median_latency_s.toFixed(1)} s a video`,
+  };
+}
+
+function claims(t0: Tier0Eval | null, t1: Tier1Eval | null, zs: ZeroShotEval | null): { claim: string; metric: string; value: string }[] {
   const t = t0?.tiers;
   const served = t1 ? t1.tiers.stacked_tier0_tier1 : t?.tier0_lightgbm;
   const interval = t1
@@ -22,7 +34,7 @@ function claims(t0: Tier0Eval | null, t1: Tier1Eval | null): { claim: string; me
     { claim: "It beats a naive guess", metric: "Metadata-only model (Spearman) and training median (RMSE)", value: t ? `${ci(t.baseline_metadata_only.srocc)}; RMSE ${t.baseline_train_median.rmse.toFixed(1)}` : TBD },
     { claim: "Looking and listening adds to the hook features", metric: "Spearman of hook features alone vs with embeddings, same test videos", value: t1 ? `${ci(t1.tiers.tier0_same_rows.srocc)} vs ${ci(t1.tiers.stacked_tier0_tier1.srocc)}` : TBD },
     { claim: "Its 90% interval holds 90% of the time", metric: "Split conformal, calibrated on validation, coverage on test", value: interval ? `${(interval.coverage * 100).toFixed(1)}% (plus or minus ${interval.halfwidth.toFixed(0)})` : TBD },
-    { claim: "It beats simply asking an LLM", metric: "Zero-shot LLM baseline on the same split", value: TBD },
+    llmClaim(served, zs),
   ];
 }
 
@@ -39,7 +51,7 @@ function Panel({ title, source, children }: { title: string; source: string; chi
 }
 
 export default async function SciencePage() {
-  const [ocr, timings, roundtrip, tier0, tier1] = await Promise.all([results.ocr(), results.timings(), results.roundtrip(), results.tier0(), results.tier1()]);
+  const [ocr, timings, roundtrip, tier0, tier1, zeroshot] = await Promise.all([results.ocr(), results.timings(), results.roundtrip(), results.tier0(), results.tier1(), results.zeroshot()]);
   const chosen = ocr?.engines["rapidocr-dual"];
   return (
     <div className="mx-auto mt-14 max-w-4xl px-4 sm:mt-20">
@@ -49,7 +61,7 @@ export default async function SciencePage() {
       </p>
 
       <div className="mt-10 grid gap-5">
-        <Panel title="Hook Score accuracy" source={tier1 ? "evals/results/tier1.json, evals/results/tier0.json" : "evals/results/tier0.json"}>
+        <Panel title="Hook Score accuracy" source={[tier1 && "evals/results/tier1.json", "evals/results/tier0.json", zeroshot && "evals/results/zeroshot.json"].filter(Boolean).join(", ")}>
           {tier0 === null ? (
             <p className="mb-4 max-w-[62ch] rounded-2xl bg-[#fff2d6] px-4 py-3 text-sm text-[#7a4b00]">
               No score model has been evaluated yet, so every accuracy number below is still to be measured.
@@ -67,7 +79,7 @@ export default async function SciencePage() {
             <table className="w-full min-w-[520px] text-left text-[14px]">
               <thead className="text-ink-3"><tr><th className="pb-2 pr-4 font-medium">What we want to claim</th><th className="pb-2 pr-4 font-medium">How it is measured</th><th className="pb-2 font-medium">Value</th></tr></thead>
               <tbody className="divide-y divide-white/70">
-                {claims(tier0, tier1).map((c) => (
+                {claims(tier0, tier1, zeroshot).map((c) => (
                   <tr key={c.claim}><td className="py-3 pr-4 font-medium">{c.claim}</td><td className="py-3 pr-4 text-ink-2">{c.metric}</td><td className="py-3 font-mono text-[13px] text-ink-2">{c.value}</td></tr>
                 ))}
               </tbody>

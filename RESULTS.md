@@ -14,7 +14,7 @@ The SnapUGC label is rank-normalised by its authors, so every score here is a **
 | Tier 1: embedding fusion | 299 | 0.586 [0.493, 0.662] | 0.419 [0.351, 0.479] | 0.591 [0.502, 0.665] | 23.44 [21.27, 25.64] |
 | Tier 0 + Tier 1, stacked (served) | 299 | 0.614 [0.529, 0.682] | 0.440 [0.373, 0.496] | 0.617 [0.533, 0.686] | 20.95 [19.27, 22.60] |
 | Tier 2: fine-tuned VLM | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
-| Zero-shot API baseline | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
+| Zero-shot API baseline | 289 | 0.394 [0.296, 0.496] | 0.275 [0.208, 0.349] | 0.400 [0.308, 0.496] | 25.96 [23.94, 27.87] |
 
 Model `tier0-20261211-94b9b42e`, measured 2026-12-11T06:41:29+00:00. Rows: train 1400, val 310, test 299; 1 near-duplicate excluded, 0 clips without a timeline.
 
@@ -73,6 +73,14 @@ Model `tier1-20261211-dc7407ac` stacked on `tier0-20261211-94b9b42e`, measured 2
 * Out of distribution: kNN cosine distance in SigLIP 2 space above 0.321 (99% quantile of validation distances); 2.0% of test videos flagged.
 * Embeddings stage (frames, audio, text, one video, laptop CPU, 20 clips): p50 3924 ms, p95 4380 ms. Fusion step: p50 1.36 ms, p95 2.63 ms.
 * Cost per video: Rs 0.00 (no API calls).
+
+## Zero-shot API baseline
+
+`azure/gpt-6-sol` was shown 8 frames from the first 5 s plus the transcript, on-screen text and title of that window, with a fixed rubric asking for an integer from 0 to 100 (`ml/eval/zeroshot.py`, measured 2026-12-11T15:24:01+00:00). It scored 289 of 299 test videos. This number is an evaluation baseline only: it is never shown to a creator.
+
+* Cost: Rs 110.41 in all, Rs 0.369 per video, under a hard cap of Rs 150.
+* Latency: median 2.3 s per video (one API call).
+* Unscored: 10 refused by the provider's content filter. They are left out of the metrics, not guessed.
 
 ## Protocol differences from published SnapUGC results
 

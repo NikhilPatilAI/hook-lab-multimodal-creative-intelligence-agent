@@ -4,7 +4,7 @@ Every number in Hook Lab's README, UI and docs comes from a script that writes t
 
 | Eval | Command | Results | Status |
 | --- | --- | --- | --- |
-| Score accuracy (SROCC, PLCC, KRCC, RMSE with bootstrap CIs) | `make eval`, `make embed`, `make train-tier1` | `RESULTS.md`, `evals/results/tier0.json`, `evals/results/tier1.json` | Tier 0 and Tier 1 measured; zero-shot API baseline (`ml/eval/zeroshot.py`, spec D6) piloted on 10 test videos (`evals/results/zeroshot_pilot.json`: cost and latency only, too few to rank), full run TBD; Tier 2 TBD |
+| Score accuracy (SROCC, PLCC, KRCC, RMSE with bootstrap CIs) | `make eval`, `make embed`, `make train-tier1` | `RESULTS.md`, `evals/results/tier0.json`, `evals/results/tier1.json` | Tier 0 and Tier 1 measured; zero-shot API baseline measured (`ml/eval/zeroshot.py`, spec D6; `evals/results/zeroshot.json`, 10-video pilot in `zeroshot_pilot.json`); Tier 2 TBD |
 | Embedding choices (SigLIP int8 vs fp32, Whisper window) | `uv run python ml/eval/embedding_choices.py` | `evals/results/embedding_choices.json` | measured (M3, ADR 0011) |
 | OCR engines on synthetic frames | `scripts/ocr_benchmark.py` | `evals/results/ocr_benchmark.md` | measured (M2) |
 | Agent scenarios (recorded) | `make agent-evals` | `evals/results/agent_scenarios.md` | measured (M8) |
