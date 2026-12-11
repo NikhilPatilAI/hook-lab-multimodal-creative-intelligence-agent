@@ -875,7 +875,11 @@ export interface components {
         };
         /**
          * ScoreResult
-         * @description Predicted share of viewers still watching at 5 s, on a 0 to 100 scale.
+         * @description A model's score on a 0 to 100 scale with its 90% interval.
+         *
+         *     ``hold_rate_5s`` is a predicted share of viewers still watching at 5 s (a model trained on raw
+         *     retention). ``percentile`` is a predicted rank among the training videos; SnapUGC models fill
+         *     only this, because their label is rank-normalised (ADR 0010).
          */
         ScoreResult: {
             /** Hold Rate 5S */

@@ -11,9 +11,10 @@ import pytest
 from pydantic import ValidationError
 from tests.core.server.timeline_factory import make_timeline
 
+from hooklab_core.config import Settings
 from hooklab_core.modeling.features import FEATURE_NAMES
 from hooklab_core.modeling.tier0 import Tier0Scorer, load_tier0
-from hooklab_core.scoring import ScoreResult
+from hooklab_core.scoring import NoModelScorer, ScoreResult, load_scorer
 
 
 def _train_tiny(root: Path, halfwidth: float = 20.0) -> Path:
@@ -73,6 +74,20 @@ def test_a_model_trained_on_other_features_is_refused(tmp_path: Path) -> None:
     meta_path.write_text(json.dumps(meta), encoding="utf-8")
     with pytest.raises(ValueError, match="features"):
         load_tier0(root)
+
+
+def test_load_scorer_uses_tier0_when_a_model_exists(tmp_path: Path) -> None:
+    settings = Settings(tier0_model_dir=_train_tiny(tmp_path))
+    assert load_scorer(settings).name == "tier0"
+
+
+def test_load_scorer_degrades_to_no_model(tmp_path: Path) -> None:
+    assert isinstance(load_scorer(Settings(tier0_model_dir=tmp_path / "none")), NoModelScorer)
+
+
+def test_a_broken_model_degrades_instead_of_crashing(tmp_path: Path) -> None:
+    (tmp_path / "LATEST").write_text("tier0-gone", encoding="utf-8")
+    assert isinstance(load_scorer(Settings(tier0_model_dir=tmp_path)), NoModelScorer)
 
 
 def test_an_ok_score_needs_a_value() -> None:

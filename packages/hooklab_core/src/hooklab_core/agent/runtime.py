@@ -20,7 +20,7 @@ from hooklab_core.agent.tracing import make_tracer
 from hooklab_core.config import Settings
 from hooklab_core.retrieval.embed import LazyEmbedder
 from hooklab_core.retrieval.examples import library_lookup
-from hooklab_core.scoring import NoModelScorer
+from hooklab_core.scoring import load_scorer
 from hooklab_core.storage import Storage
 
 
@@ -41,7 +41,7 @@ def build_agent_service(
 ) -> AgentService:
     source = PgReportSource(engine, storage)
     audit = PgAudit(engine)
-    scorer = NoModelScorer()  # TODO(blocked on M3): the trained scorer replaces this.
+    scorer = load_scorer(settings)
     embedder = LazyEmbedder(settings)
     library = library_lookup(settings, engine)
 

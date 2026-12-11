@@ -39,9 +39,23 @@ export type ApiRoundtrip = {
   re_upload: { upload_accepted_s: number; report_ready_s: number; cached_stages: string[] };
 };
 
+type Interval = { value: number; ci_low: number; ci_high: number };
+type TierMetrics = { n: number; srocc: Interval; krcc: Interval; plcc: Interval; rmse: Interval };
+export type Tier0Eval = {
+  measured_at: string;
+  model_version: string;
+  rows: { train: number; val: number; test: number };
+  tiers: {
+    tier0_lightgbm: TierMetrics;
+    baseline_metadata_only: TierMetrics;
+    baseline_train_median: { n: number; rmse: number };
+  };
+  conformal: { target: number; halfwidth: number; test_coverage: number };
+};
+
 export const results = {
   ocr: () => load<OcrBenchmark>("ocr_benchmark.json"),
   timings: () => load<PerceptionTimings>("perception_timings.json"),
   roundtrip: () => load<ApiRoundtrip>("api_roundtrip.json"),
-  hookScore: () => load<Record<string, unknown>>("hook_score.json"),
+  tier0: () => load<Tier0Eval>("tier0.json"),
 };

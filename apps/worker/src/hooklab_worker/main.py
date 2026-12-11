@@ -26,7 +26,7 @@ from hooklab_core.jobs import AnalysisRunner, PermanentJobError
 from hooklab_core.perception.pipeline import build_engines
 from hooklab_core.queue import Queue
 from hooklab_core.retrieval.embed import LazyEmbedder
-from hooklab_core.scoring import NoModelScorer
+from hooklab_core.scoring import load_scorer
 from hooklab_core.storage import LocalStorage
 
 log = logging.getLogger("hooklab.worker")
@@ -139,7 +139,7 @@ def build_worker(settings: Settings) -> Worker:
         storage=LocalStorage(settings.storage_dir),
         settings=settings,
         engines=build_engines(settings),
-        scorer=NoModelScorer(),
+        scorer=load_scorer(settings),
         queue=queue,
         embedder=LazyEmbedder(settings).get,
     )

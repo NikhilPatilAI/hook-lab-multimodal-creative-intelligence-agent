@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
 
-import { results } from "@/lib/results";
+import { results, type Tier0Eval } from "@/lib/results";
 
 export const metadata: Metadata = { title: "Science" };
 export const dynamic = "force-dynamic";
 
 const TBD = "TBD (run make eval)";
 
-const CLAIMS = [
-  { claim: "The Hook Score ranks videos by their 5 second hold", metric: "Spearman rank correlation on held-out videos, with a 95% bootstrap interval" },
-  { claim: "The Hook Score is close in absolute terms", metric: "Pearson correlation and RMSE on held-out videos" },
-  { claim: "It beats simply asking an LLM", metric: "Zero-shot LLM baseline on the same split" },
-  { claim: "It beats a naive guess", metric: "Training-median and metadata-only baselines" },
-];
+const ci = (m: { value: number; ci_low: number; ci_high: number }, d = 2) => `${m.value.toFixed(d)} [${m.ci_low.toFixed(d)}, ${m.ci_high.toFixed(d)}]`;
+
+function claims(t0: Tier0Eval | null): { claim: string; metric: string; value: string }[] {
+  const t = t0?.tiers;
+  return [
+    { claim: "The Hook Rank orders videos the way Spotlight viewers did", metric: "Spearman rank correlation on held-out videos, with a 95% bootstrap interval", value: t ? ci(t.tier0_lightgbm.srocc) : TBD },
+    { claim: "It is close in absolute terms", metric: "Pearson correlation, and RMSE in rank points (0 to 100)", value: t ? `${ci(t.tier0_lightgbm.plcc)}; RMSE ${t.tier0_lightgbm.rmse.value.toFixed(1)}` : TBD },
+    { claim: "It beats a naive guess", metric: "Metadata-only model (Spearman) and training median (RMSE)", value: t ? `${ci(t.baseline_metadata_only.srocc)}; RMSE ${t.baseline_train_median.rmse.toFixed(1)}` : TBD },
+    { claim: "Its 90% interval holds 90% of the time", metric: "Split conformal, calibrated on validation, coverage on test", value: t0 ? `${(t0.conformal.test_coverage * 100).toFixed(1)}% (plus or minus ${t0.conformal.halfwidth.toFixed(0)})` : TBD },
+    { claim: "It beats simply asking an LLM", metric: "Zero-shot LLM baseline on the same split", value: TBD },
+  ];
+}
 
 const KINDS: [string, string][] = [["latin", "English"], ["devanagari", "Devanagari"], ["hinglish", "Roman Hinglish"], ["mixed", "Mixed"], ["all", "All"]];
 
@@ -27,7 +33,7 @@ function Panel({ title, source, children }: { title: string; source: string; chi
 }
 
 export default async function SciencePage() {
-  const [ocr, timings, roundtrip, hook] = await Promise.all([results.ocr(), results.timings(), results.roundtrip(), results.hookScore()]);
+  const [ocr, timings, roundtrip, tier0] = await Promise.all([results.ocr(), results.timings(), results.roundtrip(), results.tier0()]);
   const chosen = ocr?.engines["rapidocr-dual"];
   return (
     <div className="mx-auto mt-14 max-w-4xl px-4 sm:mt-20">
@@ -37,18 +43,22 @@ export default async function SciencePage() {
       </p>
 
       <div className="mt-10 grid gap-5">
-        <Panel title="Hook Score accuracy" source="evals/results/hook_score.json">
-          {hook === null && (
+        <Panel title="Hook Score accuracy" source="evals/results/tier0.json">
+          {tier0 === null ? (
             <p className="mb-4 max-w-[62ch] rounded-2xl bg-[#fff2d6] px-4 py-3 text-sm text-[#7a4b00]">
-              No score model has been trained yet. Training waits on the licence check of its dataset, so every accuracy number below is still to be measured.
+              No score model has been evaluated yet, so every accuracy number below is still to be measured.
+            </p>
+          ) : (
+            <p className="mb-4 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">
+              Tier 0 (<span className="font-mono text-[13px]">{tier0.model_version}</span>) on {tier0.tiers.tier0_lightgbm.n} held-out Snapchat Spotlight videos. The dataset publishes each video&apos;s rank, not its raw retention, so the score is a rank from 0 to 100, not a share of viewers. Mostly English videos: accuracy on Reels and Hinglish is still to be measured.
             </p>
           )}
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-[14px]">
               <thead className="text-ink-3"><tr><th className="pb-2 pr-4 font-medium">What we want to claim</th><th className="pb-2 pr-4 font-medium">How it is measured</th><th className="pb-2 font-medium">Value</th></tr></thead>
               <tbody className="divide-y divide-white/70">
-                {CLAIMS.map((c) => (
-                  <tr key={c.claim}><td className="py-3 pr-4 font-medium">{c.claim}</td><td className="py-3 pr-4 text-ink-2">{c.metric}</td><td className="whitespace-nowrap py-3 font-mono text-[13px] text-ink-2">{TBD}</td></tr>
+                {claims(tier0).map((c) => (
+                  <tr key={c.claim}><td className="py-3 pr-4 font-medium">{c.claim}</td><td className="py-3 pr-4 text-ink-2">{c.metric}</td><td className="py-3 font-mono text-[13px] text-ink-2">{c.value}</td></tr>
                 ))}
               </tbody>
             </table>

@@ -37,6 +37,13 @@ test("ask Hook Lab, run a diagnosis, then create and revoke an API key", async (
   const check = page.getByTestId("deep-check");
   await check.getByRole("button", { name: "Diagnose" }).click();
   const diagnosis = check.getByTestId("diagnosis");
+  // With a trained model whose 90% interval is wide, the agent first asks for context.
+  const question = check.getByTestId("interrupt-card");
+  await expect(diagnosis.or(question)).toBeVisible();
+  if (await question.isVisible()) {
+    await question.locator("textarea").fill("A cooking reel for college students, posted on Instagram");
+    await question.getByRole("button", { name: "Send answer" }).click();
+  }
   await expect(diagnosis).toBeVisible();
   await expect(diagnosis).not.toContainText("%");
   await expect(check.getByRole("button", { name: "Run again" })).toBeVisible();

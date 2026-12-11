@@ -8,11 +8,43 @@ The SnapUGC label is rank-normalised by its authors, so every score here is a **
 
 | Model | n | SROCC | KRCC | PLCC | RMSE (rank points) |
 |---|---|---|---|---|---|
-| Tier 0: LightGBM on 42 hook features | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
-| Baseline: metadata only (title, description) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
-| Baseline: training median | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
+| Tier 0: LightGBM on 42 hook features | 299 | 0.426 [0.330, 0.523] | 0.293 [0.225, 0.366] | 0.464 [0.378, 0.557] | 23.64 [22.18, 25.16] |
+| Baseline: metadata only (title, description) | 299 | 0.130 [0.025, 0.243] | 0.091 [0.016, 0.174] | 0.121 [0.013, 0.237] | 26.46 [25.10, 28.02] |
+| Baseline: training median | 299 | n/a (constant) | n/a | n/a | 26.71 |
 | Tier 1: embedding fusion | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 | Tier 2: fine-tuned VLM | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 | Zero-shot API baseline | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 
-No eval has run yet.
+Model `tier0-20261211-94b9b42e`, measured 2026-12-11T06:41:29+00:00. Rows: train 1400, val 310, test 299; 1 near-duplicate excluded, 0 clips without a timeline.
+
+## Slices (Tier 0)
+
+| Slice | n | SROCC | KRCC | PLCC | RMSE |
+|---|---|---|---|---|---|
+| has_speech | 158 | 0.459 [0.311, 0.587] | 0.317 [0.209, 0.414] | 0.486 [0.354, 0.601] | 23.68 [21.58, 25.73] |
+| no_speech | 141 | 0.362 [0.208, 0.502] | 0.249 [0.141, 0.349] | 0.410 [0.261, 0.536] | 23.60 [21.49, 25.68] |
+| clip_full_10s | 100 | 0.534 [0.384, 0.656] | 0.374 [0.262, 0.474] | 0.537 [0.404, 0.658] | 23.45 [21.03, 25.84] |
+| clip_shorter_than_10s | 199 | 0.321 [0.180, 0.444] | 0.218 [0.122, 0.308] | 0.360 [0.230, 0.473] | 23.74 [22.03, 25.58] |
+
+## Interval, speed and cost (Tier 0)
+
+* 90% split conformal interval: plus or minus 39.7 rank points, calibrated on val; coverage on test 91.3%.
+* Model step latency (features and predict, one video, CPU): p50 0.25 ms, p95 0.36 ms. Perception time is measured separately (`evals/results/perception_timings.md`).
+* Cost per video: Rs 0.00 (no API calls).
+
+## What drives Tier 0 (mean absolute TreeSHAP on test)
+
+* `leading_silence_s`: 2.57
+* `mean_text_contrast_5s`: 2.25
+* `mean_dbfs`: 1.97
+* `text_safe_zone_frac`: 1.97
+* `max_face_area_5s`: 1.81
+* `peak_dbfs`: 1.75
+* `brightness_mean_5s`: 1.36
+* `t_first_word`: 1.34
+* `duration_s`: 0.96
+* `t_first_cut`: 0.76
+
+## Protocol differences from published SnapUGC results
+
+* Published results (VQualA 2025 EVQA-SnapUGC, arXiv 2508.02516) use the official split and the full set. Ours is a 2,010-clip subset of the links still alive (32%), split by a hash of the id, first 10 s only. Numbers are not directly comparable.

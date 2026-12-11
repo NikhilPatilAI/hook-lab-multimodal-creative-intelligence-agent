@@ -21,7 +21,7 @@ from hooklab_core.db.engine import make_engine
 from hooklab_core.db.migrate import upgrade
 from hooklab_core.ratelimit import Limit, hit
 from hooklab_core.retrieval.examples import library_lookup
-from hooklab_core.scoring import NoModelScorer
+from hooklab_core.scoring import load_scorer
 from hooklab_core.storage import LocalStorage
 from hooklab_mcp.server import ApiKeyVerifier, build_server, token_key
 
@@ -34,7 +34,7 @@ def create_app(settings: Settings) -> object:
         upgrade(engine)
     source = PgReportSource(engine, LocalStorage(settings.storage_dir))
     audit = PgAudit(engine)
-    scorer = NoModelScorer()  # TODO(blocked on M3): the trained scorer replaces this.
+    scorer = load_scorer(settings)
     library = library_lookup(settings, engine)
 
     def make_gateway(workspace_id: uuid.UUID) -> ToolGateway:

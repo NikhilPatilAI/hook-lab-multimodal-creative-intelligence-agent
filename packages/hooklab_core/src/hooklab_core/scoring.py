@@ -1,23 +1,35 @@
 """The scoring client: the only place a Hook Score can come from.
 
 Scores are produced by trained, evaluated models (core rule: measurement is separated from
-generation). Until M3 trains Tier 0 and Tier 1, ``NoModelScorer`` reports the score as
-unavailable and says why; the product never shows a number no model produced.
+generation). :func:`load_scorer` picks the best trained model on disk (Tier 0 today); without
+one, ``NoModelScorer`` reports the score as unavailable and says why. The product never shows a
+number no model produced.
 """
 
 from __future__ import annotations
 
-from typing import Literal, Protocol, Self
+import logging
+from typing import TYPE_CHECKING, Literal, Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from hooklab_core.perception.schema import Timeline
 
+if TYPE_CHECKING:
+    from hooklab_core.config import Settings
+
+log = logging.getLogger(__name__)
+
 Percent = float
 
 
 class ScoreResult(BaseModel):
-    """Predicted share of viewers still watching at 5 s, on a 0 to 100 scale."""
+    """A model's score on a 0 to 100 scale with its 90% interval.
+
+    ``hold_rate_5s`` is a predicted share of viewers still watching at 5 s (a model trained on raw
+    retention). ``percentile`` is a predicted rank among the training videos; SnapUGC models fill
+    only this, because their label is rank-normalised (ADR 0010).
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -54,13 +66,14 @@ class Scorer(Protocol):
 
 
 NO_MODEL_REASON = (
-    "No trained model yet. Hook Lab only shows scores from models trained and evaluated on real "
-    "retention labels, and the training data (SnapUGC) is waiting on a licence check."
+    "No trained score model is installed on this server. Hook Lab only shows scores from models "
+    "trained and evaluated on real outcome labels, so there is no number (run make eval to train "
+    "Tier 0)."
 )
 
 
 class NoModelScorer:
-    """TODO(blocked): M3 trains Tier 0 and Tier 1 once the SnapUGC terms are verified."""
+    """The fallback when no trained model can be loaded: says so instead of guessing."""
 
     name = "none"
 
@@ -68,3 +81,22 @@ class NoModelScorer:
         return ScoreResult(
             status="unavailable", tier=None, model_version=None, reason=NO_MODEL_REASON
         )
+
+
+def load_scorer(settings: Settings) -> Scorer:
+    """The best trained scorer available, or :class:`NoModelScorer`. A missing or broken model
+    degrades the score to unavailable; it never stops the API, worker or MCP server."""
+    try:
+        from hooklab_core.modeling.tier0 import load_tier0  # needs the ``model`` extra
+
+        tier0 = load_tier0(settings.tier0_model_dir)
+    except Exception as exc:  # missing extra, unreadable or mismatched model files
+        log.warning(
+            "Tier 0 model not loaded (%s: %s); scores are unavailable", type(exc).__name__, exc
+        )
+        return NoModelScorer()
+    if tier0 is None:
+        log.info("no Tier 0 model under %s; scores are unavailable", settings.tier0_model_dir)
+        return NoModelScorer()
+    log.info("scoring with %s", tier0.version)
+    return tier0

@@ -74,6 +74,11 @@ class Settings(BaseSettings):
     auto_migrate: bool = Field(
         default=True, description="Run database migrations when the API or a worker starts."
     )
+    # Trained scoring models (M3), written by ``make eval``; never committed.
+    tier0_model_dir: Path = Field(
+        default=Path("data/models/tier0"),
+        description="Tier 0 models: LATEST names the version folder to load.",
+    )
     token_ttl_days: int = Field(default=30, ge=1, le=365)
     job_max_attempts: int = Field(default=3, ge=1, le=10)
     job_backoff_base_s: float = Field(default=10.0, gt=0.0)

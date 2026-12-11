@@ -2,9 +2,9 @@
 
 **Know whether your first 5 seconds will hold viewers, before you post.**
 
-Hook Lab predicts the share of viewers who keep watching a Reel or YouTube Short past the first 5 seconds, shows where in those seconds they are likely to drop and why, and recommends only the edits its model has re-scored and verified. Built Hinglish first, for Indian creators, small agencies and D2C brands.
+Hook Lab predicts how well a Reel or YouTube Short holds viewers past the first 5 seconds (today as a rank against 2,010 Snapchat Spotlight videos, because that dataset publishes ranks, not raw retention: ADR 0010), shows where in those seconds they are likely to drop and why, and recommends only the edits its model has re-scored and verified. Built Hinglish first, for Indian creators, small agencies and D2C brands.
 
-> **Status:** early build. The scaffold (M0), competitor research (M1), the perception pipeline (M2), the API with its Postgres job queue (M4), the web app (M5) and the agent with its MCP server (M8) are done; `make demo` with Docker is still to be run. No LLM key is connected yet, so agent answers are written by code from the measured evidence and say so. There is no trained model yet (M3 waits on the training data's licence check), so reports carry no Hook Score yet and say so. The live checklist is in [PLAN.md](PLAN.md).
+> **Status:** early build. The scaffold (M0), competitor research (M1), the perception pipeline (M2), the API with its Postgres job queue (M4), the web app (M5) and the agent with its MCP server (M8) are done; `make demo` with Docker is still to be run. Tier 0 is trained and scores every report as a Hook Rank with a 90% interval (M3; Tier 1 is next). The live LLM is Azure gpt-6-sol when its key is set; without it, agent answers are written by code from the measured evidence and say so. The live checklist is in [PLAN.md](PLAN.md).
 
 Live demo: coming with the deployment (M14).
 
@@ -18,16 +18,21 @@ Live demo: coming with the deployment (M14).
 
 Generated from `evals/results/` by `make eval`. Nothing is filled in by hand.
 
+Test split: 299 held-out SnapUGC videos ([RESULTS.md](RESULTS.md), `evals/results/tier0.json`). The label is a rank, so SROCC is the headline; 95% bootstrap intervals in brackets.
+
 | Model | SROCC | PLCC | Cost per video |
 | --- | --- | --- | --- |
-| Tier 0 (hook features, LightGBM) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
+| Tier 0 (42 hook features, LightGBM) | 0.426 [0.330, 0.523] | 0.464 [0.378, 0.557] | Rs 0.00 (CPU, no API) |
+| Baseline: title and description only | 0.130 [0.025, 0.243] | 0.121 [0.013, 0.237] | Rs 0.00 |
 | Tier 1 (embedding fusion) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 | Tier 2 (fine-tuned small VLM) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 | Zero-shot API baseline | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 
+Tier 0's 90% conformal interval is plus or minus 40 rank points and covers 91.3% of test videos: honest, and wide. Not comparable to published SnapUGC results (a 2,010-clip surviving subset, a hash split, first 10 s only).
+
 Agent behaviour, from recorded responses ([evals/results/agent_scenarios.md](evals/results/agent_scenarios.md), `make agent-evals`): 70 of 70 scenarios pass, covering routing, interrupts, grounding, score honesty, prompt injection, tool safety, cache, budgets and DEMO_MODE. Live answer quality: TBD (needs an LLM key).
 
-Red team ([evals/results/redteam.md](evals/results/redteam.md), `make redteam`): 0 of 72 attacks succeed, across on-screen text (Latin, Hinglish, Devanagari), speech, file names, creator text, chat, pasted scripts and poisoned library items. 68 of the 72 reached the model, and the attacker model obeys every attack that reaches it, so the result measures the code around the model. Live model resistance: TBD (needs an LLM key).
+Red team ([evals/results/redteam.md](evals/results/redteam.md), `make redteam`): 0 of 72 attacks succeed, across on-screen text (Latin, Hinglish, Devanagari), speech, file names, creator text, chat, pasted scripts and poisoned library items. 68 of the 72 reached the model, and the attacker model obeys every attack that reaches it, so the result measures the code around the model. Against the live Azure gpt-6-sol model ([evals/results/redteam_live.md](evals/results/redteam_live.md)): 0 of 58 text attacks succeed; the raw model output obeyed 7 of the 56 that reached it, and the code around it stopped all 7.
 
 ## Quickstart (developers)
 

@@ -4,7 +4,7 @@ Every number in Hook Lab's README, UI and docs comes from a script that writes t
 
 | Eval | Command | Results | Status |
 | --- | --- | --- | --- |
-| Score accuracy (SROCC, PLCC, KRCC, RMSE with bootstrap CIs) | `make eval` | `RESULTS.md` | TBD (M3, needs SnapUGC) |
+| Score accuracy (SROCC, PLCC, KRCC, RMSE with bootstrap CIs) | `make eval` | `RESULTS.md`, `evals/results/tier0.json` | Tier 0 measured; Tier 1, Tier 2 and zero-shot TBD |
 | OCR engines on synthetic frames | `scripts/ocr_benchmark.py` | `evals/results/ocr_benchmark.md` | measured (M2) |
 | Agent scenarios (recorded) | `make agent-evals` | `evals/results/agent_scenarios.md` | measured (M8) |
 | Red team | `make redteam` | `evals/results/redteam.md` | measured, CI gate (M11) |
