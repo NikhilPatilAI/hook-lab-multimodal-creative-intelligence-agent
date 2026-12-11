@@ -26,8 +26,72 @@ def _row(name: str, t: dict[str, Any] | None) -> str:
     )
 
 
-def render_results(tier0: dict[str, Any] | None) -> str:
+def _tier1_section(t1: dict[str, Any]) -> list[str]:
+    conf, lat, ood = t1["conformal"], t1["latency_ms"], t1["ood"]
+    rows = t1["rows"]
+    lines = [
+        "## Tier 1: embedding fusion, stacked with Tier 0",
+        "",
+        f"Model `{t1['model_version']}` stacked on `{t1['stacked_with']}`, measured "
+        f"{t1['measured_at']}. Rows: train {rows['train']}, val {rows['val']}, test "
+        f"{rows['test']}; {t1['missing_embeddings']} clips without embeddings. "
+        f"{t1['members']} seeds averaged, hidden size {t1['config']['hidden']}, ranking loss "
+        f"weight {t1['config']['rank_weight']}. Stack weight on Tier 1: "
+        f"{t1['blend_weight_tier1']:.2f}, chosen on val.",
+        "",
+        "### What each modality adds (test, Tier 1 alone, modality masked at inference)",
+        "",
+        "| Modality | Present in test | SROCC without it | SROCC with it alone "
+        "| Mean change when removed (rank points) |",
+        "|---|---|---|---|---|",
+    ]
+    for name, a in t1["modality_ablation_tier1"].items():
+        alone = f"{a['srocc_alone']:.3f}" if a.get("srocc_alone") is not None else "n/a"
+        change = (
+            f"{a['mean_abs_change_when_removed']:.1f}"
+            if a.get("mean_abs_change_when_removed") is not None
+            else "n/a"
+        )
+        lines.append(
+            f"| {name} | {a['present_in_test']} | {a['srocc_without']:.3f} | {alone} | {change} |"
+        )
+    lines += ["", "### Slices (Tier 0 + Tier 1)", "", "| Slice | n | SROCC | KRCC | PLCC | RMSE |"]
+    lines.append("|---|---|---|---|---|---|")
+    lines += _slices(t1.get("slices_stacked", {}))
+    lines += [
+        "",
+        "### Interval, out of distribution, speed and cost (Tier 0 + Tier 1)",
+        "",
+        f"* 90% split conformal interval: plus or minus {conf['stacked_halfwidth']:.1f} rank "
+        f"points, calibrated on val; coverage on test {conf['stacked_test_coverage']:.1%} "
+        f"(Tier 1 alone: plus or minus {conf['tier1_halfwidth']:.1f}, "
+        f"{conf['tier1_test_coverage']:.1%}).",
+        f"* Out of distribution: kNN cosine distance in SigLIP 2 space above "
+        f"{ood['threshold']:.3f} ({ood['threshold_rule']}); "
+        f"{ood['test_flagged_share']:.1%} of test videos flagged.",
+        f"* Embeddings stage (frames, audio, text, one video, laptop CPU, "
+        f"{lat['embeddings_clips']} clips): p50 {lat['embeddings_stage_p50']:.0f} ms, "
+        f"p95 {lat['embeddings_stage_p95']:.0f} ms. Fusion step: p50 "
+        f"{lat['fusion_step_p50']:.2f} ms, p95 {lat['fusion_step_p95']:.2f} ms.",
+        f"* Cost per video: Rs {t1['cost_inr_per_video']:.2f} (no API calls).",
+        "",
+    ]
+    return lines
+
+
+def _slices(slices: dict[str, Any]) -> list[str]:
+    out = []
+    for name, s in slices.items():
+        if "srocc" in s:
+            out.append(_row(name, s))
+        else:
+            out.append(f"| {name} | {s['n']} | too few to score (under 30) | | | |")
+    return out
+
+
+def render_results(tier0: dict[str, Any] | None, tier1: dict[str, Any] | None = None) -> str:
     tiers = (tier0 or {}).get("tiers", {})
+    tiers1 = (tier1 or {}).get("tiers", {})
     lines = [
         "# Results",
         "",
@@ -44,7 +108,8 @@ def render_results(tier0: dict[str, Any] | None) -> str:
         _row("Tier 0: LightGBM on 42 hook features", tiers.get("tier0_lightgbm")),
         _row("Baseline: metadata only (title, description)", tiers.get("baseline_metadata_only")),
         _row("Baseline: training median", tiers.get("baseline_train_median")),
-        _row("Tier 1: embedding fusion", tiers.get("tier1")),
+        _row("Tier 1: embedding fusion", tiers1.get("tier1_fusion")),
+        _row("Tier 0 + Tier 1, stacked (served)", tiers1.get("stacked_tier0_tier1")),
         _row("Tier 2: fine-tuned VLM", tiers.get("tier2")),
         _row("Zero-shot API baseline", tiers.get("zero_shot")),
         "",
@@ -65,11 +130,7 @@ def render_results(tier0: dict[str, Any] | None) -> str:
         "| Slice | n | SROCC | KRCC | PLCC | RMSE |",
         "|---|---|---|---|---|---|",
     ]
-    for name, s in tier0.get("slices", {}).items():
-        if "srocc" in s:
-            lines.append(_row(name, s))
-        else:
-            lines.append(f"| {name} | {s['n']} | too few to score (under 30) | | | |")
+    lines += _slices(tier0.get("slices", {}))
     conf = tier0["conformal"]
     lat = tier0["latency_ms_model_step"]
     lines += [
@@ -87,8 +148,10 @@ def render_results(tier0: dict[str, Any] | None) -> str:
         "",
     ]
     lines += [f"* `{name}`: {value:.2f}" for name, value in tier0["shap_mean_abs_top10"]]
+    lines.append("")
+    if tier1 is not None:
+        lines += _tier1_section(tier1)
     lines += [
-        "",
         "## Protocol differences from published SnapUGC results",
         "",
         "* Published results (VQualA 2025 EVQA-SnapUGC, arXiv 2508.02516) use the official "

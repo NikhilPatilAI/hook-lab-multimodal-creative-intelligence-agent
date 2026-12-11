@@ -68,3 +68,78 @@ def test_without_any_eval_everything_is_tbd() -> None:
 def test_the_score_is_described_as_a_rank() -> None:
     assert "rank" in render_results(_tier0()).lower()
     assert "% of viewers" not in render_results(_tier0())
+
+
+def _tier1() -> dict[str, Any]:
+    t0 = _tier0()["tiers"]["tier0_lightgbm"]
+    return {
+        "measured_at": "2026-12-11T23:00:00+00:00",
+        "model_version": "tier1-20261211-feedbeef",
+        "stacked_with": "tier0-20261211-abcd1234",
+        "rows": {"train": 1400, "val": 310, "test": 299},
+        "missing_embeddings": 2,
+        "config": {"hidden": 64, "rank_weight": 0.05},
+        "members": 5,
+        "blend_weight_tier1": 0.6,
+        "tiers": {
+            "tier1_fusion": {**t0, "srocc": _metric(0.4567)},
+            "stacked_tier0_tier1": {**t0, "srocc": _metric(0.4891)},
+            "tier0_same_rows": t0,
+        },
+        "modality_ablation_tier1": {
+            "visual": {
+                "present_in_test": 299,
+                "srocc_without": 0.31,
+                "srocc_alone": 0.38,
+                "mean_abs_change_when_removed": 6.5,
+            },
+            "audio": {
+                "present_in_test": 280,
+                "srocc_without": 0.44,
+                "srocc_alone": None,
+                "mean_abs_change_when_removed": 2.1,
+            },
+            "text": {
+                "present_in_test": 150,
+                "srocc_without": 0.45,
+                "srocc_alone": None,
+                "mean_abs_change_when_removed": None,
+            },
+        },
+        "slices_stacked": {"has_speech": t0, "no_speech": {"n": 12}},
+        "conformal": {
+            "stacked_halfwidth": 37.5,
+            "stacked_test_coverage": 0.913,
+            "tier1_halfwidth": 39.0,
+            "tier1_test_coverage": 0.9,
+        },
+        "ood": {"threshold": 0.31, "threshold_rule": "99% quantile", "test_flagged_share": 0.013},
+        "latency_ms": {
+            "fusion_step_p50": 0.9,
+            "fusion_step_p95": 1.3,
+            "embeddings_stage_p50": 3400.0,
+            "embeddings_stage_p95": 4100.0,
+            "embeddings_clips": 20,
+        },
+        "cost_inr_per_video": 0.0,
+    }
+
+
+def test_tier1_rows_and_section_come_from_tier1_json() -> None:
+    md = render_results(_tier0(), _tier1())
+    fusion = next(x for x in md.splitlines() if x.startswith("| Tier 1: embedding fusion"))
+    stacked = next(x for x in md.splitlines() if x.startswith("| Tier 0 + Tier 1"))
+    assert "0.457 [0.407, 0.507]" in fusion
+    assert "0.489 [0.439, 0.539]" in stacked
+    assert "tier1-20261211-feedbeef" in md
+    assert "91.3%" in md  # stacked coverage
+    assert "37.5" in md
+    assert "| audio | 280 | 0.440 |" in md
+    assert "3400 ms" in md
+
+
+def test_tier2_and_zero_shot_stay_tbd_when_tier1_has_run() -> None:
+    md = render_results(_tier0(), _tier1())
+    for row in ("Tier 2", "Zero-shot API"):
+        line = next(x for x in md.splitlines() if x.startswith(f"| {row}"))
+        assert "TBD (run make eval)" in line

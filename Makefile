@@ -87,10 +87,13 @@ data: ## Download a SnapUGC subset: make data N=2000 (M3)
 	@$(RUN) python scripts/milestone_gate.py M3 data
 
 train-tier0: ## Train the interpretable LightGBM tier (M3)
-	@$(RUN) python scripts/milestone_gate.py M3 train-tier0
+	$(RUN) python ml/train/tier0.py
 
-train-tier1: ## Train the multimodal embedding fusion tier (M3)
-	@$(RUN) python scripts/milestone_gate.py M3 train-tier1
+embed: ## Cache Tier 1 embeddings of the SnapUGC clips (hours on a laptop CPU; resumable)
+	$(RUN) python ml/data/embed.py
+
+train-tier1: ## Train Tier 1 fusion on the embedding cache and stack it on Tier 0 (needs torch)
+	uv run --group train python ml/train/tier1.py && $(RUN) python ml/eval/results.py
 
 train-tier2: ## Fine-tune the small VLM tier on a GPU (M6)
 	@$(RUN) python scripts/milestone_gate.py M6 train-tier2

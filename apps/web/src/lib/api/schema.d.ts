@@ -586,6 +586,25 @@ export interface components {
             summary: string;
         };
         /**
+         * EmbeddingSet
+         * @description Tier 1 inputs for the first 5 s, stored compactly: base64 little-endian float16.
+         *
+         *     Kept with the timeline so a report can be re-scored without decoding the video again.
+         *     ``audio`` is ``None`` without an audio track, ``text`` without speech or on-screen text.
+         */
+        EmbeddingSet: {
+            /** Audio */
+            audio: string | null;
+            /** Frames */
+            frames: number;
+            /** Text */
+            text: string | null;
+            /** Version */
+            version: string;
+            /** Visual */
+            visual: string;
+        };
+        /**
          * Evidence
          * @description A citable, timestamped fact. LLM explanations may only cite these ids.
          */
@@ -951,6 +970,7 @@ export interface components {
             audio: components["schemas"]["AudioResult"];
             /** Cuts */
             cuts: number[];
+            embeddings?: components["schemas"]["EmbeddingSet"] | null;
             /** Evidence */
             evidence: components["schemas"]["Evidence"][];
             /** Faces */

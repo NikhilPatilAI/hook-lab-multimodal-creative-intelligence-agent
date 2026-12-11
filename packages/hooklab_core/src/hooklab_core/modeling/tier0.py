@@ -11,11 +11,13 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Final
 
 import lightgbm as lgb
 import numpy as np
+from numpy.typing import NDArray
 
 from hooklab_core.modeling.features import FEATURE_NAMES, feature_vector
 from hooklab_core.perception.schema import Timeline
@@ -42,14 +44,22 @@ class Tier0Scorer:
         self._high = np.asarray(high, dtype=np.float64)
         self._booster = lgb.Booster(model_file=str(version_dir / "model.txt"))
 
+    def predict(self, timelines: Sequence[Timeline]) -> NDArray[np.float64]:
+        """Raw predictions on the 0 to 100 scale, for stacking with Tier 1."""
+        x = np.asarray([feature_vector(t) for t in timelines], dtype=np.float64)
+        return np.clip(np.asarray(self._booster.predict(x), dtype=np.float64), 0.0, 100.0)
+
+    def out_of_distribution(self, timeline: Timeline) -> bool:
+        x = np.asarray(feature_vector(timeline), dtype=np.float64)
+        measured = ~np.isnan(x)
+        outside = measured & ((x < self._low) | (x > self._high))
+        return bool(measured.any() and outside.sum() / measured.sum() > OOD_SHARE)
+
     def score(self, timeline: Timeline) -> ScoreResult:
-        x = np.asarray([feature_vector(timeline)], dtype=np.float64)
-        value = float(np.clip(self._booster.predict(x)[0], 0.0, 100.0))
+        value = float(self.predict([timeline])[0])
         half = self.halfwidth if math.isfinite(self.halfwidth) else 100.0
         interval = (max(0.0, value - half), min(100.0, value + half))
-        measured = ~np.isnan(x[0])
-        outside = measured & ((x[0] < self._low) | (x[0] > self._high))
-        ood = bool(measured.any() and outside.sum() / measured.sum() > OOD_SHARE)
+        ood = self.out_of_distribution(timeline)
         return ScoreResult(
             status="ok",
             tier=self.name,

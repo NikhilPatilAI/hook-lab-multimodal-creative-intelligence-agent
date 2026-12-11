@@ -168,6 +168,19 @@ class Evidence(_Model):
     detail: str
 
 
+class EmbeddingSet(_Model):
+    """Tier 1 inputs for the first 5 s, stored compactly: base64 little-endian float16.
+
+    Kept with the timeline so a report can be re-scored without decoding the video again.
+    ``audio`` is ``None`` without an audio track, ``text`` without speech or on-screen text."""
+
+    version: str
+    frames: int = Field(ge=1)
+    visual: str
+    audio: str | None
+    text: str | None
+
+
 class Timeline(_Model):
     schema_version: str = SCHEMA_VERSION
     video: VideoInfo
@@ -182,3 +195,4 @@ class Timeline(_Model):
     evidence: list[Evidence]
     stages: list[StageRun]
     warnings: list[str]
+    embeddings: EmbeddingSet | None = None

@@ -138,6 +138,9 @@ Every model file is fetched once into the cache (`HOOKLAB_CACHE_DIR`, default `%
 | --- | --- | --- | --- |
 | lightgbm | 4.7.0 | 2026-12-11 | `model` extra; TreeSHAP via `pred_contrib`, no `shap` package |
 | scipy | 1.18.1 | 2026-12-11 | `model` extra; Spearman, Pearson, Kendall |
+| SigLIP 2 vision tower, `onnx-community/siglip2-base-patch16-224-ONNX` | rev `dedd1e3`, `onnx/vision_model.onnx` (fp32, SHA-256 pinned) | 2026-12-11 | Apache-2.0, export of `google/siglip2-base-patch16-224`; Tier 1 frames |
+| Whisper-small encoder (`Systran/faster-whisper-small`, already pinned) | rev `536b066`, int8 | 2026-12-11 | Tier 1 audio embedding, 10 s window (ADR 0011) |
+| torch (CPU build, `download.pytorch.org/whl/cpu`) | 2.15.0+cpu | 2026-12-11 | `train` dependency group only; never in CI or app images |
 | Azure OpenAI deployment `gpt-6-sol` | model version 2026-09-22, API 2024-10-21 | 2026-12-10 | eastus2, $2 in and $10 out per 1M tokens (Azure retail prices API) |
 | astral-sh/setup-uv | v10.4.2 | 2026-12-10 | CI; no floating `v10` tag exists |
 | Docker Engine (WSL Ubuntu, apt) | 29.1.3, Compose 2.40.3 | 2026-12-10 | local `make demo` |

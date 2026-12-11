@@ -1,0 +1,18 @@
+{
+  "measured_at": "2026-12-11T08:01:41+00:00",
+  "clips": 20,
+  "machine": "laptop CPU (4 physical cores), default threads; measured while the embedding cache job ran on the same CPU, so times are slower than on an idle machine and only the ratios are meaningful",
+  "siglip2_vision": {
+    "fp32_ms_per_clip_p50": 6193.910049999431,
+    "int8_ms_per_clip_p50": 4237.5420499997745,
+    "int8_vs_fp32_cosine_mean": 0.7349621057510376,
+    "int8_vs_fp32_cosine_min": 0.5210643410682678
+  },
+  "whisper_small_encoder": {
+    "clips_with_audio": 20,
+    "window10_vs_window30_cosine_mean": 0.98338842689991,
+    "window10_vs_window30_cosine_min": 0.9703900218009949,
+    "window10_ms_p50": 1809.230849999949,
+    "window30_ms_p50": 5872.85380000003
+  }
+}

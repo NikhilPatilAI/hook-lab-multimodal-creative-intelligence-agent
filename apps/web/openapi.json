@@ -551,6 +551,56 @@
         "title": "Diagnosis",
         "type": "object"
       },
+      "EmbeddingSet": {
+        "additionalProperties": false,
+        "description": "Tier 1 inputs for the first 5 s, stored compactly: base64 little-endian float16.\n\nKept with the timeline so a report can be re-scored without decoding the video again.\n``audio`` is ``None`` without an audio track, ``text`` without speech or on-screen text.",
+        "properties": {
+          "audio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio"
+          },
+          "frames": {
+            "minimum": 1.0,
+            "title": "Frames",
+            "type": "integer"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "visual": {
+            "title": "Visual",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "frames",
+          "visual",
+          "audio",
+          "text"
+        ],
+        "title": "EmbeddingSet",
+        "type": "object"
+      },
       "Evidence": {
         "additionalProperties": false,
         "description": "A citable, timestamped fact. LLM explanations may only cite these ids.",
@@ -1413,6 +1463,16 @@
             },
             "title": "Cuts",
             "type": "array"
+          },
+          "embeddings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddingSet"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "evidence": {
             "items": {

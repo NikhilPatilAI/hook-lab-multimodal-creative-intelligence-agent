@@ -1,7 +1,8 @@
 """The scoring client: the only place a Hook Score can come from.
 
 Scores are produced by trained, evaluated models (core rule: measurement is separated from
-generation). :func:`load_scorer` picks the best trained model on disk (Tier 0 today); without
+generation). :func:`load_scorer` picks the best trained model on disk (Tier 1 stacked on Tier 0,
+else Tier 0); without
 one, ``NoModelScorer`` reports the score as unavailable and says why. The product never shows a
 number no model produced.
 """
@@ -98,5 +99,15 @@ def load_scorer(settings: Settings) -> Scorer:
     if tier0 is None:
         log.info("no Tier 0 model under %s; scores are unavailable", settings.tier0_model_dir)
         return NoModelScorer()
+    try:
+        from hooklab_core.modeling.tier1 import load_tier1
+
+        tier1 = load_tier1(settings.tier1_model_dir, settings.tier0_model_dir)
+    except Exception as exc:  # unreadable, mismatched or stacked on another Tier 0
+        log.warning("Tier 1 model not loaded (%s: %s); using Tier 0", type(exc).__name__, exc)
+        tier1 = None
+    if tier1 is not None:
+        log.info("scoring with %s stacked on %s", tier1.version, tier0.version)
+        return tier1
     log.info("scoring with %s", tier0.version)
     return tier0

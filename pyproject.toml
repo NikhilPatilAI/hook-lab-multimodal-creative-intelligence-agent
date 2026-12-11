@@ -25,6 +25,9 @@ dev = [
     "pytest-timeout>=2.4",
     "ruff>=0.17.6",
 ]
+# Training only (Tier 1 fusion, ml/train/tier1.py): never installed in CI or the app images.
+# Serving runs the trained weights in NumPy. Run with: uv run --group train python ml/train/tier1.py
+train = ["torch>=2.15.0"]
 
 [tool.uv]
 package = false
@@ -38,6 +41,13 @@ hooklab-core = { workspace = true }
 hooklab-api = { workspace = true }
 hooklab-worker = { workspace = true }
 hooklab-mcp = { workspace = true }
+torch = [{ index = "pytorch-cpu" }]
+
+# CPU builds of PyTorch: the PyPI Linux wheel pulls about 3 GB of CUDA libraries.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 # Ruff: lint and format for every Python file in the repo.
 [tool.ruff]
@@ -85,7 +95,7 @@ plugins = ["pydantic.mypy"]
 
 # faster-whisper ships no type information; its two calls are wrapped and typed in asr.py.
 [[tool.mypy.overrides]]
-module = ["faster_whisper", "faster_whisper.*", "onnxruntime", "onnxruntime.*", "scipy", "scipy.*"]
+module = ["faster_whisper", "faster_whisper.*", "ctranslate2", "onnxruntime", "onnxruntime.*", "scipy", "scipy.*"]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]

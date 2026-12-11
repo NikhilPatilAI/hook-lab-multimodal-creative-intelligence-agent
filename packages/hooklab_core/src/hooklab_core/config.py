@@ -79,6 +79,11 @@ class Settings(BaseSettings):
         default=Path("data/models/tier0"),
         description="Tier 0 models: LATEST names the version folder to load.",
     )
+    tier1_model_dir: Path = Field(
+        default=Path("data/models/tier1"),
+        description="Tier 1 fusion models, stacked on Tier 0; when present, perception also "
+        "computes the embeddings Tier 1 needs.",
+    )
     token_ttl_days: int = Field(default=30, ge=1, le=365)
     job_max_attempts: int = Field(default=3, ge=1, le=10)
     job_backoff_base_s: float = Field(default=10.0, gt=0.0)

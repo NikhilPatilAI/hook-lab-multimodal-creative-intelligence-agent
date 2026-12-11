@@ -12,6 +12,7 @@ The SnapUGC label is rank-normalised by its authors, so every score here is a **
 | Baseline: metadata only (title, description) | 299 | 0.130 [0.025, 0.243] | 0.091 [0.016, 0.174] | 0.121 [0.013, 0.237] | 26.46 [25.10, 28.02] |
 | Baseline: training median | 299 | n/a (constant) | n/a | n/a | 26.71 |
 | Tier 1: embedding fusion | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
+| Tier 0 + Tier 1, stacked (served) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 | Tier 2: fine-tuned VLM | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 | Zero-shot API baseline | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
 

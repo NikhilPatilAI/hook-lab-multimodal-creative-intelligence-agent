@@ -68,6 +68,23 @@ E5_TOKENIZER: Final = HfFile(
     sha256="0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
 )
 
+# SigLIP 2 base/16 at 224 px (Apache-2.0), vision tower only: the ONNX export in
+# onnx-community/siglip2-base-patch16-224-ONNX of google/siglip2-base-patch16-224, checked
+# 2026-12-11. 768-dimension pooled image embeddings for Tier 1.
+SIGLIP2_REVISION: Final = "dedd1e35000301332db9d8d769b3c0f9d5af72ad"
+SIGLIP2_VISION: Final = HfFile(
+    repo="onnx-community/siglip2-base-patch16-224-ONNX",
+    revision=SIGLIP2_REVISION,
+    filename="onnx/vision_model.onnx",
+    sha256="c0573e3f4140c3a7c4e9cc5912bd6b26a033b46a6a8e8af26cbea262b163bcad",
+)
+SIGLIP2_VISION_INT8: Final = HfFile(
+    repo="onnx-community/siglip2-base-patch16-224-ONNX",
+    revision=SIGLIP2_REVISION,
+    filename="onnx/vision_model_quantized.onnx",
+    sha256="5f2b401c1a4fc095702a5d45348e17ad46c4f87064085365b43c6e8eaa5c0070",
+)
+
 # Piper voice for synthetic fixtures only: LibriTTS-R (CC BY 4.0), rhasspy/piper-voices.
 PIPER_VOICE: Final = HfFile(
     repo="rhasspy/piper-voices",

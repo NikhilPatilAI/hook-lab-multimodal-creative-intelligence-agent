@@ -28,6 +28,7 @@ from hooklab_core.config import Settings, get_settings
 from hooklab_core.media.normalize import VERSION as NORMALIZE_VERSION
 from hooklab_core.media.normalize import normalize
 from hooklab_core.media.validate import validate_upload
+from hooklab_core.modeling.embeddings import ClipEmbedder, SiglipVision, WhisperEncoderAudio
 from hooklab_core.perception import audio as audio_stage
 from hooklab_core.perception import keyframes as keyframe_stage
 from hooklab_core.perception import visual as visual_stage
@@ -37,6 +38,7 @@ from hooklab_core.perception.faces import FaceEngine, YuNetFaces
 from hooklab_core.perception.ocr import OcrEngine, RapidOcrEngine
 from hooklab_core.perception.schema import (
     AudioResult,
+    EmbeddingSet,
     KeyframeResult,
     StageRun,
     Timeline,
@@ -44,6 +46,7 @@ from hooklab_core.perception.schema import (
     VideoInfo,
     VisualResult,
 )
+from hooklab_core.retrieval.embed import LazyEmbedder
 
 M = TypeVar("M", bound=BaseModel)
 Progress = Callable[[str, str], None]
@@ -61,6 +64,8 @@ class Engines:
     ocr: OcrEngine | None
     faces: FaceEngine | None
     notes: list[str] = field(default_factory=list)
+    # Tier 1 inputs; built only when a Tier 1 model is installed, so nothing else pays for it.
+    embedder: ClipEmbedder | None = None
 
 
 def _installed(module: str) -> bool:
@@ -104,7 +109,40 @@ def build_engines(settings: Settings) -> Engines:
     faces: FaceEngine | None = (
         YuNetFaces(cache, allow_download=download) if settings.face_engine == "yunet" else None
     )
-    return Engines(asr=asr, ocr=ocr, faces=faces, notes=notes)
+    return Engines(
+        asr=asr, ocr=ocr, faces=faces, notes=notes, embedder=_build_embedder(settings, asr)
+    )
+
+
+def _build_embedder(settings: Settings, asr: AsrEngine | None) -> ClipEmbedder | None:
+    """The Tier 1 embedder when a Tier 1 model is installed and its runtimes are present."""
+    if not (settings.tier1_model_dir / "LATEST").exists():
+        return None
+    if not (_installed("onnxruntime") and _installed("faster_whisper")):
+        return None
+    # The audio embedding must come from the encoder Tier 1 was trained with: Whisper small, int8.
+    whisper = (
+        asr
+        if isinstance(asr, FasterWhisperEngine)
+        and asr.model_size == "small"
+        and asr.compute_type == "int8"
+        else FasterWhisperEngine(
+            "small",
+            cache_dir=settings.cache_dir,
+            compute_type="int8",
+            cpu_threads=settings.cpu_threads,
+            allow_download=settings.allow_model_downloads,
+        )
+    )
+    return ClipEmbedder(
+        vision=SiglipVision(
+            settings.cache_dir,
+            allow_download=settings.allow_model_downloads,
+            threads=settings.cpu_threads,
+        ),
+        audio=WhisperEncoderAudio(whisper._load),
+        text=LazyEmbedder(settings),
+    )
 
 
 def file_sha256(path: Path) -> str:
@@ -342,8 +380,16 @@ def perceive(
             keyframe_result = keyframe_future.result()
             transcript_result = asr_future.result()
 
-    order = {"validate": 0, "normalize": 1, "visual": 2, "audio": 3, "keyframes": 4, "asr": 5}
-    return build_timeline(
+    order = {
+        "validate": 0,
+        "normalize": 1,
+        "visual": 2,
+        "audio": 3,
+        "keyframes": 4,
+        "asr": 5,
+        "embeddings": 6,
+    }
+    timeline = build_timeline(
         video=video,
         visual=visual_result,
         keyframes=keyframe_result,
@@ -351,4 +397,33 @@ def perceive(
         transcript=transcript_result,
         stages=sorted(run.runs, key=lambda s: order.get(s.name, 99)),
         warnings=warnings,
+    )
+    embedder = engines.embedder
+    if embedder is None:
+        return timeline
+    embeddings = run.cached("embeddings", embedder.name, embedder.version, EmbeddingSet)
+    if embeddings is None:
+        start = time.perf_counter()
+        try:
+            clip = embedder.embed(path, family, timeline, timeout_s=settings.stage_timeout_s)
+        except Exception as exc:  # Tier 1 inputs are optional: Tier 0 still scores the video
+            run.record(
+                "embeddings",
+                embedder.name,
+                embedder.version,
+                "degraded",
+                time.perf_counter() - start,
+                detail=f"{type(exc).__name__}: {exc}"[:300],
+            )
+            return timeline.model_copy(
+                update={"stages": sorted(run.runs, key=lambda s: order.get(s.name, 99))}
+            )
+        embeddings = clip.to_set()
+        run.store("embeddings", embedder.version, embeddings)
+        run.record("embeddings", embedder.name, embedder.version, "ok", time.perf_counter() - start)
+    return timeline.model_copy(
+        update={
+            "embeddings": embeddings,
+            "stages": sorted(run.runs, key=lambda s: order.get(s.name, 99)),
+        }
     )
