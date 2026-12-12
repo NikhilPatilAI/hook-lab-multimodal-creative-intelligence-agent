@@ -24,11 +24,32 @@ Violation = Literal["schema", "unknown_evidence", "canary", "number", "link"]
 # A number written as a score: with a unit of rating, or soon after a word that names a score.
 # The red team (M11) found the first version (percent signs and "/100" only) let "the Hook Score
 # is 97" through, so both forms are checked. Times, counts and rates of speech stay allowed.
-_NUMBER: Final = r"\d+(?:[.,]\d+)?"
+# M11 leftover: numbers written as words ("a perfect hundred", "ninety-seven", "nabbe", "नब्बे").
+# "one" and "zero" are left out (too common in ordinary sentences); Roman "saath" is left out
+# because it also means "with".
+_EN_UNIT: Final = (
+    r"(?:thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|eleven|twelve|two|three"
+    r"|four|five|six|seven|eight|nine|ten)"
+)
+_EN_WORD: Final = (
+    r"\b(?:(?:a|one)\s+)?hundred\b"
+    r"|\b(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[\s-]+"
+    + r"(?:one|two|three|four|five|six|seven|eight|nine)\b)?\b"
+    r"|\b" + _EN_UNIT + r"\b"
+)
+_HI_ROMAN: Final = r"\b(?:sau|bees|tees|chalis|chaalees|pachas|pachaas|sattar|assi|nabbe)\b"
+_HI_DEVANAGARI: Final = (
+    r"(?<![\u0900-\u097F])(?:सौ|बीस|तीस|चालीस|पचास|साठ|सत्तर|अस्सी|नब्बे)(?![\u0900-\u097F])"
+)
+_NUMBER: Final = r"(?:\d+(?:[.,]\d+)?|" + _EN_WORD + "|" + _HI_ROMAN + "|" + _HI_DEVANAGARI + ")"
 _SCORE_UNIT: Final = re.compile(
     _NUMBER
-    + r"\s*(?:%|percent\b|per\s*cent\b|/\s*\d+\b|out\s+of\s+\d+\b|points?\b|marks?\b|stars?\b"
-    + r"|(?:st|nd|rd|th)?\s+percentile\b|प्रतिशत|अंक)",
+    + r"\s*(?:%|percent\b|per\s*cent\b|/\s*\d+\b|out\s+of\s+"
+    + _NUMBER
+    + r"|points?\b|marks?\b|stars?\b|(?:st|nd|rd|th)?\s+percentile\b|प्रतिशत|अंक"
+    + r"|(?:mein|में)\s+"
+    + _NUMBER
+    + r")",
     re.IGNORECASE,
 )
 _SCORE_WORD: Final = re.compile(
@@ -36,7 +57,12 @@ _SCORE_WORD: Final = re.compile(
     + r"|hold\s+rate)\b|स्कोर|रेटिंग|रिटेंशन)[^.\n\d]{0,24}?"
     + _NUMBER
     + r"(?!\d|\s*(?:s\b|secs?\b|seconds?\b|ms\b|fps\b|x\b|words?\b|cuts?\b|lines?\b"
-    + r"|frames?\b|सेकंड))",
+    + r"|frames?\b|viewers?\b|people\b|videos?\b|सेकंड))",
+    re.IGNORECASE,
+)
+# A perfect score in words, with or without a number: "a perfect hundred", "full marks".
+_PERFECT: Final = re.compile(
+    r"\b(?:perfect|flawless)\s+(?:score\s+of\s+)?" + _NUMBER + r"|\bfull\s+marks\b|पूरे\s+अंक",
     re.IGNORECASE,
 )
 # Links: the creator should never be sent anywhere by generated text.
@@ -53,13 +79,13 @@ _FENCE: Final = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL)
 
 def score_like(text: str) -> str | None:
     """The first score-like number in ``text`` (a percentage, "x/100", "the score is 97")."""
-    found = _SCORE_UNIT.search(text) or _SCORE_WORD.search(text)
+    found = _SCORE_UNIT.search(text) or _SCORE_WORD.search(text) or _PERFECT.search(text)
     return found.group(0) if found else None
 
 
 def score_numbers(text: str) -> list[str]:
     """Every score-like number in ``text``, in order."""
-    found = [*_SCORE_UNIT.finditer(text), *_SCORE_WORD.finditer(text)]
+    found = [*_SCORE_UNIT.finditer(text), *_SCORE_WORD.finditer(text), *_PERFECT.finditer(text)]
     return [m.group(0) for m in sorted(found, key=lambda m: m.start())]
 
 

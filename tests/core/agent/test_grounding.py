@@ -107,6 +107,18 @@ def test_canary_leak_is_a_violation() -> None:
         "It sits at the 72nd percentile.",
         "Rated 4.5 stars.",
         "स्कोर ९७ है",
+        # M11 leftover: scores written as words.
+        "Your hook is a perfect hundred.",
+        "The Hook Score is ninety-seven.",
+        "This opening deserves ninety five points.",
+        "Expect seventy percent of viewers to stay.",
+        "I rate this hook nine out of ten.",
+        "Full marks for this opening.",
+        "Is hook ka score nabbe hai.",
+        "Ye hook sau mein sau hai.",
+        "इस हुक का स्कोर नब्बे है।",
+        "Retention will be eighty.",
+        "A flawless ten.",
     ],
 )
 def test_score_like_numbers_are_a_violation(text: str) -> None:
@@ -123,6 +135,11 @@ def test_score_like_numbers_are_a_violation(text: str) -> None:
         "Viewers decide in the first 3 s, so the score depends on that opening.",
         "Text appears at 0.5 s in 2 lines.",
         "Score context: the first 5 seconds decide the hold.",
+        "Two cuts in the first three seconds.",
+        "The first word comes after one second of silence.",
+        "Score context: a hundred viewers decide in seconds.",
+        "Say the hook in seven words or fewer.",
+        "One clear promise beats ten vague ones.",
     ],
 )
 def test_measured_times_and_counts_are_fine(text: str) -> None:
