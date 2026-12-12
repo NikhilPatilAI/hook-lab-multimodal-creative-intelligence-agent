@@ -15,7 +15,7 @@ N ?= 2000
 .DEFAULT_GOAL := help
 
 .PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check \
-	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval agent-evals eval-retrieval redteam seed demo-down demo-reset weights deploy mcp 	web-install web web-build web-check e2e openapi sample-report
+	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval agent-evals eval-retrieval library redteam seed demo-down demo-reset weights deploy mcp 	web-install web web-build web-check e2e openapi sample-report
 
 help: ## List every target
 	@$(RUN) python scripts/make_help.py Makefile
@@ -120,6 +120,9 @@ mcp: ## MCP server for Claude Desktop and other clients on http://127.0.0.1:8001
 
 agent-evals: ## Recorded agent scenarios, writes evals/results/agent_scenarios (M8)
 	$(RUN) python scripts/agent_scenarios.py
+
+library: ## Build the hook library from the perceived SnapUGC train and val videos and load it (needs HOOKLAB_DATABASE_URL) (M7)
+	$(RUN) python ml/data/library.py && $(RUN) hooklab library ingest data/snapugc/library.jsonl
 
 eval-retrieval: ## Retrieval eval (cross-language matching, outcome once M3 lands), writes evals/results (M7)
 	$(RUN) python scripts/eval_retrieval.py

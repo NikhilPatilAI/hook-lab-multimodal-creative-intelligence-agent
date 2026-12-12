@@ -9,7 +9,7 @@ Every number in Hook Lab's README, UI and docs comes from a script that writes t
 | OCR engines on synthetic frames | `scripts/ocr_benchmark.py` | `evals/results/ocr_benchmark.md` | measured (M2) |
 | Agent scenarios (recorded) | `make agent-evals` | `evals/results/agent_scenarios.md` | measured (M8) |
 | Red team | `make redteam` | `evals/results/redteam.md` | measured, CI gate (M11) |
-| Retrieval | `make eval-retrieval` | `evals/results/retrieval.md` | part 1 measured, part 2 TBD (M7) |
+| Retrieval | `make eval-retrieval` | `evals/results/retrieval.md` | both parts measured: 1,305 train and 291 val SnapUGC items; similar by search barely tracks similar by outcome (shipped config Spearman 0.068 [-0.058, 0.187], random neighbours -0.013), so examples are framed as shared features, not proof |
 
 ## Retrieval (M7)
 

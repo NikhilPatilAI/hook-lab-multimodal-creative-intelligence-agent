@@ -116,7 +116,8 @@ DoD: `make demo` on a fresh machine gives a working product end to end on CPU, a
 * [x] Report `examples` block (`report-2`), worker stage, web card, real `search_hook_library` tool for the agent and MCP
 * [x] Semantic cache scoped to the report and conversation (found while wiring the embedder: a similar question about another report would have reused an answer), embedder wired in
 * [x] Retrieval eval part 1, cross-language matching, measured (`make eval-retrieval`, `docs/EVALS.md`)
-* [ ] TODO(blocked: M3) Load the SnapUGC library; then "3 grounded examples on every report" and eval part 2 (similar by search versus similar by outcome) can run
+* [x] SnapUGC library loaded (2026-12-12, `make library`): 1,305 train and 291 val items from the perceived videos, text from the first 5 s with OCR below 0.8 confidence dropped (it was half-read fonts), test split never enters; all 5 fixture reports get 3 examples. Eval part 2 measured (`evals/results/retrieval.md`): similar by search barely means similar by outcome, shipped config 0.068 [-0.058, 0.187], equal-weight RRF 0.135 [0.024, 0.248], random -0.013; intervals overlap, so the shipped config stays (picking the best of six on one val set would be tuning to noise) and the card keeps saying "not proven causes".
+* [ ] Matching by look for reports with no text in the first 5 s (SigLIP vectors in the library); today those reports say examples need text
 * [ ] Romanize Devanagari library text at ingest: Hinglish queries against Hindi hooks are the measured weak spot (16.7% Recall@3)
 
 ### M8. MCP server and agent

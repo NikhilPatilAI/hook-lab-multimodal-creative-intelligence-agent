@@ -126,7 +126,8 @@ def find_examples(
                 return Examples(
                     status="unavailable",
                     reason="This video has no speech or on-screen text in its first 5 seconds, "
-                    "and matching by look alone needs the visual model, which is not trained yet.",
+                    "and the library is searched by words and meaning only (matching by look is "
+                    "not built yet).",
                 )
             result = hybrid_search(
                 conn,
