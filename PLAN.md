@@ -50,7 +50,7 @@ DoD: `make setup && make test && make lint` pass on a clean clone; CI is green.
 * [x] `docs/VERSIONS.md` with every pinned version and the date checked (Python table generated from `uv.lock`)
 * [x] Clean clone check: `make setup && make test && make lint` passed on a fresh clone (2026-12-09)
 * [x] Integration tests (pgvector nearest neighbour, SKIP LOCKED claims) passed against Postgres 16.15 with pgvector 0.6.0 in WSL
-* [ ] CI green on GitHub (blocked: needs the repo URL)
+* [x] CI green on GitHub: lint, types, 998 tests with 90.8% coverage, red team (run 49001285207, 2026-12-12)
 
 ### M1. Competitor research
 
