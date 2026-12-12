@@ -1,0 +1,69 @@
+{
+  "generated_at": "2026-12-12T12:02:11+00:00",
+  "source": "hook_library (SnapUGC; label is a rank among Spotlight videos, ADR 0010)",
+  "unit": "rank points out of 100 (stored on the 0 to 1 scale)",
+  "splits": [
+    "train",
+    "val"
+  ],
+  "n": 1596,
+  "n_boot": 2000,
+  "seed": 0,
+  "ci": 0.95,
+  "rules": [
+    {
+      "rule": "face_first_second",
+      "n_with": 880,
+      "n_without": 716,
+      "diff": 0.04193848890834745,
+      "ci_low": 0.015260821379146318,
+      "ci_high": 0.06965898987127708,
+      "shown": true
+    },
+    {
+      "rule": "speech_first_second",
+      "n_with": 710,
+      "n_without": 886,
+      "diff": 0.08012751342353436,
+      "ci_low": 0.05211669464639216,
+      "ci_high": 0.10770235119892632,
+      "shown": true
+    },
+    {
+      "rule": "text_first_second",
+      "n_with": 1451,
+      "n_without": 145,
+      "diff": 0.06708347781742985,
+      "ci_low": 0.021382882484659846,
+      "ci_high": 0.11441582697337584,
+      "shown": true
+    },
+    {
+      "rule": "no_leading_silence",
+      "n_with": 1454,
+      "n_without": 142,
+      "diff": 0.11624921583627829,
+      "ci_low": 0.07439680663556594,
+      "ci_high": 0.15963211893666784,
+      "shown": true
+    },
+    {
+      "rule": "cut_in_hook",
+      "n_with": 276,
+      "n_without": 1320,
+      "diff": 0.07469933304100862,
+      "ci_low": 0.036622495584841264,
+      "ci_high": 0.1120752053683587,
+      "shown": true
+    },
+    {
+      "rule": "first_cut_by_2s",
+      "n_with": 122,
+      "n_without": 1474,
+      "diff": 0.01735493060790233,
+      "ci_low": -0.044535281864828725,
+      "ci_high": 0.07726159382708389,
+      "shown": false
+    }
+  ]
+}

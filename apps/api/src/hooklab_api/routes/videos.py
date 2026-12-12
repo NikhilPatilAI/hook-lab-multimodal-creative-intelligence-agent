@@ -19,10 +19,12 @@ from fastapi import APIRouter, HTTPException, Query, Request, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 
-from hooklab_api.limits import enforce
+from hooklab_api.limits import enforce, quota_refused
 from hooklab_api.schemas import UploadOut, VideoOut
 from hooklab_api.security import PrincipalDep
 from hooklab_api.state import DbDep
+from hooklab_core.billing import quota
+from hooklab_core.billing.quota import QuotaExceeded
 from hooklab_core.db import repo
 from hooklab_core.media.validate import ALLOWED_EXTENSIONS, UploadRejected, validate_upload
 from hooklab_core.storage import StorageError, video_key
@@ -64,6 +66,7 @@ def _reject(code: str, message: str) -> JSONResponse:
     openapi_extra={"requestBody": _BODY},
     responses={
         400: {"description": "Empty body"},
+        402: {"description": "The plan's analyses for this month are used up"},
         413: {"description": "Larger than the upload cap"},
         415: {"description": "Not a supported video file"},
         422: {"description": "A video, but unreadable or outside the duration or size caps"},
@@ -76,6 +79,12 @@ async def upload_video(
     filename: Annotated[str, Query(min_length=1, max_length=255)],
 ) -> UploadOut | JSONResponse:
     await enforce(db, "upload", str(principal.workspace_id))
+    try:
+        # Cheap early answer so an over-quota creator does not send 200 MB first. The binding
+        # check runs again, under a lock, when the job is queued.
+        await run_in_threadpool(quota.check, db.engine, principal.workspace_id, "analyses")
+    except QuotaExceeded as exc:
+        raise quota_refused(exc) from exc
     name = clean_filename(filename)
     ext = Path(name).suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:
@@ -120,9 +129,19 @@ async def upload_video(
                 duration_s=info.duration_s,
                 storage_key=key,
             )
-            return video_id, created, db.queue.enqueue(principal.workspace_id, video_id)
+            done = (
+                None
+                if created
+                else repo.finished_analysis(db.engine, principal.workspace_id, video_id)
+            )
+            if done is not None:
+                return video_id, created, done  # already analysed: costs no analysis
+            return video_id, created, db.queue.enqueue_analysis(principal.workspace_id, video_id)
 
-        video_id, created, job_id = await run_in_threadpool(store)
+        try:
+            video_id, created, job_id = await run_in_threadpool(store)
+        except QuotaExceeded as exc:
+            raise quota_refused(exc) from exc
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return UploadOut(

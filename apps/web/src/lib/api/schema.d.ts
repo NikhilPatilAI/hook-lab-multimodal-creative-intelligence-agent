@@ -38,6 +38,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/account/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete Account
+         * @description Delete the account for good. The password is asked again, so a stolen session or API key
+         *     alone cannot erase someone's work.
+         */
+        post: operations["delete_account_v1_account_delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/account/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Account */
+        get: operations["export_account_v1_account_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/agent-runs/{thread_id}": {
         parameters: {
             query?: never;
@@ -158,6 +196,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/billing/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Checkout */
+        post: operations["checkout_v1_billing_checkout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm
+         * @description Switch the plan once the provider says the order is paid. The stub says so only when
+         *     ``HOOKLAB_BILLING_STUB_GRANTS`` is on; otherwise 503 and nothing changes.
+         */
+        post: operations["confirm_v1_billing_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/jobs/{job_id}": {
         parameters: {
             query?: never;
@@ -169,6 +245,27 @@ export interface paths {
         get: operations["get_job_v1_jobs__job_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/jobs/{job_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Job
+         * @description One step cancel. A queued job stops at once; a running one is dropped at the worker's
+         *     next heartbeat and its result discarded. A cancelled analysis does not count in the quota.
+         */
+        post: operations["cancel_job_v1_jobs__job_id__cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -297,6 +394,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/reports/{report_id}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Checklist
+         * @description The six hook rules for this video, each with its measured link to Hook Rank in the
+         *     labelled library (make eval-checklist). Observed, not causal.
+         */
+        get: operations["get_checklist_v1_reports__report_id__checklist_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/{report_id}/share-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Links */
+        get: operations["list_links_v1_reports__report_id__share_links_get"];
+        put?: never;
+        /** Create Link */
+        post: operations["create_link_v1_reports__report_id__share_links_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/reports/{report_id}/surgeon": {
         parameters: {
             query?: never;
@@ -392,6 +528,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/share-links/{link_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke Link */
+        delete: operations["revoke_link_v1_share_links__link_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/share/{share_token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Report
+         * @description The public view behind a share link. Unknown and revoked tokens are the same 404.
+         */
+        get: operations["public_report_v1_share__share_token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/surgeon/{run_id}": {
         parameters: {
             query?: never;
@@ -441,6 +614,23 @@ export interface paths {
          * @description A variant's 360p proxy (v1, v2, ...), the original proxy (original) or the export (export-var1, ...), as MP4. Supports Range.
          */
         get: operations["get_surgeon_file_v1_surgeon__run_id__files__name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Usage */
+        get: operations["get_usage_v1_usage_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -773,6 +963,16 @@ export interface components {
             /** Voiced Index */
             voiced_index: number | null;
         };
+        /** CancelOut */
+        CancelOut: {
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Status */
+            status: string;
+        };
         /** ChatIn */
         ChatIn: {
             /** Question */
@@ -798,6 +998,54 @@ export interface components {
              */
             source: "llm" | "template";
         };
+        /** ChecklistItemOut */
+        ChecklistItemOut: {
+            /** Ci High Points */
+            ci_high_points: number | null;
+            /** Ci Low Points */
+            ci_low_points: number | null;
+            /**
+             * Diff Points
+             * @description Difference in mean Hook Rank, out of 100.
+             */
+            diff_points: number | null;
+            /** Label */
+            label: string;
+            /**
+             * Passes
+             * @description None when the signal could not be measured.
+             */
+            passes: boolean | null;
+            /** Rule */
+            rule: string;
+            /**
+             * Shown
+             * @description True when the measured link's 95% interval excludes zero.
+             */
+            shown: boolean;
+        };
+        /**
+         * ChecklistOut
+         * @description Measured on the labelled hook library (SnapUGC, a rank among Spotlight videos): observed
+         *     links, not causes.
+         */
+        ChecklistOut: {
+            /** Items */
+            items: components["schemas"]["ChecklistItemOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+        };
+        /** CheckoutIn */
+        CheckoutIn: {
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "creator" | "agency";
+        };
         /** ChoiceIn */
         ChoiceIn: {
             /** Choice */
@@ -809,6 +1057,32 @@ export interface components {
             evidence_ids: string[];
             /** Text */
             text: string;
+        };
+        /** ConfirmIn */
+        ConfirmIn: {
+            /** Order Id */
+            order_id: string;
+        };
+        /** DeleteAccountIn */
+        DeleteAccountIn: {
+            /**
+             * Confirm
+             * @constant
+             */
+            confirm: "delete my account";
+            /** Password */
+            password: string;
+        };
+        /** DeletedOut */
+        DeletedOut: {
+            /** Files */
+            files: number;
+            /** Kept Shared Workspaces */
+            kept_shared_workspaces: number;
+            /** Videos */
+            videos: number;
+            /** Workspaces */
+            workspaces: number;
         };
         /** Diagnosis */
         Diagnosis: {
@@ -1080,7 +1354,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "queued" | "running" | "succeeded" | "failed" | "dead";
+            status: "queued" | "running" | "succeeded" | "failed" | "dead" | "cancelled";
             /**
              * Updated At
              * Format: date-time
@@ -1112,6 +1386,27 @@ export interface components {
              */
             workspace_id: string;
         };
+        /** MeterOut */
+        MeterOut: {
+            /** Limit */
+            limit: number;
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "analyses" | "surgeon_runs";
+            /** Used */
+            used: number;
+        };
+        /** MomentOut */
+        MomentOut: {
+            /** Detail */
+            detail: string;
+            /** Label */
+            label: string;
+            /** T */
+            t: number | null;
+        };
         /** OcrLine */
         OcrLine: {
             bbox: components["schemas"]["BBox"];
@@ -1133,6 +1428,21 @@ export interface components {
             /** Text Height Frac */
             text_height_frac: number;
         };
+        /** OrderOut */
+        OrderOut: {
+            /** Amount Inr */
+            amount_inr: number;
+            /** Live */
+            live: boolean;
+            /** Message */
+            message: string;
+            /** Order Id */
+            order_id: string;
+            /** Plan */
+            plan: string;
+            /** Provider */
+            provider: string;
+        };
         /** OriginalOut */
         OriginalOut: {
             /** File */
@@ -1144,6 +1454,39 @@ export interface components {
             ] | null;
             /** Score */
             score: number | null;
+        };
+        /** PlanOut */
+        PlanOut: {
+            /** Analyses Per Month */
+            analyses_per_month: number;
+            /** Label */
+            label: string;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "free" | "creator" | "agency";
+            /** Price Inr */
+            price_inr: number;
+            /** Surgeon Runs Per Month */
+            surgeon_runs_per_month: number;
+        };
+        /** PreviewOut */
+        PreviewOut: {
+            /** Cap Inr */
+            cap_inr: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "agent" | "chat" | "script";
+            /**
+             * Median Inr
+             * @description Median rupee cost of this kind of run over 30 days; null below 5 runs.
+             */
+            median_inr: number | null;
+            /** Runs */
+            runs: number;
         };
         /** ProfileOut */
         ProfileOut: {
@@ -1173,6 +1516,45 @@ export interface components {
             warning_rate: number;
             /** Word Count */
             word_count: number;
+        };
+        /** PublicReportOut */
+        PublicReportOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Dead Windows */
+            dead_windows: number;
+            /** Duration S */
+            duration_s: number;
+            /** Interval 90 */
+            interval_90: [
+                number,
+                number
+            ] | null;
+            /** Model Version */
+            model_version: string | null;
+            /** Moments */
+            moments: components["schemas"]["MomentOut"][];
+            /** Out Of Distribution */
+            out_of_distribution: boolean | null;
+            /** Reason */
+            reason: string;
+            /**
+             * Score Status
+             * @enum {string}
+             */
+            score_status: "ok" | "unavailable";
+            /** Timings */
+            timings: components["schemas"]["MomentOut"][];
+            /** Value */
+            value: number | null;
+            /**
+             * Value Kind
+             * @enum {string}
+             */
+            value_kind: "hold_rate" | "percentile";
         };
         /** RankedRewrite */
         RankedRewrite: {
@@ -1365,6 +1747,53 @@ export interface components {
             id: string;
             /** Voice Id */
             voice_id: string | null;
+        };
+        /** ShareLinkCreatedOut */
+        ShareLinkCreatedOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Path */
+            path: string;
+            /**
+             * Report Id
+             * Format: uuid
+             */
+            report_id: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /**
+             * Token
+             * @description Shown once. The public page is /s/{token}.
+             */
+            token: string;
+        };
+        /** ShareLinkOut */
+        ShareLinkOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Report Id
+             * Format: uuid
+             */
+            report_id: string;
+            /** Revoked At */
+            revoked_at: string | null;
         };
         /** SignupIn */
         SignupIn: {
@@ -1637,6 +2066,43 @@ export interface components {
              */
             video_id: string;
         };
+        /** UsageOut */
+        UsageOut: {
+            /**
+             * Analysis Api Inr
+             * @description Paid API cost of one analysis (measured: CPU only, no API call).
+             */
+            analysis_api_inr: number;
+            /** Llm By Task */
+            llm_by_task: {
+                [key: string]: number;
+            };
+            /** Llm Cap Inr */
+            llm_cap_inr: number;
+            /** Llm Spent Inr */
+            llm_spent_inr: number;
+            /** Meters */
+            meters: components["schemas"]["MeterOut"][];
+            /** Payments Live */
+            payments_live: boolean;
+            /**
+             * Period End
+             * Format: date-time
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date-time
+             */
+            period_start: string;
+            plan: components["schemas"]["PlanOut"];
+            /** Plans */
+            plans: components["schemas"]["PlanOut"][];
+            /** Previews */
+            previews: components["schemas"]["PreviewOut"][];
+            /** Stub Grants */
+            stub_grants: boolean;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -1840,6 +2306,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Readiness"];
+                };
+            };
+        };
+    };
+    delete_account_v1_account_delete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_account_v1_account_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A ZIP of JSON files */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
                 };
             };
         };
@@ -2076,6 +2595,72 @@ export interface operations {
             };
         };
     };
+    checkout_v1_billing_checkout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_v1_billing_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_job_v1_jobs__job_id__get: {
         parameters: {
             query?: never;
@@ -2094,6 +2679,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_job_v1_jobs__job_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancelOut"];
                 };
             };
             /** @description Validation Error */
@@ -2312,6 +2928,99 @@ export interface operations {
             };
         };
     };
+    get_checklist_v1_reports__report_id__checklist_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_links_v1_reports__report_id__share_links_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareLinkOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_link_v1_reports__report_id__share_links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareLinkCreatedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     latest_surgeon_v1_reports__report_id__surgeon_get: {
         parameters: {
             query?: never;
@@ -2489,6 +3198,66 @@ export interface operations {
             };
         };
     };
+    revoke_link_v1_share_links__link_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_report_v1_share__share_token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                share_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_surgeon_v1_surgeon__run_id__get: {
         parameters: {
             query?: never;
@@ -2585,6 +3354,26 @@ export interface operations {
             };
         };
     };
+    get_usage_v1_usage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageOut"];
+                };
+            };
+        };
+    };
     upload_video_v1_videos_post: {
         parameters: {
             query: {
@@ -2611,6 +3400,13 @@ export interface operations {
             };
             /** @description Empty body */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The plan's analyses for this month are used up */
+            402: {
                 headers: {
                     [name: string]: unknown;
                 };

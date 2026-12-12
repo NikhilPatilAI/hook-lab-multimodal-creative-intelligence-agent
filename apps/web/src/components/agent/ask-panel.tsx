@@ -3,6 +3,7 @@
 import { ArrowUp, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
+import { CostNote } from "@/components/billing/cost-note";
 import { Button } from "@/components/ui/button";
 import { SUGGESTIONS, agentApi, cites, latest, turnTraces } from "@/lib/agent";
 import type { AgentRun, Evidence } from "@/lib/api/types";
@@ -137,6 +138,7 @@ export function AskPanel({ reportId, evidence, onSeek }: Props) {
           <ArrowUp className="size-5" aria-hidden="true" />
         </Button>
       </form>
+      <CostNote kind="chat" className="mt-2" />
     </section>
   );
 }

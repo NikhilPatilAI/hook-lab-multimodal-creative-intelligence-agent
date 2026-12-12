@@ -15,9 +15,10 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from hooklab_api.limits import enforce
+from hooklab_api.limits import enforce, quota_refused
 from hooklab_api.security import PrincipalDep
 from hooklab_api.state import DbDep
+from hooklab_core.billing.quota import QuotaExceeded
 from hooklab_core.db import repo
 from hooklab_core.storage import StorageError
 from hooklab_core.surgeon import store
@@ -99,14 +100,17 @@ async def start_surgeon(report_id: uuid.UUID, principal: PrincipalDep, db: DbDep
     if current is not None and current.job_status in _ACTIVE:
         return await run_in_threadpool(_out, db, current)
     await enforce(db, "surgeon", str(principal.workspace_id))
-    run_id, _job = await run_in_threadpool(
-        lambda: store.create_run(
-            db.engine,
-            workspace_id=principal.workspace_id,
-            report_id=report_id,
-            video_id=report.video_id,
+    try:
+        run_id, _job = await run_in_threadpool(
+            lambda: store.create_run(
+                db.engine,
+                workspace_id=principal.workspace_id,
+                report_id=report_id,
+                video_id=report.video_id,
+            )
         )
-    )
+    except QuotaExceeded as exc:
+        raise quota_refused(exc) from exc
     run = await run_in_threadpool(store.get_run, db.engine, principal.workspace_id, run_id)
     if run is None:  # pragma: no cover (just created in this workspace)
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "The run was not saved.")

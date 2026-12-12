@@ -19,6 +19,10 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   const { data, response } = await api(token).GET("/v1/reports/{report_id}", { params: { path: { report_id: id } } });
   if (response.status === 401) redirect(`/login?next=/reports/${id}`);
   if (!data) notFound();
+  const checklist = await api(token)
+    .GET("/v1/reports/{report_id}/checklist", { params: { path: { report_id: id } } })
+    .then((r) => r.data ?? null)
+    .catch(() => null);
   const video = data.report.timeline.video;
   return (
     <div className="mx-auto mt-10 max-w-6xl px-4 sm:mt-14 sm:px-5">
@@ -33,7 +37,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         </div>
       </div>
       <div className="mt-8">
-        <ReportView report={data.report} reportId={data.id} videoSrc={`/api/hl/v1/videos/${data.video_id}/file`} />
+        <ReportView report={data.report} reportId={data.id} checklist={checklist} videoSrc={`/api/hl/v1/videos/${data.video_id}/file`} />
       </div>
     </div>
   );

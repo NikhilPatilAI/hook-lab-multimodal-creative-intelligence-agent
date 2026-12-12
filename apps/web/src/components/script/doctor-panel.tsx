@@ -4,6 +4,7 @@ import { Loader2, Stethoscope } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { CostNote } from "@/components/billing/cost-note";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/field";
 import type { BlindTest, RankedRewrite, ScriptRun, Voice } from "@/lib/api/types";
@@ -99,6 +100,7 @@ export function DoctorPanel({ voices }: { voices: Voice[] }) {
             </Button>
           </div>
         </div>
+        <CostNote kind="script" />
         {error && <p className="text-sm text-dead" role="alert">{error}</p>}
       </form>
 

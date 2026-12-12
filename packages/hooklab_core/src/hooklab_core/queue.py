@@ -17,6 +17,7 @@ from typing import Final
 
 from sqlalchemy import ColumnElement, Connection, Engine, insert, select, text, update
 
+from hooklab_core.billing import quota
 from hooklab_core.db.tables import job_events, jobs
 
 MAX_ERROR_CHARS: Final = 2000
@@ -110,6 +111,51 @@ class Queue:
             ).scalar_one()
             conn.execute(insert(job_events).values(job_id=job_id, stage="job", status="queued"))
         return job_id
+
+    def enqueue_analysis(self, workspace_id: uuid.UUID, video_id: uuid.UUID) -> uuid.UUID:
+        """Queue an analysis if the workspace's plan has one left this month; raises
+        ``QuotaExceeded`` otherwise. The count and the insert share one locked transaction."""
+        with self.engine.begin() as conn:
+            quota.reserve(conn, workspace_id, "analyses")
+            job_id: uuid.UUID = conn.execute(
+                insert(jobs)
+                .values(
+                    workspace_id=workspace_id,
+                    video_id=video_id,
+                    kind="analyse",
+                    max_attempts=self.max_attempts,
+                )
+                .returning(jobs.c.id)
+            ).scalar_one()
+            conn.execute(insert(job_events).values(job_id=job_id, stage="job", status="queued"))
+        return job_id
+
+    def cancel(self, workspace_id: uuid.UUID, job_id: uuid.UUID) -> str | None:
+        """Cancel a queued or running job of this workspace. Returns the job's status after the
+        call (``cancelled``, or its finished status when it was already done), or None when the
+        workspace has no such job. A running job's worker loses the lock at its next heartbeat
+        and its result is discarded."""
+        with self.engine.begin() as conn:
+            row = conn.execute(
+                select(jobs.c.status)
+                .where(jobs.c.id == job_id, jobs.c.workspace_id == workspace_id)
+                .with_for_update()
+            ).one_or_none()
+            if row is None:
+                return None
+            if row[0] not in ("queued", "running"):
+                return str(row[0])
+            conn.execute(
+                update(jobs)
+                .where(jobs.c.id == job_id)
+                .values(status="cancelled", locked_by=None, updated_at=text("now()"))
+            )
+            conn.execute(
+                insert(job_events).values(
+                    job_id=job_id, stage="job", status="cancelled", detail="cancelled by you"
+                )
+            )
+        return "cancelled"
 
     def claim(self, worker_id: str) -> ClaimedJob | None:
         with self.engine.begin() as conn:

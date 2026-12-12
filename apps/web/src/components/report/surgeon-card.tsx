@@ -3,6 +3,7 @@
 import { Download, Loader2, Scissors } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { CostNote } from "@/components/billing/cost-note";
 import { Button } from "@/components/ui/button";
 import type { SurgeonRun, SurgeonVariant } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
@@ -94,6 +95,7 @@ export function SurgeonCard({ reportId }: { reportId: string }) {
           <p className="mt-1 text-[13px] leading-snug text-ink-3">
             Edits your first seconds, then scores each edit with the same model. At most two edits at once.
           </p>
+          <CostNote kind="surgeon" className="mt-1" />
         </div>
         {loaded && !searching && (
           <Button size="sm" variant={result ? "glass" : "primary"} disabled={busy} onClick={() => void act(() => surgeonApi.start(reportId))}>

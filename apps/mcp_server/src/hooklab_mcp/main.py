@@ -15,11 +15,13 @@ import uvicorn
 from hooklab_core.agent.gateway import PgAudit, ToolGateway
 from hooklab_core.agent.sources import PgReportSource
 from hooklab_core.agent.tools import ToolContext
+from hooklab_core.agent.videos import PgVideoService
 from hooklab_core.auth import hash_token
 from hooklab_core.config import Settings, get_settings
 from hooklab_core.db import repo
 from hooklab_core.db.engine import make_engine
 from hooklab_core.db.migrate import upgrade
+from hooklab_core.queue import Queue
 from hooklab_core.ratelimit import Limit, hit
 from hooklab_core.retrieval.embed import LazyEmbedder
 from hooklab_core.retrieval.examples import library_lookup
@@ -46,6 +48,14 @@ def create_app(settings: Settings) -> object:
         engine=engine, scorer=scorer, embedder=LazyEmbedder(settings), llm=None
     )
 
+    queue = Queue(
+        engine,
+        max_attempts=settings.job_max_attempts,
+        backoff_base_s=settings.job_backoff_base_s,
+        backoff_cap_s=settings.job_backoff_cap_s,
+    )
+    videos = PgVideoService(engine, queue)
+
     def make_gateway(workspace_id: uuid.UUID) -> ToolGateway:
         ctx = ToolContext(
             workspace_id=workspace_id,
@@ -54,6 +64,7 @@ def create_app(settings: Settings) -> object:
             library=library,
             surgeon=partial(surgeon_store.latest_result, engine),
             script=script,
+            videos=videos,
         )
         return ToolGateway(ctx, audit, caller="mcp")
 

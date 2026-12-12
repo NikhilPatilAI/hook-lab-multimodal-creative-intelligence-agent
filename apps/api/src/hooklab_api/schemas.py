@@ -57,7 +57,7 @@ class JobOut(BaseModel):
     id: uuid.UUID
     video_id: uuid.UUID
     kind: str
-    status: Literal["queued", "running", "succeeded", "failed", "dead"]
+    status: Literal["queued", "running", "succeeded", "failed", "dead", "cancelled"]
     attempts: int
     max_attempts: int
     error: str | None
@@ -217,3 +217,128 @@ class ApiKeyOut(BaseModel):
 
 class ApiKeyCreatedOut(ApiKeyOut):
     key: str = Field(description="Shown once. Hook Lab stores only its hash.")
+
+
+class PlanOut(BaseModel):
+    name: Literal["free", "creator", "agency"]
+    label: str
+    price_inr: int
+    analyses_per_month: int
+    surgeon_runs_per_month: int
+
+
+class MeterOut(BaseModel):
+    metric: Literal["analyses", "surgeon_runs"]
+    used: int
+    limit: int
+
+
+class PreviewOut(BaseModel):
+    kind: Literal["agent", "chat", "script"]
+    median_inr: float | None = Field(
+        description="Median rupee cost of this kind of run over 30 days; null below 5 runs."
+    )
+    runs: int
+    cap_inr: float
+
+
+class UsageOut(BaseModel):
+    plan: PlanOut
+    period_start: datetime
+    period_end: datetime
+    meters: list[MeterOut]
+    llm_spent_inr: float
+    llm_cap_inr: float
+    llm_by_task: dict[str, float]
+    analysis_api_inr: float = Field(
+        description="Paid API cost of one analysis (measured: CPU only, no API call)."
+    )
+    previews: list[PreviewOut]
+    plans: list[PlanOut]
+    payments_live: bool
+    stub_grants: bool
+
+
+class CheckoutIn(BaseModel):
+    plan: Literal["creator", "agency"]
+
+
+class OrderOut(BaseModel):
+    provider: str
+    order_id: str
+    plan: str
+    amount_inr: float
+    live: bool
+    message: str
+
+
+class ConfirmIn(BaseModel):
+    order_id: str = Field(min_length=1, max_length=80)
+
+
+class CancelOut(BaseModel):
+    job_id: uuid.UUID
+    status: str
+
+
+class ShareLinkOut(BaseModel):
+    id: uuid.UUID
+    report_id: uuid.UUID
+    created_at: datetime
+    revoked_at: datetime | None
+
+
+class ShareLinkCreatedOut(ShareLinkOut):
+    token: str = Field(description="Shown once. The public page is /s/{token}.")
+    path: str
+
+
+class MomentOut(BaseModel):
+    label: str
+    t: float | None
+    detail: str
+
+
+class PublicReportOut(BaseModel):
+    created_at: datetime
+    score_status: Literal["ok", "unavailable"]
+    model_version: str | None
+    value: float | None
+    value_kind: Literal["hold_rate", "percentile"]
+    interval_90: tuple[float, float] | None
+    out_of_distribution: bool | None
+    reason: str
+    duration_s: float
+    dead_windows: int
+    moments: list[MomentOut]
+    timings: list[MomentOut]
+
+
+class DeleteAccountIn(BaseModel):
+    password: str = Field(min_length=1, max_length=1024)
+    confirm: Literal["delete my account"]
+
+
+class DeletedOut(BaseModel):
+    workspaces: int
+    videos: int
+    files: int
+    kept_shared_workspaces: int
+
+
+class ChecklistItemOut(BaseModel):
+    rule: str
+    label: str
+    passes: bool | None = Field(description="None when the signal could not be measured.")
+    shown: bool = Field(description="True when the measured link's 95% interval excludes zero.")
+    diff_points: float | None = Field(description="Difference in mean Hook Rank, out of 100.")
+    ci_low_points: float | None
+    ci_high_points: float | None
+
+
+class ChecklistOut(BaseModel):
+    """Measured on the labelled hook library (SnapUGC, a rank among Spotlight videos): observed
+    links, not causes."""
+
+    status: Literal["ok", "unavailable"]
+    items: list[ChecklistItemOut]

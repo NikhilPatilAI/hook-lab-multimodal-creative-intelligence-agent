@@ -12,6 +12,7 @@ from typing import Any, Final
 from sqlalchemy import Connection, Engine, Select, insert, select, update
 from sqlalchemy.orm import aliased
 
+from hooklab_core.billing import quota
 from hooklab_core.db.tables import job_events, jobs, surgeon_runs
 
 SEARCH_KIND: Final = "surgeon"
@@ -57,6 +58,7 @@ def create_run(
     max_attempts: int = 2,
 ) -> tuple[uuid.UUID, uuid.UUID]:
     with engine.begin() as conn:
+        quota.reserve(conn, workspace_id, "surgeon_runs")  # raises QuotaExceeded at the limit
         job_id = _enqueue(conn, workspace_id, video_id, SEARCH_KIND, max_attempts)
         run_id: uuid.UUID = conn.execute(
             insert(surgeon_runs)

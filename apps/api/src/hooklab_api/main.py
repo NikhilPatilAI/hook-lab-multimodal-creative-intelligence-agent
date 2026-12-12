@@ -13,12 +13,15 @@ from pydantic import BaseModel
 from sqlalchemy import Engine, text
 
 from hooklab_api.routes import (
+    account,
     agent,
     api_keys,
     auth,
+    billing,
     jobs,
     reports,
     script,
+    share,
     surgeon,
     videos,
     voices,
@@ -119,7 +122,20 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
             return body
         return JSONResponse(body.model_dump(), status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
 
-    for module in (auth, videos, jobs, reports, surgeon, script, voices, agent, api_keys):
+    for module in (
+        auth,
+        videos,
+        jobs,
+        reports,
+        surgeon,
+        script,
+        voices,
+        agent,
+        api_keys,
+        billing,
+        share,
+        account,
+    ):
         api.include_router(module.router)
     return api
 

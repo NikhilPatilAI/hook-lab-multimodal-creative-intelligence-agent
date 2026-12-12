@@ -94,6 +94,15 @@ def find_login(engine: Engine, email: str) -> tuple[uuid.UUID, str] | None:
     return None if row is None else (row[0], row[1])
 
 
+def user_login(engine: Engine, user_id: uuid.UUID) -> tuple[str, str] | None:
+    """The email and password hash of a user, for re-confirming the password."""
+    with engine.connect() as conn:
+        row = conn.execute(
+            select(users.c.email, users.c.password_hash).where(users.c.id == user_id)
+        ).one_or_none()
+    return None if row is None else (row[0], row[1])
+
+
 def primary_workspace(engine: Engine, user_id: uuid.UUID) -> uuid.UUID | None:
     with engine.connect() as conn:
         return conn.execute(
@@ -208,6 +217,27 @@ def get_job(engine: Engine, workspace_id: uuid.UUID, job_id: uuid.UUID) -> JobVi
             ).where(jobs.c.id == job_id, jobs.c.workspace_id == workspace_id)
         ).one_or_none()
     return None if row is None else JobView(**row._mapping)
+
+
+def finished_analysis(
+    engine: Engine, workspace_id: uuid.UUID, video_id: uuid.UUID
+) -> uuid.UUID | None:
+    """The newest succeeded analysis job of this video, so a re-upload opens its report instead
+    of spending another analysis."""
+    with engine.connect() as conn:
+        found: uuid.UUID | None = conn.execute(
+            select(jobs.c.id)
+            .where(
+                jobs.c.workspace_id == workspace_id,
+                jobs.c.video_id == video_id,
+                jobs.c.kind == "analyse",
+                jobs.c.status == "succeeded",
+                jobs.c.report_id.is_not(None),
+            )
+            .order_by(jobs.c.created_at.desc())
+            .limit(1)
+        ).scalar_one_or_none()
+    return found
 
 
 def insert_report(

@@ -51,6 +51,11 @@ def _hash(key: str) -> str:
     return hashlib.sha256(key.encode("utf-8")).hexdigest()
 
 
+def key_digest(key: str) -> str:
+    """What the table stores for a key (a SHA-256), so callers can find a person's rows."""
+    return _hash(key)
+
+
 def hit(engine: Engine, limit: Limit, key: str) -> Decision:
     """Count one request against ``limit`` for ``key`` and say whether it may go ahead."""
     if limit.max_hits <= 0:

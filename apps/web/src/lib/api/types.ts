@@ -36,3 +36,15 @@ export type RankedRewrite = S["RankedRewrite"];
 export type TextScore = S["TextScore"];
 export type BlindTest = S["BlindTestOut"];
 export type Voice = S["VoiceOut"];
+export type Plan = S["PlanOut"];
+export type Meter = S["MeterOut"];
+export type Preview = S["PreviewOut"];
+export type Usage = S["UsageOut"];
+export type Order = S["OrderOut"];
+export type ShareLink = S["ShareLinkOut"];
+export type ShareLinkCreated = S["ShareLinkCreatedOut"];
+// The interval tuple reaches openapi-fetch as an array, as on the report (see ScoreResult).
+export type PublicReport = Omit<S["PublicReportOut"], "interval_90"> & { interval_90?: number[] | null };
+export type Moment = S["MomentOut"];
+export type Checklist = S["ChecklistOut"];
+export type ChecklistItem = S["ChecklistItemOut"];

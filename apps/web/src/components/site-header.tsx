@@ -21,7 +21,7 @@ export async function SiteHeader() {
             <>
               <Link className={buttonVariants({ variant: "ghost", size: "sm", className: "hidden sm:inline-flex" })} href="/videos">Your videos</Link>
               <Link className={buttonVariants({ variant: "ghost", size: "sm", className: "hidden sm:inline-flex" })} href="/script">Script Doctor</Link>
-              <Link className={buttonVariants({ variant: "ghost", size: "sm", className: "hidden lg:inline-flex" })} href="/api-keys">API keys</Link>
+              <Link className={buttonVariants({ variant: "ghost", size: "sm", className: "hidden lg:inline-flex" })} href="/settings">Settings</Link>
               <form action={logoutAction}>
                 <button className={buttonVariants({ variant: "ghost", size: "sm" })} type="submit">Log out</button>
               </form>

@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 
-from hooklab_api.schemas import DoneEventOut, JobOut, StageEventOut
+from hooklab_api.schemas import CancelOut, DoneEventOut, JobOut, StageEventOut
 from hooklab_api.security import PrincipalDep
 from hooklab_api.state import DbDep
 from hooklab_core.db import repo
@@ -97,3 +97,13 @@ async def job_events(
         if await request.is_disconnected():
             return
         await anyio.sleep(POLL_S)
+
+
+@router.post("/v1/jobs/{job_id}/cancel")
+async def cancel_job(job_id: uuid.UUID, principal: PrincipalDep, db: DbDep) -> CancelOut:
+    """One step cancel. A queued job stops at once; a running one is dropped at the worker's
+    next heartbeat and its result discarded. A cancelled analysis does not count in the quota."""
+    result = await run_in_threadpool(db.queue.cancel, principal.workspace_id, job_id)
+    if result is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such job.")
+    return CancelOut(job_id=job_id, status=result)

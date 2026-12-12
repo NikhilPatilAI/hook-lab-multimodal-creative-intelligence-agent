@@ -104,7 +104,7 @@ def _sse(client: TestClient, url: str, auth: dict[str, str], **headers: str) -> 
     return events
 
 
-def test_upload_to_report_with_live_progress_and_a_cached_reupload(
+def test_upload_to_report_with_live_progress_and_a_free_reupload(
     client: TestClient, worker: Worker, clip: Path
 ) -> None:
     auth = _signup(client, "creator@example.com")
@@ -140,12 +140,21 @@ def test_upload_to_report_with_live_progress_and_a_cached_reupload(
     assert report["timeline"]["video"]["filename"] == "hook.mp4"
     assert report["limitations"]
 
+    # Re-uploading a finished video opens its report: no new job, no analysis used (ADR 0014).
     second = _upload(client, auth, clip, name="hook again.mp4")
     assert second["video_id"] == first["video_id"]
     assert second["reused_video"] is True
+    assert second["job_id"] == first["job_id"]
+    assert not worker.run_once()
+    meters = client.get("/v1/usage", headers=auth).json()["meters"]
+    assert meters[0] == {"metric": "analyses", "used": 1, "limit": 5}
+
+    # Another workspace uploading the same file runs its own job, from the stage cache.
+    other = _signup(client, "other@example.com")
+    third = _upload(client, other, clip)
     assert worker.run_once()
-    again = client.get(f"/v1/jobs/{second['job_id']}", headers=auth).json()
-    cached = client.get(f"/v1/reports/{again['report_id']}", headers=auth).json()["report"]
+    again = client.get(f"/v1/jobs/{third['job_id']}", headers=other).json()
+    cached = client.get(f"/v1/reports/{again['report_id']}", headers=other).json()["report"]
     assert {s["name"] for s in cached["timeline"]["stages"] if s["cached"]} >= {
         "visual",
         "audio",

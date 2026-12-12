@@ -494,6 +494,25 @@
         "title": "BlindTestOut",
         "type": "object"
       },
+      "CancelOut": {
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "status"
+        ],
+        "title": "CancelOut",
+        "type": "object"
+      },
       "ChatIn": {
         "properties": {
           "question": {
@@ -558,6 +577,123 @@
         "title": "ChatTurnOut",
         "type": "object"
       },
+      "ChecklistItemOut": {
+        "properties": {
+          "ci_high_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci High Points"
+          },
+          "ci_low_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Low Points"
+          },
+          "diff_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Difference in mean Hook Rank, out of 100.",
+            "title": "Diff Points"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "passes": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None when the signal could not be measured.",
+            "title": "Passes"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "shown": {
+            "description": "True when the measured link's 95% interval excludes zero.",
+            "title": "Shown",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rule",
+          "label",
+          "passes",
+          "shown",
+          "diff_points",
+          "ci_low_points",
+          "ci_high_points"
+        ],
+        "title": "ChecklistItemOut",
+        "type": "object"
+      },
+      "ChecklistOut": {
+        "description": "Measured on the labelled hook library (SnapUGC, a rank among Spotlight videos): observed\nlinks, not causes.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "items"
+        ],
+        "title": "ChecklistOut",
+        "type": "object"
+      },
+      "CheckoutIn": {
+        "properties": {
+          "plan": {
+            "enum": [
+              "creator",
+              "agency"
+            ],
+            "title": "Plan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "title": "CheckoutIn",
+        "type": "object"
+      },
       "ChoiceIn": {
         "additionalProperties": false,
         "properties": {
@@ -598,6 +734,70 @@
           "evidence_ids"
         ],
         "title": "Claim",
+        "type": "object"
+      },
+      "ConfirmIn": {
+        "properties": {
+          "order_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Order Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "title": "ConfirmIn",
+        "type": "object"
+      },
+      "DeleteAccountIn": {
+        "properties": {
+          "confirm": {
+            "const": "delete my account",
+            "title": "Confirm",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "password",
+          "confirm"
+        ],
+        "title": "DeleteAccountIn",
+        "type": "object"
+      },
+      "DeletedOut": {
+        "properties": {
+          "files": {
+            "title": "Files",
+            "type": "integer"
+          },
+          "kept_shared_workspaces": {
+            "title": "Kept Shared Workspaces",
+            "type": "integer"
+          },
+          "videos": {
+            "title": "Videos",
+            "type": "integer"
+          },
+          "workspaces": {
+            "title": "Workspaces",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "workspaces",
+          "videos",
+          "files",
+          "kept_shared_workspaces"
+        ],
+        "title": "DeletedOut",
         "type": "object"
       },
       "Diagnosis": {
@@ -1323,7 +1523,8 @@
               "running",
               "succeeded",
               "failed",
-              "dead"
+              "dead",
+              "cancelled"
             ],
             "title": "Status",
             "type": "string"
@@ -1394,6 +1595,63 @@
         "title": "MeOut",
         "type": "object"
       },
+      "MeterOut": {
+        "properties": {
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "metric": {
+            "enum": [
+              "analyses",
+              "surgeon_runs"
+            ],
+            "title": "Metric",
+            "type": "string"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "metric",
+          "used",
+          "limit"
+        ],
+        "title": "MeterOut",
+        "type": "object"
+      },
+      "MomentOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T"
+          }
+        },
+        "required": [
+          "label",
+          "t",
+          "detail"
+        ],
+        "title": "MomentOut",
+        "type": "object"
+      },
       "OcrLine": {
         "additionalProperties": false,
         "properties": {
@@ -1462,6 +1720,44 @@
         "title": "OcrLine",
         "type": "object"
       },
+      "OrderOut": {
+        "properties": {
+          "amount_inr": {
+            "title": "Amount Inr",
+            "type": "number"
+          },
+          "live": {
+            "title": "Live",
+            "type": "boolean"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "order_id",
+          "plan",
+          "amount_inr",
+          "live",
+          "message"
+        ],
+        "title": "OrderOut",
+        "type": "object"
+      },
       "OriginalOut": {
         "additionalProperties": false,
         "properties": {
@@ -1515,6 +1811,85 @@
           "file"
         ],
         "title": "OriginalOut",
+        "type": "object"
+      },
+      "PlanOut": {
+        "properties": {
+          "analyses_per_month": {
+            "title": "Analyses Per Month",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "enum": [
+              "free",
+              "creator",
+              "agency"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "price_inr": {
+            "title": "Price Inr",
+            "type": "integer"
+          },
+          "surgeon_runs_per_month": {
+            "title": "Surgeon Runs Per Month",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "price_inr",
+          "analyses_per_month",
+          "surgeon_runs_per_month"
+        ],
+        "title": "PlanOut",
+        "type": "object"
+      },
+      "PreviewOut": {
+        "properties": {
+          "cap_inr": {
+            "title": "Cap Inr",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "chat",
+              "script"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "median_inr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Median rupee cost of this kind of run over 30 days; null below 5 runs.",
+            "title": "Median Inr"
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "median_inr",
+          "runs",
+          "cap_inr"
+        ],
+        "title": "PreviewOut",
         "type": "object"
       },
       "ProfileOut": {
@@ -1598,6 +1973,127 @@
           "sample_lines"
         ],
         "title": "ProfileOut",
+        "type": "object"
+      },
+      "PublicReportOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "dead_windows": {
+            "title": "Dead Windows",
+            "type": "integer"
+          },
+          "duration_s": {
+            "title": "Duration S",
+            "type": "number"
+          },
+          "interval_90": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval 90"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "moments": {
+            "items": {
+              "$ref": "#/components/schemas/MomentOut"
+            },
+            "title": "Moments",
+            "type": "array"
+          },
+          "out_of_distribution": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Out Of Distribution"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "score_status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Score Status",
+            "type": "string"
+          },
+          "timings": {
+            "items": {
+              "$ref": "#/components/schemas/MomentOut"
+            },
+            "title": "Timings",
+            "type": "array"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "value_kind": {
+            "enum": [
+              "hold_rate",
+              "percentile"
+            ],
+            "title": "Value Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "score_status",
+          "model_version",
+          "value",
+          "value_kind",
+          "interval_90",
+          "out_of_distribution",
+          "reason",
+          "duration_s",
+          "dead_windows",
+          "moments",
+          "timings"
+        ],
+        "title": "PublicReportOut",
         "type": "object"
       },
       "RankedRewrite": {
@@ -2077,6 +2573,95 @@
           "hook"
         ],
         "title": "ScriptRunSummary",
+        "type": "object"
+      },
+      "ShareLinkCreatedOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "token": {
+            "description": "Shown once. The public page is /s/{token}.",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "report_id",
+          "created_at",
+          "revoked_at",
+          "token",
+          "path"
+        ],
+        "title": "ShareLinkCreatedOut",
+        "type": "object"
+      },
+      "ShareLinkOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          }
+        },
+        "required": [
+          "id",
+          "report_id",
+          "created_at",
+          "revoked_at"
+        ],
+        "title": "ShareLinkOut",
         "type": "object"
       },
       "SignupIn": {
@@ -2922,6 +3507,88 @@
         "title": "UploadOut",
         "type": "object"
       },
+      "UsageOut": {
+        "properties": {
+          "analysis_api_inr": {
+            "description": "Paid API cost of one analysis (measured: CPU only, no API call).",
+            "title": "Analysis Api Inr",
+            "type": "number"
+          },
+          "llm_by_task": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Llm By Task",
+            "type": "object"
+          },
+          "llm_cap_inr": {
+            "title": "Llm Cap Inr",
+            "type": "number"
+          },
+          "llm_spent_inr": {
+            "title": "Llm Spent Inr",
+            "type": "number"
+          },
+          "meters": {
+            "items": {
+              "$ref": "#/components/schemas/MeterOut"
+            },
+            "title": "Meters",
+            "type": "array"
+          },
+          "payments_live": {
+            "title": "Payments Live",
+            "type": "boolean"
+          },
+          "period_end": {
+            "format": "date-time",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date-time",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanOut"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanOut"
+            },
+            "title": "Plans",
+            "type": "array"
+          },
+          "previews": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewOut"
+            },
+            "title": "Previews",
+            "type": "array"
+          },
+          "stub_grants": {
+            "title": "Stub Grants",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plan",
+          "period_start",
+          "period_end",
+          "meters",
+          "llm_spent_inr",
+          "llm_cap_inr",
+          "llm_by_task",
+          "analysis_api_inr",
+          "previews",
+          "plans",
+          "payments_live",
+          "stub_grants"
+        ],
+        "title": "UsageOut",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -3469,6 +4136,75 @@
         ]
       }
     },
+    "/v1/account/delete": {
+      "post": {
+        "description": "Delete the account for good. The password is asked again, so a stolen session or API key\nalone cannot erase someone's work.",
+        "operationId": "delete_account_v1_account_delete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Account",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/v1/account/export": {
+      "get": {
+        "operationId": "export_account_v1_account_export_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {}
+            },
+            "description": "A ZIP of JSON files"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Account",
+        "tags": [
+          "account"
+        ]
+      }
+    },
     "/v1/agent-runs/{thread_id}": {
       "get": {
         "operationId": "get_run_v1_agent_runs__thread_id__get",
@@ -3791,6 +4527,99 @@
         ]
       }
     },
+    "/v1/billing/checkout": {
+      "post": {
+        "operationId": "checkout_v1_billing_checkout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Checkout",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/confirm": {
+      "post": {
+        "description": "Switch the plan once the provider says the order is paid. The stub says so only when\n``HOOKLAB_BILLING_STUB_GRANTS`` is on; otherwise 503 and nothing changes.",
+        "operationId": "confirm_v1_billing_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
     "/v1/jobs/{job_id}": {
       "get": {
         "operationId": "get_job_v1_jobs__job_id__get",
@@ -3834,6 +4663,55 @@
           }
         ],
         "summary": "Get Job",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/v1/jobs/{job_id}/cancel": {
+      "post": {
+        "description": "One step cancel. A queued job stops at once; a running one is dropped at the worker's\nnext heartbeat and its result discarded. A cancelled analysis does not count in the quota.",
+        "operationId": "cancel_job_v1_jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Job",
         "tags": [
           "jobs"
         ]
@@ -4191,6 +5069,153 @@
         ]
       }
     },
+    "/v1/reports/{report_id}/checklist": {
+      "get": {
+        "description": "The six hook rules for this video, each with its measured link to Hook Rank in the\nlabelled library (make eval-checklist). Observed, not causal.",
+        "operationId": "get_checklist_v1_reports__report_id__checklist_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Checklist",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/v1/reports/{report_id}/share-links": {
+      "get": {
+        "operationId": "list_links_v1_reports__report_id__share_links_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ShareLinkOut"
+                  },
+                  "title": "Response List Links V1 Reports  Report Id  Share Links Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Links",
+        "tags": [
+          "share"
+        ]
+      },
+      "post": {
+        "operationId": "create_link_v1_reports__report_id__share_links_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkCreatedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Link",
+        "tags": [
+          "share"
+        ]
+      }
+    },
     "/v1/reports/{report_id}/surgeon": {
       "get": {
         "operationId": "latest_surgeon_v1_reports__report_id__surgeon_get",
@@ -4460,6 +5485,90 @@
         ]
       }
     },
+    "/v1/share-links/{link_id}": {
+      "delete": {
+        "operationId": "revoke_link_v1_share_links__link_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke Link",
+        "tags": [
+          "share"
+        ]
+      }
+    },
+    "/v1/share/{share_token}": {
+      "get": {
+        "description": "The public view behind a share link. Unknown and revoked tokens are the same 404.",
+        "operationId": "public_report_v1_share__share_token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "share_token",
+            "required": true,
+            "schema": {
+              "title": "Share Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Report",
+        "tags": [
+          "share"
+        ]
+      }
+    },
     "/v1/surgeon/{run_id}": {
       "get": {
         "operationId": "get_surgeon_v1_surgeon__run_id__get",
@@ -4618,6 +5727,32 @@
         ]
       }
     },
+    "/v1/usage": {
+      "get": {
+        "operationId": "get_usage_v1_usage_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Usage",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
     "/v1/videos": {
       "post": {
         "operationId": "upload_video_v1_videos_post",
@@ -4658,6 +5793,9 @@
           },
           "400": {
             "description": "Empty body"
+          },
+          "402": {
+            "description": "The plan's analyses for this month are used up"
           },
           "413": {
             "description": "Larger than the upload cap"

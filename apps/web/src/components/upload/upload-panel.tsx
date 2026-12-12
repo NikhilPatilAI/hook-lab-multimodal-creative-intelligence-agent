@@ -4,7 +4,9 @@ import { CheckCircle2, CircleDashed, Loader2, TriangleAlert, Upload, XCircle } f
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { CostNote } from "@/components/billing/cost-note";
 import { Button } from "@/components/ui/button";
+import { call } from "@/lib/agent";
 import type { UploadOut } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { type Progress, type StageState, STAGES, applyEvent, initialProgress } from "@/lib/stages";
@@ -13,7 +15,7 @@ import { ACCEPT, checkFile, uploadError } from "@/lib/upload";
 type Phase =
   | { kind: "idle" }
   | { kind: "uploading"; name: string; sent: number }
-  | { kind: "analysing"; name: string; progress: Progress }
+  | { kind: "analysing"; name: string; progress: Progress; jobId: string; cancelling: boolean }
   | { kind: "error"; message: string };
 
 const STATE_ICON: Record<StageState, { Icon: typeof CheckCircle2; className: string; label: string }> = {
@@ -39,19 +41,22 @@ export function UploadPanel() {
   const follow = useCallback(
     (name: string, out: UploadOut) => {
       let progress = initialProgress();
-      setPhase({ kind: "analysing", name, progress });
+      const jobId = out.job_id;
+      setPhase({ kind: "analysing", name, progress, jobId, cancelling: false });
       const es = new EventSource(`/api/hl${out.events_url}`);
       source.current = es;
       es.addEventListener("stage", (e) => {
         const data = JSON.parse((e as MessageEvent<string>).data) as { stage: string; status: string; detail: string };
         progress = applyEvent(progress, data);
-        setPhase({ kind: "analysing", name, progress });
+        setPhase((p) => ({ kind: "analysing", name, progress, jobId, cancelling: p.kind === "analysing" && p.cancelling }));
       });
       es.addEventListener("done", (e) => {
         es.close();
         const data = JSON.parse((e as MessageEvent<string>).data) as { status: string; report_id: string | null; error: string | null };
         if (data.status === "succeeded" && data.report_id) {
           router.push(`/reports/${data.report_id}`);
+        } else if (data.status === "cancelled") {
+          setPhase({ kind: "error", message: "Analysis cancelled. It does not count against your plan." });
         } else {
           setPhase({ kind: "error", message: data.error ? `The analysis failed: ${data.error}` : "The analysis failed. Try another video." });
         }
@@ -97,6 +102,23 @@ export function UploadPanel() {
     setPhase({ kind: "idle" });
   };
 
+  // One step: a queued job stops at once, a running one is dropped at the worker's next beat.
+  const cancelAnalysis = async (jobId: string) => {
+    setPhase((p) => (p.kind === "analysing" ? { ...p, cancelling: true } : p));
+    try {
+      const out = await call<{ job_id: string; status: string }>(`/v1/jobs/${jobId}/cancel`, { method: "POST", body: "{}" });
+      if (out.status !== "cancelled") {
+        // It finished first: the done event takes the creator to the report.
+        setPhase((p) => (p.kind === "analysing" ? { ...p, cancelling: false } : p));
+        return;
+      }
+      source.current?.close();
+      setPhase({ kind: "error", message: "Analysis cancelled. It does not count against your plan." });
+    } catch (err) {
+      setPhase({ kind: "error", message: err instanceof Error ? err.message : "Could not cancel. Try again." });
+    }
+  };
+
   if (phase.kind === "uploading" || phase.kind === "analysing") {
     const uploading = phase.kind === "uploading";
     const pct = uploading ? phase.sent : (phase.progress.finished / STAGES.length);
@@ -107,7 +129,14 @@ export function UploadPanel() {
             <p className="text-sm font-medium text-ink-3">{uploading ? "Uploading" : "Analysing"}</p>
             <p className="mt-0.5 truncate text-lg font-semibold tracking-[-0.015em]">{phase.name}</p>
           </div>
-          <Button variant="glass" size="sm" onClick={cancel}>{uploading ? "Cancel" : "Stop watching"}</Button>
+          {uploading ? (
+            <Button variant="glass" size="sm" onClick={cancel}>Cancel</Button>
+          ) : (
+            <Button variant="glass" size="sm" disabled={phase.cancelling} onClick={() => void cancelAnalysis(phase.jobId)}>
+              {phase.cancelling && <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />}
+              Cancel analysis
+            </Button>
+          )}
         </div>
         <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/70" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct * 100)} aria-label={uploading ? "Upload progress" : "Analysis progress"}>
           <div className="h-full rounded-full bg-accent transition-[width] duration-500 ease-[var(--ease-out-expo)]" style={{ width: `${Math.max(pct, 0.03) * 100}%` }} />
@@ -170,6 +199,7 @@ export function UploadPanel() {
           }}
         />
       </label>
+      <CostNote kind="analysis" className="mt-3 text-center text-[13px]" />
       {phase.kind === "error" && (
         <p role="alert" className="mt-4 rounded-2xl bg-dead-soft px-4 py-3 text-sm font-medium text-[#9b1c2c]">{phase.message}</p>
       )}

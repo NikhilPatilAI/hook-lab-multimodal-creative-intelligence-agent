@@ -54,8 +54,8 @@ class Vector(UserDefinedType[list[float]]):
         return f"vector({self.dim})"
 
 
-JOB_STATUSES: Final = ("queued", "running", "succeeded", "failed", "dead")
-TERMINAL_STATUSES: Final = frozenset({"succeeded", "failed", "dead"})
+JOB_STATUSES: Final = ("queued", "running", "succeeded", "failed", "dead", "cancelled")
+TERMINAL_STATUSES: Final = frozenset({"succeeded", "failed", "dead", "cancelled"})
 
 
 def _id() -> Column[object]:
@@ -81,6 +81,8 @@ workspaces: Final = Table(
     _id(),
     Column("name", Text, nullable=False),
     _created(),
+    Column("plan", Text, nullable=False, server_default="free"),
+    CheckConstraint("plan IN ('free', 'creator', 'agency')", name="plan"),
 )
 
 memberships: Final = Table(
@@ -137,7 +139,8 @@ jobs: Final = Table(
     _created(),
     Column("updated_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
     CheckConstraint(
-        "status IN ('queued', 'running', 'succeeded', 'failed', 'dead')", name="status"
+        "status IN ('queued', 'running', 'succeeded', 'failed', 'dead', 'cancelled')",
+        name="status",
     ),
     Index("ix_jobs_claim", "run_after", postgresql_where=text("status = 'queued'")),
     Index("ix_jobs_workspace_id", "workspace_id", "created_at"),
@@ -407,3 +410,32 @@ EXTERNAL_TABLES: Final = frozenset(
 
 def include_name(name: str | None, type_: str, _parent_names: object) -> bool:
     return not (type_ == "table" and name in EXTERNAL_TABLES)
+
+
+share_links: Final = Table(
+    "share_links",
+    metadata,
+    _id(),
+    Column("token_hash", Text, nullable=False, unique=True),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("report_id", Uuid, ForeignKey("reports.id", ondelete="CASCADE"), nullable=False),
+    _created(),
+    Column("revoked_at", DateTime(timezone=True)),
+    Index("ix_share_links_report", "workspace_id", "report_id"),
+)
+
+billing_orders: Final = Table(
+    "billing_orders",
+    metadata,
+    _id(),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("provider", Text, nullable=False),
+    Column("provider_order_id", Text, nullable=False, unique=True),
+    Column("plan", Text, nullable=False),
+    Column("amount_paise", BigInteger, nullable=False),
+    Column("status", Text, nullable=False, server_default="created"),
+    _created(),
+    Column("paid_at", DateTime(timezone=True)),
+    CheckConstraint("status IN ('created', 'paid')", name="status"),
+    Index("ix_billing_orders_workspace", "workspace_id", "created_at"),
+)

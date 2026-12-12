@@ -46,6 +46,11 @@ Open: Windows has no per-process memory limit in `run_tool` (dev only; productio
 | Information disclosure | Secrets in logs or errors | Secrets are `SecretStr` in settings and never printed; Langfuse gets ids, token counts and costs, never prompts | `tests/core/test_config.py`; the tracer interface in `agent/tracing.py` has no prompt or output parameter |
 | Tampering | Clickjacking or content injection in the web app | CSP, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` | `apps/web/src/lib/security-headers.test.ts`, e2e |
 
+| Information disclosure | A share link exposes a creator's video or words | Links are capabilities: 192-bit random token stored only as SHA-256, revocable; the public view is a projection built in code with no video, file name, transcript or on-screen text; unknown and revoked tokens both answer 404; `noindex`; per-IP rate limit | `tests/integration/test_share.py`, `tests/core/test_share_project.py`, `tests/api/test_startup_api.py` |
+| Information disclosure | The data export leaks secrets | Password, API key and share token hashes and embeddings are left out of the ZIP | `tests/integration/test_account.py` |
+| Tampering | A stolen session deletes the account | Deletion needs the password and the typed words "delete my account", and is rate limited per workspace | `tests/api/test_startup_api.py` |
+| Information disclosure | Deleting one account removes data a teammate still uses | Only workspaces where the user is the sole member are removed; files still referenced elsewhere stay | `tests/integration/test_account.py` |
+
 Open: OAuth tokens (M12) must be encrypted at rest with a key from the environment or Key Vault before the first one is stored. Video bytes go through the API proxy today; signed, short-lived storage URLs come with deployment (M14).
 
 ## Agent and LLM
@@ -72,7 +77,7 @@ Measured: `evals/results/redteam.md` (attack success rate, and the share of atta
 | STRIDE | Threat | Control | Proof |
 | --- | --- | --- | --- |
 | Spoofing | Calls without a valid key | Bearer API key checked before any tool runs; wrong or revoked keys are refused | `tests/mcp/test_mcp_server.py`, `tests/integration/test_agent_store.py` |
-| Elevation of privilege | External clients spend money | Tools with a real cost are not listed and are refused | `tests/mcp/test_mcp_server.py` |
+| Elevation of privilege | External clients spend money | Tools that need a human's approval are not listed and are refused; `analyze_video` reserves from the plan's quota in the same transaction as the job | `tests/mcp/test_mcp_server.py`, `tests/mcp/test_mcp_videos.py` |
 | Denial of service | A client floods tool calls | Rate limit per API key | `tests/mcp/test_mcp_server.py` |
 | Information disclosure | Another workspace's report | Same workspace scoping as the agent | `tests/mcp/test_mcp_server.py` |
 
@@ -80,6 +85,7 @@ Measured: `evals/results/redteam.md` (attack success rate, and the share of atta
 
 | Threat | Control | Proof |
 | --- | --- | --- |
-| Free sign-ups used as unlimited compute | Signup and upload rate limits; plans and quotas come in M13 | `tests/api/test_rate_limits.py` |
+| Free sign-ups used as unlimited compute | Signup and upload rate limits; monthly analysis and Hook Surgeon quotas reserved under a per-workspace advisory lock, so parallel requests cannot overshoot | `tests/api/test_rate_limits.py`, `tests/integration/test_quota.py` |
+| Paid plans granted without payment | The payment stub grants a plan only when `HOOKLAB_BILLING_STUB_GRANTS=true` (off by default); each order is used once | `tests/core/billing/test_plans.py`, `tests/api/test_startup_api.py` |
 | LLM spend beyond budget | Per-run and per-workspace monthly rupee budgets, checked before every call | scenario category `budget` |
 | Expensive tool called by injection | Costly tools need the creator's approval in the UI and are hidden from MCP | scenario category `interrupts`, `tests/mcp/test_mcp_server.py` |

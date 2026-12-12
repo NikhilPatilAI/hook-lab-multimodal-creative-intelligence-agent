@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
 from hooklab_api.main import create_app
+from hooklab_core import share
 from hooklab_core.config import Settings
 from hooklab_core.db import repo
 from hooklab_core.queue import Queue
@@ -35,6 +36,8 @@ BODIES = {
     "/v1/surgeon/{run_id}/export": {"variant_id": "var1"},
     "/v1/voice-tests/{test_id}": {"choice": 0},
 }
+# Public by design: the token is the capability (F10). Checked in test_startup_api instead.
+PUBLIC = {"/v1/share/{share_token}"}
 
 
 @pytest.fixture
@@ -110,6 +113,7 @@ def _owned(
     voice_id = script_store.create_voice(engine, ws, "Mine", profile, None)
     script_run_id = script_store.save_run(engine, ws, voice_id, "Hi", {"hook": "Hi"})
     test = script_store.create_test(engine, ws, script_run_id, voice_id, ["a", "b"], 0)
+    _, link = share.create(engine, ws, report_id)
     key = client.post("/v1/api-keys", json={"name": "owner key"}, headers=auth)
     assert key.status_code == 201, key.text
     return {
@@ -123,6 +127,7 @@ def _owned(
         "voice_id": str(voice_id),
         "script_run_id": str(script_run_id),
         "test_id": str(test.id),
+        "link_id": str(link.id),
     }
 
 
@@ -147,6 +152,8 @@ def test_every_id_route_hides_other_workspaces(client: TestClient, pg_engine: En
     assert len(routes) >= 10, routes
     leaks = []
     for method, path in routes:
+        if path in PUBLIC:
+            continue
         params = re.findall(r"{(\w+)}", path)
         unknown = [p for p in params if p not in owned]
         assert not unknown, f"{method} {path}: add an owned resource for {unknown}"

@@ -2,23 +2,25 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import type { Report } from "@/lib/api/types";
+import type { Checklist, Report } from "@/lib/api/types";
 import { findings } from "@/lib/evidence";
 import { toVtt } from "@/lib/vtt";
 
 import { AskPanel } from "../agent/ask-panel";
 import { DeepCheck } from "../agent/deep-check";
+import { ChecklistCard } from "./checklist-card";
 import { ExamplesCard } from "./examples-card";
 import { FindingsList } from "./findings-list";
 import { SafeArea } from "./safe-area";
 import { SamplePlayer } from "./sample-player";
 import { ScoreCard } from "./score-card";
+import { ShareCard } from "./share-card";
 import { SurgeonCard } from "./surgeon-card";
 import { Timeline } from "./timeline";
 
-type Props = { report: Report; videoSrc?: string | null; reportId?: string | null };
+type Props = { report: Report; videoSrc?: string | null; reportId?: string | null; checklist?: Checklist | null };
 
-export function ReportView({ report, videoSrc = null, reportId = null }: Props) {
+export function ReportView({ report, videoSrc = null, reportId = null, checklist = null }: Props) {
   const tl = report.timeline;
   const videoRef = useRef<HTMLVideoElement>(null);
   const [current, setCurrent] = useState(0);
@@ -130,11 +132,14 @@ export function ReportView({ report, videoSrc = null, reportId = null }: Props) 
           <div className="mt-4"><FindingsList items={items} onSeek={seek} /></div>
         </section>
 
+        {checklist && <ChecklistCard checklist={checklist} />}
+
         {report.examples && <ExamplesCard examples={report.examples} />}
 
         {reportId && <DeepCheck reportId={reportId} evidence={tl.evidence} onSeek={seek} />}
         {reportId && <SurgeonCard reportId={reportId} />}
         {reportId && <AskPanel reportId={reportId} evidence={tl.evidence} onSeek={seek} />}
+        {reportId && <ShareCard reportId={reportId} />}
 
         {words && (
           <section aria-labelledby="tr-h" className="glass rounded-[var(--radius-glass)] p-4 sm:p-5">

@@ -133,6 +133,18 @@ make redteam         # 72 cases, about 6 minutes on a laptop CPU (media cases ru
 
 `make help` lists every target. Targets for milestones that are not built yet exit with an error that names the milestone.
 
+## Plans, sharing and your data (M13)
+
+* **Plans and quotas.** Free has 5 analyses and 3 Hook Surgeon runs a month, counted in India time and enforced in Postgres (parallel uploads cannot overshoot). Over the quota the API answers `402` with the reset date. Failed and cancelled analyses give the quota back, and re-uploading a video that already has a report costs nothing. Creator (Rs 499) and Agency (Rs 1,999) are provisional prices.
+* **Payments are a stub.** Checkout on **Settings** (`/settings`) creates a test order and says that no money is charged. A plan changes only when `HOOKLAB_BILLING_STUB_GRANTS=true` (the local demo); Razorpay itself is not wired yet.
+* **Cost before every run.** The upload page and Hook Surgeon show which allowance a run uses; Diagnosis, Ask and Script Doctor show the median rupee cost of that run in your workspace's last 30 days once there are 5 runs, otherwise only the cap. Settings shows the month's usage. An analysis calls no paid API (Rs 0, measured), and server compute is not metered per video yet. A running analysis can be cancelled in one step.
+* **Share.** A report can make a public link (`/s/<token>`) with the score, its interval and the dead stretches, plus a 1080 x 1920 Stories card and a 1200 x 630 link preview. The link never shows the video, the file name or the words; Hook Lab stores only a hash of it, and you can turn it off.
+* **Your data.** Settings downloads everything as a ZIP of JSON files and deletes the account with your password (workspaces shared with someone else stay).
+* **Measured checklist.** Each report lists the common hook rules that have a measured link to Hook Rank in the labelled library (`make eval-checklist`, [evals/results/checklist.md](evals/results/checklist.md)). Measured on 1,596 hooks: no more than 0.5 s of silence at the start +11.6 rank points [+7.4, +16.0], speech in the first second +8.0 [+5.2, +10.8], a cut in the first 5 s +7.5 [+3.7, +11.2], text in the first second +6.7 [+2.1, +11.4], a face in the first second +4.2 [+1.5, +7.0]. A first cut by 2 s shows no clear link. These are links in past videos, not causes.
+* **Claude and other MCP clients** can now call `list_videos` and `analyze_video` (which starts an analysis on your quota, or returns the score with its interval and evidence when ready). Setup: create a key on **API keys** (`/api-keys`), then follow [apps/mcp_server/README.md](apps/mcp_server/README.md) for Claude Desktop and Claude Code.
+
+Design: [ADR 0014](docs/adr/0014-startup-layer.md).
+
 ## Repository layout
 
 ```text

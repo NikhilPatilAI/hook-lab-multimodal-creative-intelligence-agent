@@ -13,11 +13,13 @@ from __future__ import annotations
 import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from typing import TYPE_CHECKING, Annotated, Any, Final, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from hooklab_core.agent.sources import ReportSource
+from hooklab_core.billing.quota import QuotaExceeded
 from hooklab_core.media.probe import probe
 from hooklab_core.perception.schema import Evidence, Timeline
 from hooklab_core.retrieval.schema import Examples, Match
@@ -37,6 +39,7 @@ from hooklab_core.surgeon.edits import LABELS, ORDER, EditKind, candidates, defa
 from hooklab_core.surgeon.search import MAX_EDITS
 
 if TYPE_CHECKING:
+    from hooklab_core.agent.videos import VideoService
     from hooklab_core.script.service import ScriptService
 
 
@@ -57,6 +60,10 @@ class ReportRef(_Model):
 
 class VideoRef(_Model):
     video_id: uuid.UUID
+
+
+class VideoList(_Model):
+    limit: int = Field(default=20, ge=1, le=100)
 
 
 class LibrarySearch(_Model):
@@ -181,6 +188,31 @@ class ScoreOut(ToolOutput):
     score: ScoreResult
 
 
+class VideoEntry(_Model):
+    video_id: uuid.UUID
+    filename: str
+    duration_s: float
+    uploaded_at: datetime
+    report_id: uuid.UUID | None
+
+
+class VideoListOut(ToolOutput):
+    videos: list[VideoEntry]
+
+
+class AnalyzeOut(ToolOutput):
+    """Where a video's analysis stands. ``ready`` carries the score and its evidence; the score
+    comes from the trained model, with its 90% interval, and is predicted, not guaranteed."""
+
+    analysis: Literal["ready", "queued", "running"]
+    job_id: uuid.UUID
+    report_id: uuid.UUID | None
+    started_now: bool
+    score: ScoreResult | None
+    evidence: list[Evidence]
+    next_step: str
+
+
 class ExplainOut(ToolOutput):
     """The facts an explanation may cite: the score block and the measured evidence."""
 
@@ -237,6 +269,8 @@ class ToolContext:
     surgeon: Callable[[uuid.UUID, uuid.UUID], Mapping[str, Any] | None] | None = None
     # Script Doctor and Creator Voice, or None where they are not wired.
     script: ScriptService | None = None
+    # The workspace's uploads and their analysis, or None where they are not wired.
+    videos: VideoService | None = None
 
 
 class ToolFailed(RuntimeError):
@@ -382,6 +416,61 @@ def _rescore_variant(ctx: ToolContext, args: VariantRef) -> Rescored:
     )
 
 
+def _videos(ctx: ToolContext) -> VideoService:
+    if ctx.videos is None:
+        raise ToolFailed("Video analysis is not configured on this server.")
+    return ctx.videos
+
+
+def _list_videos(ctx: ToolContext, args: VideoList) -> VideoListOut:
+    rows = _videos(ctx).list_videos(ctx.workspace_id, args.limit)
+    return VideoListOut(
+        videos=[
+            VideoEntry(
+                video_id=v.id,
+                filename=v.filename,
+                duration_s=v.duration_s,
+                uploaded_at=v.created_at,
+                report_id=v.report_id,
+            )
+            for v in rows
+        ]
+    )
+
+
+def _analyze_video(ctx: ToolContext, args: VideoRef) -> AnalyzeOut:
+    try:
+        state = _videos(ctx).analyze(ctx.workspace_id, args.video_id)
+    except LookupError as exc:
+        raise ToolFailed("No such video in this workspace.") from exc
+    except QuotaExceeded as exc:
+        raise ToolFailed(str(exc)) from exc
+    if state.status != "ready" or state.report_id is None:
+        counted = " It counts as one analysis on your plan." if state.started_now else ""
+        return AnalyzeOut(
+            analysis=state.status,
+            job_id=state.job_id,
+            report_id=None,
+            started_now=state.started_now,
+            score=None,
+            evidence=[],
+            next_step=f"The analysis is {state.status}; it usually takes under a minute."
+            f"{counted} Call analyze_video again with the same video_id to get the result.",
+        )
+    report = _report(ctx, state.report_id).report
+    evidence = sorted(report.timeline.evidence, key=lambda ev: (ev.t is None, ev.t or 0.0))
+    return AnalyzeOut(
+        analysis="ready",
+        job_id=state.job_id,
+        report_id=state.report_id,
+        started_now=False,
+        score=report.score,
+        evidence=evidence,
+        next_step="Use report_id with explain_score, search_hook_library or propose_edits. "
+        "The score is predicted, not guaranteed: quote its 90% interval with it.",
+    )
+
+
 def _script(ctx: ToolContext) -> ScriptService:
     if ctx.script is None:
         raise ToolFailed("Script Doctor is not configured on this server.")
@@ -481,6 +570,31 @@ def _later(lands_in: str, what: str) -> Handler:
 
 
 _SPECS: Final = (
+    ToolSpec(
+        "list_videos",
+        "List this workspace's uploaded videos, newest first, with the report id of each one "
+        "already analysed. Upload new videos in the Hook Lab app or with POST /v1/videos.",
+        VideoList,
+        VideoListOut,
+        _list_videos,
+        timeout_s=10.0,
+        est_cost_inr=0.0,
+        replay=False,
+    ),
+    ToolSpec(
+        "analyze_video",
+        "Analyse an uploaded video's first 5 seconds: predicted share of viewers still watching "
+        "at 5 s with a 90% interval, and timestamped evidence. Returns the report when it is "
+        "ready, otherwise starts the analysis (one analysis on the plan) or reports progress; "
+        "call again with the same video_id.",
+        VideoRef,
+        AnalyzeOut,
+        _analyze_video,
+        timeout_s=15.0,
+        est_cost_inr=0.0,
+        read_only=False,
+        replay=False,
+    ),
     ToolSpec(
         "probe_video",
         "Read a stored video's duration, size, frame rate and audio presence with ffprobe.",
@@ -619,7 +733,8 @@ _SPECS: Final = (
 
 REGISTRY: Final[Mapping[str, ToolSpec]] = {spec.name: spec for spec in _SPECS}
 
-# External MCP clients get every tool except the costly ones, until quotas land (M13).
+# External MCP clients get every tool except those that need a human's approval (paid image
+# generation). Analyses are bounded by the plan's quota, enforced in the database.
 EXTERNAL_TOOLS: Final = frozenset(
     name for name, spec in REGISTRY.items() if not spec.needs_approval
 )

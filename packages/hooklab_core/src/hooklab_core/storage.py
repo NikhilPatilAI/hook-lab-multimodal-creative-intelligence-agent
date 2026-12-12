@@ -48,6 +48,10 @@ class Storage(Protocol):
 
     def delete(self, key: str) -> None: ...
 
+    def delete_prefix(self, prefix: str) -> None:
+        """Delete every object under ``prefix/`` (a run's folder, for instance)."""
+        ...
+
     def ping(self) -> None: ...
 
 
@@ -87,6 +91,13 @@ class LocalStorage:
 
     def delete(self, key: str) -> None:
         self._path(key).unlink(missing_ok=True)
+
+    def delete_prefix(self, prefix: str) -> None:
+        folder = self._path(prefix.rstrip("/"))
+        if folder == self.root.resolve() or folder == self.root:
+            raise StorageError("refusing to delete the storage root")
+        if folder.is_dir():
+            shutil.rmtree(folder)
 
     def ping(self) -> None:
         self.root.mkdir(parents=True, exist_ok=True)

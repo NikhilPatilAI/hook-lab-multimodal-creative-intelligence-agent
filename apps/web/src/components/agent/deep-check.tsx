@@ -3,6 +3,7 @@
 import { Loader2, Sparkles } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
+import { CostNote } from "@/components/billing/cost-note";
 import { Button } from "@/components/ui/button";
 import { agentApi, cites, latest, rupees } from "@/lib/agent";
 import type { AgentRun, Evidence } from "@/lib/api/types";
@@ -64,6 +65,7 @@ export function DeepCheck({ reportId, evidence, onSeek }: Props) {
           <p className="mt-1 text-[13px] leading-snug text-ink-3">
             The agent reads the evidence, cites it, and asks you when the model is unsure.
           </p>
+          <CostNote kind="agent" className="mt-1" />
         </div>
         {loaded && !pause && (
           <Button size="sm" variant={result ? "glass" : "primary"} disabled={busy} onClick={() => void act(() => agentApi.analyse(reportId))}>

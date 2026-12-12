@@ -169,6 +169,19 @@ class Settings(BaseSettings):
         default=120, ge=0, description="Diagnosis runs, resumes and chat turns together."
     )
     rate_api_keys_per_workspace_day: int = Field(default=20, ge=0)
+    rate_share_per_ip_minute: int = Field(
+        default=60, ge=0, description="Public share page and card views per IP."
+    )
+    rate_account_per_workspace_day: int = Field(
+        default=10, ge=0, description="Data exports, share links and billing checkouts."
+    )
+    billing_stub_grants: bool = Field(
+        default=False,
+        description=(
+            "Let the Razorpay stub switch a workspace to a paid plan without payment. For the "
+            "local demo only: a deployed stub must never hand out paid plans."
+        ),
+    )
     rate_mcp_per_key_minute: int = Field(default=120, ge=0)
     trusted_proxies: list[str] = Field(
         default_factory=lambda: ["127.0.0.1", "::1"],

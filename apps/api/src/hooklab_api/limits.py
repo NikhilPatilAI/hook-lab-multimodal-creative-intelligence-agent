@@ -10,6 +10,7 @@ from fastapi import HTTPException, Request, status
 from fastapi.concurrency import run_in_threadpool
 
 from hooklab_api.state import Db
+from hooklab_core.billing.quota import QuotaExceeded
 from hooklab_core.config import Settings
 from hooklab_core.ratelimit import Limit, hit
 
@@ -23,6 +24,8 @@ Name = Literal[
     "surgeon",
     "script",
     "voices",
+    "share_public",
+    "account",
 ]
 
 
@@ -37,6 +40,8 @@ def limits(settings: Settings) -> dict[Name, Limit]:
         "surgeon": Limit("surgeon", settings.rate_surgeon_per_workspace_hour, 3600),
         "script": Limit("script", settings.rate_script_per_workspace_hour, 3600),
         "voices": Limit("voices", settings.rate_voices_per_workspace_day, 86400),
+        "share_public": Limit("share_public", settings.rate_share_per_ip_minute, 60),
+        "account": Limit("account", settings.rate_account_per_workspace_day, 86400),
     }
 
 
@@ -78,3 +83,15 @@ async def enforce(db: Db, name: Name, key: str) -> None:
             "Too many requests. Wait a little and try again.",
             headers={"Retry-After": str(decision.retry_after_s)},
         )
+
+
+def quota_refused(exc: QuotaExceeded) -> HTTPException:
+    """402: the plan's monthly quota is used up. The message names the reset day."""
+    return HTTPException(
+        status.HTTP_402_PAYMENT_REQUIRED,
+        str(exc),
+        headers={
+            "X-Hooklab-Quota": exc.metric,
+            "X-Hooklab-Quota-Resets": exc.resets_at.isoformat(),
+        },
+    )

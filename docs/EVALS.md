@@ -42,6 +42,21 @@ Caveats: set 1 is small and author-written, and the shipped word weight was chos
 
 What is **not** validated yet: that model-approved edits also win with people (Arena, F7) and on real posts (Ledger, F6). Until those land (M12), a proven edit means "the model predicts it", nothing more. The fixture results above are on synthetic videos, so they show the machinery works, not that the edits help real creators. TBD (run the Arena and Ledger evals after M12).
 
+## Measured brand checklist (M13)
+
+`make eval-checklist` (`ml/eval/checklist.py`) measures six common hook rules on the labelled hook library (1,596 SnapUGC hooks, train and val splits): mean label of hooks that follow the rule minus those that do not, with a 95% bootstrap interval (2,000 resamples, seed 0). The label is a rank among Spotlight videos (ADR 0010), so effects are in rank points out of 100. Results, 2026-12-12 (`evals/results/checklist.md`):
+
+| Rule | Follow | Do not | Difference | 95% CI | On reports |
+| --- | --- | --- | --- | --- | --- |
+| No more than 0.5 s of silence at the start | 1,454 | 142 | +11.6 | [+7.4, +16.0] | yes |
+| Speech starts within the first second | 710 | 886 | +8.0 | [+5.2, +10.8] | yes |
+| At least one cut in the first 5 seconds | 276 | 1,320 | +7.5 | [+3.7, +11.2] | yes |
+| Text on screen within the first second | 1,451 | 145 | +6.7 | [+2.1, +11.4] | yes |
+| Face on screen in the first second | 880 | 716 | +4.2 | [+1.5, +7.0] | yes |
+| First cut by 2 seconds | 122 | 1,474 | +1.7 | [-4.5, +7.7] | no clear link |
+
+Six tests at 95% each means one could cross zero by chance. The links are observed, not causal; Hook Surgeon is how a change is proved on a creator's own video. The eval also writes the packaged asset the report's checklist reads.
+
 ## Script Doctor and Creator Voice (M10)
 
 `make eval-text` measures what Script Doctor's score rests on, on the SnapUGC test split, with the served `tier1-20261211-dc7407ac` and frames and audio masked (ADR 0013). Results: `evals/results/text_branch.md`.
