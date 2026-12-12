@@ -236,7 +236,7 @@ class ToolGateway:
         if spec.needs_approval and not approved:
             raise ApprovalRequired(f"tool {name!r} needs a human approval")
 
-        cached = self.audit.find_ok(self.ctx.workspace_id, key)
+        cached = self.audit.find_ok(self.ctx.workspace_id, key) if spec.replay else None
         if cached is not None:
             status: AuditStatus = "unavailable" if cached.get("status") == "unavailable" else "ok"
             ms = self._audit(name, node, key, status, started, 0.0, raw_args, cached)

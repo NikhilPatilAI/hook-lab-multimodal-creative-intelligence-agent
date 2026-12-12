@@ -551,6 +551,53 @@
         "title": "Diagnosis",
         "type": "object"
       },
+      "Edit": {
+        "additionalProperties": false,
+        "properties": {
+          "factor": {
+            "default": 1.0,
+            "maximum": 1.25,
+            "minimum": 1.0,
+            "title": "Factor",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "trim_dead_start",
+              "speed_intro",
+              "cold_open",
+              "punch_in",
+              "word_captions",
+              "text_hook_overlay"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "length_s": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Length S",
+            "type": "number"
+          },
+          "start_s": {
+            "default": 0.0,
+            "minimum": 0.0,
+            "title": "Start S",
+            "type": "number"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "Edit",
+        "type": "object"
+      },
       "EmbeddingSet": {
         "additionalProperties": false,
         "description": "Tier 1 inputs for the first 5 s, stored compactly: base64 little-endian float16.\n\nKept with the timeline so a report can be re-scored without decoding the video again.\n``audio`` is ``None`` without an audio track, ``text`` without speech or on-screen text.",
@@ -770,6 +817,70 @@
         "title": "Examples",
         "type": "object"
       },
+      "ExportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "variant_id": {
+            "pattern": "^var\\d{1,3}$",
+            "title": "Variant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant_id"
+        ],
+        "title": "ExportIn",
+        "type": "object"
+      },
+      "ExportOut": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "variant_id": {
+            "title": "Variant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant_id",
+          "status",
+          "file",
+          "error"
+        ],
+        "title": "ExportOut",
+        "type": "object"
+      },
       "FaceSample": {
         "additionalProperties": false,
         "description": "Face presence on one sampled frame: no identity, no landmarks, no attributes.",
@@ -805,6 +916,30 @@
           "boxes"
         ],
         "title": "FaceSample",
+        "type": "object"
+      },
+      "GainOut": {
+        "additionalProperties": false,
+        "properties": {
+          "high": {
+            "title": "High",
+            "type": "number"
+          },
+          "low": {
+            "title": "Low",
+            "type": "number"
+          },
+          "mean": {
+            "title": "Mean",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mean",
+          "low",
+          "high"
+        ],
+        "title": "GainOut",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -1090,6 +1225,61 @@
           "in_safe_zone"
         ],
         "title": "OcrLine",
+        "type": "object"
+      },
+      "OriginalOut": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "interval_90": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval 90"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "required": [
+          "score",
+          "interval_90",
+          "file"
+        ],
+        "title": "OriginalOut",
         "type": "object"
       },
       "Readiness": {
@@ -1448,6 +1638,191 @@
           "seconds"
         ],
         "title": "StageRun",
+        "type": "object"
+      },
+      "SurgeonReport": {
+        "additionalProperties": false,
+        "properties": {
+          "compare_length_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compare Length S"
+          },
+          "elapsed_s": {
+            "default": 0.0,
+            "title": "Elapsed S",
+            "type": "number"
+          },
+          "hook_line": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hook Line"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "noise_margin": {
+            "minimum": 0.0,
+            "title": "Noise Margin",
+            "type": "number"
+          },
+          "original": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OriginalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "recommended": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "variants": {
+            "items": {
+              "$ref": "#/components/schemas/VariantOut"
+            },
+            "title": "Variants",
+            "type": "array"
+          },
+          "version": {
+            "const": "surgeon-1",
+            "default": "surgeon-1",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "noise_margin"
+        ],
+        "title": "SurgeonReport",
+        "type": "object"
+      },
+      "SurgeonRunOut": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "export": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExportOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress"
+          },
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SurgeonReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "report_id",
+          "job_id",
+          "status",
+          "progress",
+          "error",
+          "result",
+          "export"
+        ],
+        "title": "SurgeonRunOut",
         "type": "object"
       },
       "Timeline": {
@@ -1962,6 +2337,106 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VariantOut": {
+        "additionalProperties": false,
+        "properties": {
+          "descriptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Descriptions",
+            "type": "array"
+          },
+          "edits": {
+            "items": {
+              "$ref": "#/components/schemas/Edit"
+            },
+            "title": "Edits",
+            "type": "array"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "gain": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GainOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "out_of_distribution": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Out Of Distribution"
+          },
+          "proven": {
+            "title": "Proven",
+            "type": "boolean"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "required": [
+          "id",
+          "edits",
+          "labels",
+          "descriptions",
+          "score",
+          "gain",
+          "out_of_distribution",
+          "proven"
+        ],
+        "title": "VariantOut",
         "type": "object"
       },
       "VideoInfo": {
@@ -3030,6 +3505,259 @@
         "summary": "Chat",
         "tags": [
           "agent"
+        ]
+      }
+    },
+    "/v1/reports/{report_id}/surgeon": {
+      "get": {
+        "operationId": "latest_surgeon_v1_reports__report_id__surgeon_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgeonRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Latest Surgeon",
+        "tags": [
+          "surgeon"
+        ]
+      },
+      "post": {
+        "description": "Start a Hook Surgeon search on a report; a search already running is returned instead.",
+        "operationId": "start_surgeon_v1_reports__report_id__surgeon_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgeonRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Surgeon",
+        "tags": [
+          "surgeon"
+        ]
+      }
+    },
+    "/v1/surgeon/{run_id}": {
+      "get": {
+        "operationId": "get_surgeon_v1_surgeon__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgeonRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Surgeon",
+        "tags": [
+          "surgeon"
+        ]
+      }
+    },
+    "/v1/surgeon/{run_id}/export": {
+      "post": {
+        "description": "Render the chosen variant again from the original at full resolution.",
+        "operationId": "export_variant_v1_surgeon__run_id__export_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurgeonRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Variant",
+        "tags": [
+          "surgeon"
+        ]
+      }
+    },
+    "/v1/surgeon/{run_id}/files/{name}": {
+      "get": {
+        "description": "A variant's 360p proxy (v1, v2, ...), the original proxy (original) or the export (export-var1, ...), as MP4. Supports Range.",
+        "operationId": "get_surgeon_file_v1_surgeon__run_id__files__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Surgeon File",
+        "tags": [
+          "surgeon"
         ]
       }
     },

@@ -49,6 +49,10 @@ class Tier0Scorer:
         x = np.asarray([feature_vector(t) for t in timelines], dtype=np.float64)
         return np.clip(np.asarray(self._booster.predict(x), dtype=np.float64), 0.0, 100.0)
 
+    def member_scores(self, timeline: Timeline) -> list[float]:
+        """One model, one member: the raw prediction."""
+        return [float(self.predict([timeline])[0])]
+
     def out_of_distribution(self, timeline: Timeline) -> bool:
         x = np.asarray(feature_vector(timeline), dtype=np.float64)
         measured = ~np.isnan(x)

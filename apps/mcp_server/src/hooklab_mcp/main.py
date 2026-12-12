@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sys
 import uuid
+from functools import partial
 
 import uvicorn
 
@@ -23,6 +24,7 @@ from hooklab_core.ratelimit import Limit, hit
 from hooklab_core.retrieval.examples import library_lookup
 from hooklab_core.scoring import load_scorer
 from hooklab_core.storage import LocalStorage
+from hooklab_core.surgeon import store as surgeon_store
 from hooklab_mcp.server import ApiKeyVerifier, build_server, token_key
 
 
@@ -38,7 +40,13 @@ def create_app(settings: Settings) -> object:
     library = library_lookup(settings, engine)
 
     def make_gateway(workspace_id: uuid.UUID) -> ToolGateway:
-        ctx = ToolContext(workspace_id=workspace_id, reports=source, scorer=scorer, library=library)
+        ctx = ToolContext(
+            workspace_id=workspace_id,
+            reports=source,
+            scorer=scorer,
+            library=library,
+            surgeon=partial(surgeon_store.latest_result, engine),
+        )
         return ToolGateway(ctx, audit, caller="mcp")
 
     def lookup(key: str) -> uuid.UUID | None:

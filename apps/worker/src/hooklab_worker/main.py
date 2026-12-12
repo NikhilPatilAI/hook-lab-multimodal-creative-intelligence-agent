@@ -86,7 +86,7 @@ class Worker:
             beat.join(timeout=5)
 
         try:
-            report = self.runner.analyse(job)
+            save = self.runner.process(job)
         except PermanentJobError as exc:
             stop_beat()
             self.queue.fail(job.id, self.worker_id, str(exc), retryable=False)
@@ -99,12 +99,16 @@ class Worker:
             log.exception("job %s: error, now %s", job.id, status)
         else:
             stop_beat()
-            saved = self.queue.succeed_with(job.id, self.worker_id, self.runner.saver(job, report))
+            saved = self.queue.succeed_with(job.id, self.worker_id, save)
             if saved is None:
                 log.warning("job %s: finished after losing the lock; result discarded", job.id)
             else:
                 log.info(
-                    "job %s: report %s in %.1f s", job.id, saved, time.perf_counter() - started
+                    "job %s (%s): saved %s in %.1f s",
+                    job.id,
+                    job.kind,
+                    saved,
+                    time.perf_counter() - started,
                 )
         finally:
             stop_beat()

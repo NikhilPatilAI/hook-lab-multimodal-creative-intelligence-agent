@@ -22,6 +22,8 @@ from hooklab_core.media.probe import probe
 from hooklab_core.perception.schema import Evidence, Timeline
 from hooklab_core.retrieval.schema import Examples, Match
 from hooklab_core.scoring import Scorer, ScoreResult
+from hooklab_core.surgeon.edits import LABELS, ORDER, EditKind, candidates, default_hook_line
+from hooklab_core.surgeon.search import MAX_EDITS
 
 
 class _Model(BaseModel):
@@ -50,10 +52,11 @@ class LibrarySearch(_Model):
 
 class RenderRequest(_Model):
     report_id: uuid.UUID
-    edits: list[str] = Field(min_length=1, max_length=3)
+    edits: list[EditKind] = Field(min_length=1, max_length=MAX_EDITS)
 
 
 class VariantRef(_Model):
+    report_id: uuid.UUID
     variant_id: str = Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")
 
 
@@ -99,6 +102,37 @@ class LibraryHits(ToolOutput):
     items: list[LibraryHit]
 
 
+class ProposedEdit(_Model):
+    kind: EditKind
+    label: str
+    description: str
+
+
+class Proposals(ToolOutput):
+    """Edits the evidence supports, in the order Hook Surgeon applies them. Proposals only:
+    nothing is claimed to help until a finished run scores it."""
+
+    edits: list[ProposedEdit]
+
+
+class VariantFound(ToolOutput):
+    variant_id: str = ""
+    labels: list[str] = Field(default_factory=list)
+    rendered: bool = False
+
+
+class Rescored(ToolOutput):
+    """A variant's score from a finished Hook Surgeon run, made by the trained model."""
+
+    variant_id: str = ""
+    score: float | None = None
+    gain_mean: float | None = None
+    gain_low: float | None = None
+    noise_margin: float | None = None
+    out_of_distribution: bool = False
+    proven: bool = False
+
+
 class ProbeOut(ToolOutput):
     duration_s: float
     width: int
@@ -132,6 +166,8 @@ class ToolContext:
     probe_timeout_s: float = 30.0
     # Similar library examples for a timeline (k at most), or None where no library is wired.
     library: Callable[[Timeline, int], Examples] | None = None
+    # The latest finished Hook Surgeon result for (workspace, report), or None.
+    surgeon: Callable[[uuid.UUID, uuid.UUID], Mapping[str, Any] | None] | None = None
 
 
 class ToolFailed(RuntimeError):
@@ -154,6 +190,8 @@ class ToolSpec:
     version: str = "1"
     needs_approval: bool = False
     read_only: bool = True
+    # False for tools whose answer can change between calls with the same arguments.
+    replay: bool = True
 
 
 def _report(ctx: ToolContext, report_id: uuid.UUID) -> Any:
@@ -212,6 +250,69 @@ def _search_hook_library(ctx: ToolContext, args: LibrarySearch) -> LibraryHits:
     return LibraryHits(status=examples.status, reason=examples.reason, items=items)
 
 
+def _propose_edits(ctx: ToolContext, args: ReportRef) -> Proposals:
+    timeline = _report(ctx, args.report_id).report.timeline
+    edits = candidates(timeline, hook_line=default_hook_line(timeline))
+    return Proposals(
+        edits=[
+            ProposedEdit(kind=e.kind, label=LABELS[e.kind], description=e.describe()) for e in edits
+        ]
+    )
+
+
+_NOT_RUN: Final = (
+    "Hook Surgeon has not run on this report yet. Start it from the report page; the worker "
+    "renders and scores the edits, the agent never does."
+)
+
+
+def _surgeon_result(ctx: ToolContext, report_id: uuid.UUID) -> Mapping[str, Any] | None:
+    _report(ctx, report_id)  # a report from another workspace fails here
+    if ctx.surgeon is None:
+        return None
+    result = ctx.surgeon(ctx.workspace_id, report_id)
+    if result is None or result.get("status") != "ok":
+        return None
+    return result
+
+
+def _render_variant(ctx: ToolContext, args: RenderRequest) -> VariantFound:
+    result = _surgeon_result(ctx, args.report_id)
+    if result is None:
+        return VariantFound(status="unavailable", reason=_NOT_RUN)
+    wanted = sorted(set(args.edits), key=ORDER.index)
+    for v in result.get("variants", []):
+        if (
+            [e["kind"] for e in v.get("edits", [])] == wanted
+            and v.get("file")
+            and not v.get("error")
+        ):
+            return VariantFound(variant_id=str(v["id"]), labels=list(v["labels"]), rendered=True)
+    return VariantFound(
+        status="unavailable",
+        reason="The last Hook Surgeon run did not render this combination of edits.",
+    )
+
+
+def _rescore_variant(ctx: ToolContext, args: VariantRef) -> Rescored:
+    result = _surgeon_result(ctx, args.report_id)
+    if result is None:
+        return Rescored(status="unavailable", reason=_NOT_RUN)
+    variant = next((v for v in result.get("variants", []) if v.get("id") == args.variant_id), None)
+    if variant is None or not variant.get("gain"):
+        return Rescored(status="unavailable", reason="No scored variant with that id.")
+    gain = variant["gain"]
+    return Rescored(
+        variant_id=args.variant_id,
+        score=variant.get("score"),
+        gain_mean=gain["mean"],
+        gain_low=gain["low"],
+        noise_margin=result.get("noise_margin"),
+        out_of_distribution=bool(variant.get("out_of_distribution")),
+        proven=bool(variant.get("proven")),
+    )
+
+
 def _later(lands_in: str, what: str) -> Handler:
     def handler(_ctx: ToolContext, _args: Any) -> Unavailable:
         return Unavailable(lands_in=lands_in, reason=f"{what} lands in {lands_in}.")
@@ -267,31 +368,36 @@ _SPECS: Final = (
     ),
     ToolSpec(
         "propose_edits",
-        "Propose up to three FFmpeg edits to the first 5 seconds, from the evidence.",
+        "Propose FFmpeg edits to the first seconds that the report's evidence supports.",
         ReportRef,
-        Unavailable,
-        _later("M9", "Hook Surgeon"),
+        Proposals,
+        _propose_edits,
         timeout_s=30.0,
         est_cost_inr=0.0,
+        version="2",
     ),
     ToolSpec(
         "render_variant",
-        "Render a 360p proxy of the video with the given edits applied.",
+        "Find the 360p variant with these edits (at most two) in the report's finished Hook "
+        "Surgeon run. Rendering happens on the worker, never inside the agent.",
         RenderRequest,
-        Unavailable,
-        _later("M9", "Hook Surgeon"),
-        timeout_s=300.0,
+        VariantFound,
+        _render_variant,
+        timeout_s=10.0,
         est_cost_inr=0.0,
-        read_only=False,
+        version="2",
+        replay=False,
     ),
     ToolSpec(
         "rescore_variant",
-        "Score a rendered variant with the same model as the original.",
+        "Return a rendered variant's score, gain and lower bound from the trained model.",
         VariantRef,
-        Unavailable,
-        _later("M9", "Hook Surgeon"),
-        timeout_s=120.0,
+        Rescored,
+        _rescore_variant,
+        timeout_s=10.0,
         est_cost_inr=0.0,
+        version="2",
+        replay=False,
     ),
     ToolSpec(
         "rewrite_hook",

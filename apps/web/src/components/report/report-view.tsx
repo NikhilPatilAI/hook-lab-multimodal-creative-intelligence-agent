@@ -13,6 +13,7 @@ import { FindingsList } from "./findings-list";
 import { SafeArea } from "./safe-area";
 import { SamplePlayer } from "./sample-player";
 import { ScoreCard } from "./score-card";
+import { SurgeonCard } from "./surgeon-card";
 import { Timeline } from "./timeline";
 
 type Props = { report: Report; videoSrc?: string | null; reportId?: string | null };
@@ -25,11 +26,21 @@ export function ReportView({ report, videoSrc = null, reportId = null }: Props) 
   const [showSafe, setShowSafe] = useState(false);
   const vertical = tl.video.height / tl.video.width >= 1.6;
   const items = useMemo(() => findings(tl.evidence, tl.window_s), [tl.evidence, tl.window_s]);
-  const captions = useMemo(() => {
-    if (!videoSrc || !tl.transcript?.words.length) return null;
-    return URL.createObjectURL(new Blob([toVtt(tl.transcript.words)], { type: "text/vtt" }));
-  }, [videoSrc, tl.transcript]);
-  useEffect(() => () => { if (captions) URL.revokeObjectURL(captions); }, [captions]);
+  // Blob URLs exist only in the browser: made during server rendering they break hydration and
+  // the browser refuses them. The track renders without a src and gets its URL on attach.
+  const vtt = useMemo(
+    () => (videoSrc && tl.transcript?.words.length ? toVtt(tl.transcript.words) : null),
+    [videoSrc, tl.transcript],
+  );
+  const attachCaptions = useCallback(
+    (track: HTMLTrackElement | null) => {
+      if (!track || !vtt) return;
+      const url = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
+      track.src = url;
+      return () => URL.revokeObjectURL(url);
+    },
+    [vtt],
+  );
 
   // Sample mode: a clock over the first seconds, looping. Real mode: follow the video element.
   useEffect(() => {
@@ -79,7 +90,7 @@ export function ReportView({ report, videoSrc = null, reportId = null }: Props) 
               preload="metadata"
               data-testid="report-video"
             >
-              {captions && <track kind="captions" src={captions} srcLang={tl.transcript?.language ?? "en"} label="Captions" default />}
+              {vtt && <track ref={attachCaptions} kind="captions" srcLang={tl.transcript?.language ?? "en"} label="Captions" default />}
             </video>
             {vertical && showSafe && <SafeArea />}
             {vertical && (
@@ -122,6 +133,7 @@ export function ReportView({ report, videoSrc = null, reportId = null }: Props) 
         {report.examples && <ExamplesCard examples={report.examples} />}
 
         {reportId && <DeepCheck reportId={reportId} evidence={tl.evidence} onSeek={seek} />}
+        {reportId && <SurgeonCard reportId={reportId} />}
         {reportId && <AskPanel reportId={reportId} evidence={tl.evidence} onSeek={seek} />}
 
         {words && (

@@ -156,3 +156,16 @@ def test_load_scorer_keeps_tier0_when_tier1_is_broken(
     (tier1_root / "tier1-test-0001" / "weights.npz").write_bytes(b"not a zip")
     settings = Settings(tier0_model_dir=tier0_root, tier1_model_dir=tier1_root)
     assert load_scorer(settings).name == "tier0"
+
+
+def test_member_scores_average_to_the_served_score(models: tuple[Path, Path, np.ndarray]) -> None:
+    tier0_root, tier1_root, direction = models
+    scorer = load_tier1(tier1_root, tier0_root)
+    assert scorer is not None
+    timeline = _embedded(make_timeline(), np.tile(direction, (N_FRAMES, 1)))
+    members = scorer.member_scores(timeline)
+    assert len(members) == len(scorer._members)
+    served = scorer.score(timeline).percentile
+    assert served is not None
+    assert sum(members) / len(members) == pytest.approx(served, abs=0.06)
+    assert len(scorer.member_scores(make_timeline())) == 1  # no embeddings: Tier 0 alone

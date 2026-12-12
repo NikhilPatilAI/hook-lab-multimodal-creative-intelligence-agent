@@ -1,0 +1,551 @@
+{
+  "measured_at": "2026-12-12T06:12:57+00:00",
+  "model_version": "tier1-20261211-dc7407ac+tier0-20261211-94b9b42e",
+  "noise": {
+    "null_edits": [
+      {
+        "fixture": "hindi_text",
+        "skipped": "too short to compare"
+      },
+      {
+        "fixture": "short_landscape",
+        "skipped": "too short to compare"
+      },
+      {
+        "fixture": "slow_start",
+        "null_edit": "drop the first 1 frame(s)",
+        "member_diffs": [
+          1.924,
+          1.601,
+          1.723,
+          1.972,
+          1.674
+        ],
+        "max_abs": 1.972
+      },
+      {
+        "fixture": "slow_start",
+        "null_edit": "drop the first 2 frame(s)",
+        "member_diffs": [
+          1.337,
+          1.171,
+          1.643,
+          1.635,
+          1.839
+        ],
+        "max_abs": 1.839
+      },
+      {
+        "fixture": "static_slide",
+        "skipped": "too short to compare"
+      },
+      {
+        "fixture": "strong_start",
+        "null_edit": "drop the first 1 frame(s)",
+        "member_diffs": [
+          0.141,
+          1.952,
+          2.04,
+          1.099,
+          3.747
+        ],
+        "max_abs": 3.747
+      },
+      {
+        "fixture": "strong_start",
+        "null_edit": "drop the first 2 frame(s)",
+        "member_diffs": [
+          -0.358,
+          0.281,
+          0.357,
+          0.308,
+          2.279
+        ],
+        "max_abs": 2.279
+      }
+    ],
+    "largest_change": 3.747,
+    "margin": 3.8
+  },
+  "acceptance": {
+    "slow_start_has_a_proven_edit": true,
+    "strong_start_has_no_recommendation": true
+  },
+  "runs": {
+    "slow_start": {
+      "elapsed_s": 310.8,
+      "report": {
+        "version": "surgeon-1",
+        "status": "ok",
+        "reason": "An edit is recommended only when every ensemble member scores it higher than the original by more than the measured noise, and the result is in distribution. Predicted, not guaranteed.",
+        "model_version": "tier1-20261211-dc7407ac+tier0-20261211-94b9b42e",
+        "compare_length_s": 6.5,
+        "noise_margin": 3.8,
+        "hook_line": "Here is how to fix a slow hook",
+        "original": {
+          "score": 46.2,
+          "interval_90": [
+            8.9,
+            83.5
+          ],
+          "file": "original.mp4"
+        },
+        "variants": [
+          {
+            "id": "var1",
+            "edits": [
+              {
+                "kind": "trim_dead_start",
+                "start_s": 0.0,
+                "length_s": 2.0,
+                "factor": 1.0,
+                "text": ""
+              },
+              {
+                "kind": "cold_open",
+                "start_s": 3.0,
+                "length_s": 2.0,
+                "factor": 1.0,
+                "text": ""
+              }
+            ],
+            "labels": [
+              "Trim the dead start",
+              "Cold open"
+            ],
+            "descriptions": [
+              "Cut the first 2.0 s, where nothing happens",
+              "Open with the moment at 3.0 to 5.0 s"
+            ],
+            "score": 74.0,
+            "gain": {
+              "mean": 27.77,
+              "low": 20.73,
+              "high": 36.24
+            },
+            "out_of_distribution": true,
+            "proven": false,
+            "error": null,
+            "file": "v5.mp4"
+          },
+          {
+            "id": "var2",
+            "edits": [
+              {
+                "kind": "cold_open",
+                "start_s": 3.0,
+                "length_s": 2.0,
+                "factor": 1.0,
+                "text": ""
+              },
+              {
+                "kind": "text_hook_overlay",
+                "start_s": 0.0,
+                "length_s": 0.0,
+                "factor": 1.0,
+                "text": "Here is how to fix a slow hook"
+              }
+            ],
+            "labels": [
+              "Cold open",
+              "Hook line on screen"
+            ],
+            "descriptions": [
+              "Open with the moment at 3.0 to 5.0 s",
+              "Show \"Here is how to fix a slow hook\" for the first 2.5 s"
+            ],
+            "score": 63.9,
+            "gain": {
+              "mean": 17.65,
+              "low": 9.95,
+              "high": 24.68
+            },
+            "out_of_distribution": false,
+            "proven": true,
+            "error": null,
+            "file": "v7.mp4"
+          },
+          {
+            "id": "var3",
+            "edits": [
+              {
+                "kind": "trim_dead_start",
+                "start_s": 0.0,
+                "length_s": 2.0,
+                "factor": 1.0,
+                "text": ""
+              },
+              {
+                "kind": "text_hook_overlay",
+                "start_s": 0.0,
+                "length_s": 0.0,
+                "factor": 1.0,
+                "text": "Here is how to fix a slow hook"
+              }
+            ],
+            "labels": [
+              "Trim the dead start",
+              "Hook line on screen"
+            ],
+            "descriptions": [
+              "Cut the first 2.0 s, where nothing happens",
+              "Show \"Here is how to fix a slow hook\" for the first 2.5 s"
+            ],
+            "score": 63.6,
+            "gain": {
+              "mean": 17.36,
+              "low": 9.77,
+              "high": 27.88
+            },
+            "out_of_distribution": true,
+            "proven": false,
+            "error": null,
+            "file": "v9.mp4"
+          },
+          {
+            "id": "var4",
+            "edits": [
+              {
+                "kind": "cold_open",
+                "start_s": 3.0,
+                "length_s": 2.0,
+                "factor": 1.0,
+                "text": ""
+              }
+            ],
+            "labels": [
+              "Cold open"
+            ],
+            "descriptions": [
+              "Open with the moment at 3.0 to 5.0 s"
+            ],
+            "score": 61.1,
+            "gain": {
+              "mean": 14.88,
+              "low": 7.3,
+              "high": 21.9
+            },
+            "out_of_distribution": false,
+            "proven": true,
+            "error": null,
+            "file": "v2.mp4"
+          },
+          {
+            "id": "var5",
+            "edits": [
+              {
+                "kind": "cold_open",
+                "start_s": 3.0,
+                "length_s": 2.0,
+                "factor": 1.0,
+                "text": ""
+              },
+              {
+                "kind": "punch_in",
+                "start_s": 0.0,
+                "length_s": 0.0,
+                "factor": 1.0,
+                "text": ""
+              }
+            ],
+            "labels": [
+              "Cold open",
+              "Punch-in zoom"
+            ],
+            "descriptions": [
+              "Open with the moment at 3.0 to 5.0 s",
+              "Zoom in to 1.15x over the first 1.5 s"
+            ],
+            "score": 59.5,
+            "gain": {
+              "mean": 13.25,
+              "low": 5.42,
+              "high": 19.95
+            },
+            "out_of_distribution": false,
+            "proven": true,
+            "error": null,
+            "file": "v6.mp4"
+          },
+          {
+            "id": "var6",
+            "edits": [
+              {
+                "kind": "trim_dead_start",
+                "start_s": 0.0,
+                "length_s": 2.0,
+                "factor": 1.0,
+                "text": ""
+              }
+            ],
+            "labels": [
+              "Trim the dead start"
+            ],
+            "descriptions": [
+              "Cut the first 2.0 s, where nothing happens"
+            ],
+            "score": 58.9,
+            "gain": {
+              "mean": 12.71,
+              "low": 4.74,
+              "high": 23.12
+            },
+            "out_of_distribution": true,
+            "proven": false,
+            "error": null,
+            "file": "v1.mp4"
+          },
+          {
+            "id": "var7",
+            "edits": [
+              {
+                "kind": "trim_dead_start",
+                "start_s": 0.0,
+                "length_s": 2.0,
+                "factor": 1.0,
+                "text": ""
+              },
+              {
+                "kind": "punch_in",
+                "start_s": 0.0,
+                "length_s": 0.0,
+                "factor": 1.0,
+                "text": ""
+              }
+            ],
+            "labels": [
+              "Trim the dead start",
+              "Punch-in zoom"
+            ],
+            "descriptions": [
+              "Cut the first 2.0 s, where nothing happens",
+              "Zoom in to 1.15x over the first 1.5 s"
+            ],
+            "score": 58.9,
+            "gain": {
+              "mean": 12.7,
+              "low": 4.46,
+              "high": 23.06
+            },
+            "out_of_distribution": true,
+            "proven": false,
+            "error": null,
+            "file": "v8.mp4"
+          },
+          {
+            "id": "var8",
+            "edits": [
+              {
+                "kind": "text_hook_overlay",
+                "start_s": 0.0,
+                "length_s": 0.0,
+                "factor": 1.0,
+                "text": "Here is how to fix a slow hook"
+              }
+            ],
+            "labels": [
+              "Hook line on screen"
+            ],
+            "descriptions": [
+              "Show \"Here is how to fix a slow hook\" for the first 2.5 s"
+            ],
+            "score": 50.1,
+            "gain": {
+              "mean": 3.84,
+              "low": -1.63,
+              "high": 9.18
+            },
+            "out_of_distribution": true,
+            "proven": false,
+            "error": null,
+            "file": "v4.mp4"
+          },
+          {
+            "id": "var9",
+            "edits": [
+              {
+                "kind": "punch_in",
+                "start_s": 0.0,
+                "length_s": 0.0,
+                "factor": 1.0,
+                "text": ""
+              },
+              {
+                "kind": "text_hook_overlay",
+                "start_s": 0.0,
+                "length_s": 0.0,
+                "factor": 1.0,
+                "text": "Here is how to fix a slow hook"
+              }
+            ],
+            "labels": [
+              "Punch-in zoom",
+              "Hook line on screen"
+            ],
+            "descriptions": [
+              "Zoom in to 1.15x over the first 1.5 s",
+              "Show \"Here is how to fix a slow hook\" for the first 2.5 s"
+            ],
+            "score": 50.1,
+            "gain": {
+              "mean": 3.84,
+              "low": -1.63,
+              "high": 9.18
+            },
+            "out_of_distribution": true,
+            "proven": false,
+            "error": null,
+            "file": "v10.mp4"
+          },
+          {
+            "id": "var10",
+            "edits": [
+              {
+                "kind": "punch_in",
+                "start_s": 0.0,
+                "length_s": 0.0,
+                "factor": 1.0,
+                "text": ""
+              }
+            ],
+            "labels": [
+              "Punch-in zoom"
+            ],
+            "descriptions": [
+              "Zoom in to 1.15x over the first 1.5 s"
+            ],
+            "score": 46.2,
+            "gain": {
+              "mean": 0.0,
+              "low": -3.8,
+              "high": 3.8
+            },
+            "out_of_distribution": false,
+            "proven": false,
+            "error": null,
+            "file": "v3.mp4"
+          }
+        ],
+        "recommended": "var2",
+        "elapsed_s": 310.8
+      }
+    },
+    "strong_start": {
+      "elapsed_s": 138.1,
+      "report": {
+        "version": "surgeon-1",
+        "status": "ok",
+        "reason": "An edit is recommended only when every ensemble member scores it higher than the original by more than the measured noise, and the result is in distribution. Predicted, not guaranteed.",
+        "model_version": "tier1-20261211-dc7407ac+tier0-20261211-94b9b42e",
+        "compare_length_s": 5.5,
+        "noise_margin": 3.8,
+        "hook_line": "Stop scrolling",
+        "original": {
+          "score": 66.9,
+          "interval_90": [
+            29.6,
+            100.0
+          ],
+          "file": "original.mp4"
+        },
+        "variants": [
+          {
+            "id": "var1",
+            "edits": [
+              {
+                "kind": "punch_in",
+                "start_s": 0.0,
+                "length_s": 0.0,
+                "factor": 1.0,
+                "text": ""
+              }
+            ],
+            "labels": [
+              "Punch-in zoom"
+            ],
+            "descriptions": [
+              "Zoom in to 1.15x over the first 1.5 s"
+            ],
+            "score": 67.5,
+            "gain": {
+              "mean": 0.58,
+              "low": -3.72,
+              "high": 4.73
+            },
+            "out_of_distribution": true,
+            "proven": false,
+            "error": null,
+            "file": "v2.mp4"
+          },
+          {
+            "id": "var2",
+            "edits": [
+              {
+                "kind": "cold_open",
+                "start_s": 3.0,
+                "length_s": 2.0,
+                "factor": 1.0,
+                "text": ""
+              }
+            ],
+            "labels": [
+              "Cold open"
+            ],
+            "descriptions": [
+              "Open with the moment at 3.0 to 5.0 s"
+            ],
+            "score": 58.0,
+            "gain": {
+              "mean": -8.92,
+              "low": -16.58,
+              "high": -0.04
+            },
+            "out_of_distribution": true,
+            "proven": false,
+            "error": null,
+            "file": "v1.mp4"
+          },
+          {
+            "id": "var3",
+            "edits": [
+              {
+                "kind": "cold_open",
+                "start_s": 3.0,
+                "length_s": 2.0,
+                "factor": 1.0,
+                "text": ""
+              },
+              {
+                "kind": "punch_in",
+                "start_s": 0.0,
+                "length_s": 0.0,
+                "factor": 1.0,
+                "text": ""
+              }
+            ],
+            "labels": [
+              "Cold open",
+              "Punch-in zoom"
+            ],
+            "descriptions": [
+              "Open with the moment at 3.0 to 5.0 s",
+              "Zoom in to 1.15x over the first 1.5 s"
+            ],
+            "score": 57.2,
+            "gain": {
+              "mean": -9.68,
+              "low": -17.52,
+              "high": -0.6
+            },
+            "out_of_distribution": true,
+            "proven": false,
+            "error": null,
+            "file": "v3.mp4"
+          }
+        ],
+        "recommended": null,
+        "elapsed_s": 138.1
+      }
+    }
+  }
+}

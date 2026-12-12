@@ -6,6 +6,7 @@ Live LLM calls happen only when a key is set; otherwise every answer is a templa
 from __future__ import annotations
 
 import uuid
+from functools import partial
 from typing import Any
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -22,6 +23,7 @@ from hooklab_core.retrieval.embed import LazyEmbedder
 from hooklab_core.retrieval.examples import library_lookup
 from hooklab_core.scoring import load_scorer
 from hooklab_core.storage import Storage
+from hooklab_core.surgeon import store as surgeon_store
 
 
 def conninfo_for(engine: Engine) -> tuple[str, str]:
@@ -46,7 +48,13 @@ def build_agent_service(
     library = library_lookup(settings, engine)
 
     def make_gateway(workspace_id: uuid.UUID, run_id: str) -> ToolGateway:
-        ctx = ToolContext(workspace_id=workspace_id, reports=source, scorer=scorer, library=library)
+        ctx = ToolContext(
+            workspace_id=workspace_id,
+            reports=source,
+            scorer=scorer,
+            library=library,
+            surgeon=partial(surgeon_store.latest_result, engine),
+        )
         return ToolGateway(ctx, audit, caller="agent", run_id=run_id)
 
     llm = LlmService(

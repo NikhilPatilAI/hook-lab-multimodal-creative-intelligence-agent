@@ -26,3 +26,6 @@ export type Interrupt = S["InterruptOut"];
 export type AnalysisResult = S["AnalysisResultOut"];
 export type ApiKey = S["ApiKeyOut"];
 export type ApiKeyCreated = S["ApiKeyCreatedOut"];
+export type SurgeonRun = S["SurgeonRunOut"];
+export type SurgeonResult = S["SurgeonReport"];
+export type SurgeonVariant = S["VariantOut"];

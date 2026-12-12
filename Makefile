@@ -14,7 +14,7 @@ N ?= 2000
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check \
+.PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check eval-surgeon \
 	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval agent-evals eval-retrieval library redteam seed demo-down demo-reset weights deploy mcp 	web-install web web-build web-check e2e openapi sample-report
 
 help: ## List every target
@@ -126,6 +126,9 @@ library: ## Build the hook library from the perceived SnapUGC train and val vide
 
 eval-retrieval: ## Retrieval eval (cross-language matching, outcome once M3 lands), writes evals/results (M7)
 	$(RUN) python scripts/eval_retrieval.py
+
+eval-surgeon: ## Hook Surgeon acceptance and null-edit noise margin on the fixtures, writes evals/results (M9)
+	$(RUN) python ml/eval/surgeon.py
 
 redteam: ## Prompt injection and score manipulation suite, fails on any success (M11)
 	$(RUN) python scripts/redteam.py

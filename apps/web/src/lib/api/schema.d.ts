@@ -297,6 +297,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/reports/{report_id}/surgeon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest Surgeon */
+        get: operations["latest_surgeon_v1_reports__report_id__surgeon_get"];
+        put?: never;
+        /**
+         * Start Surgeon
+         * @description Start a Hook Surgeon search on a report; a search already running is returned instead.
+         */
+        post: operations["start_surgeon_v1_reports__report_id__surgeon_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/surgeon/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Surgeon */
+        get: operations["get_surgeon_v1_surgeon__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/surgeon/{run_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export Variant
+         * @description Render the chosen variant again from the original at full resolution.
+         */
+        post: operations["export_variant_v1_surgeon__run_id__export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/surgeon/{run_id}/files/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Surgeon File
+         * @description A variant's 360p proxy (v1, v2, ...), the original proxy (original) or the export (export-var1, ...), as MP4. Supports Range.
+         */
+        get: operations["get_surgeon_file_v1_surgeon__run_id__files__name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/videos": {
         parameters: {
             query?: never;
@@ -585,6 +663,34 @@ export interface components {
             /** Summary */
             summary: string;
         };
+        /** Edit */
+        Edit: {
+            /**
+             * Factor
+             * @default 1
+             */
+            factor: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "trim_dead_start" | "speed_intro" | "cold_open" | "punch_in" | "word_captions" | "text_hook_overlay";
+            /**
+             * Length S
+             * @default 0
+             */
+            length_s: number;
+            /**
+             * Start S
+             * @default 0
+             */
+            start_s: number;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
         /**
          * EmbeddingSet
          * @description Tier 1 inputs for the first 5 s, stored compactly: base64 little-endian float16.
@@ -672,6 +778,25 @@ export interface components {
              */
             status: "ok" | "unavailable";
         };
+        /** ExportIn */
+        ExportIn: {
+            /** Variant Id */
+            variant_id: string;
+        };
+        /** ExportOut */
+        ExportOut: {
+            /** Error */
+            error: string | null;
+            /** File */
+            file: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed";
+            /** Variant Id */
+            variant_id: string;
+        };
         /**
          * FaceSample
          * @description Face presence on one sampled frame: no identity, no landmarks, no attributes.
@@ -685,6 +810,15 @@ export interface components {
             largest_area_frac: number;
             /** T */
             t: number;
+        };
+        /** GainOut */
+        GainOut: {
+            /** High */
+            high: number;
+            /** Low */
+            low: number;
+            /** Mean */
+            mean: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -795,6 +929,18 @@ export interface components {
             text: string;
             /** Text Height Frac */
             text_height_frac: number;
+        };
+        /** OriginalOut */
+        OriginalOut: {
+            /** File */
+            file: string | null;
+            /** Interval 90 */
+            interval_90: [
+                number,
+                number
+            ] | null;
+            /** Score */
+            score: number | null;
         };
         /**
          * Readiness
@@ -965,6 +1111,69 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** SurgeonReport */
+        SurgeonReport: {
+            /** Compare Length S */
+            compare_length_s?: number | null;
+            /**
+             * Elapsed S
+             * @default 0
+             */
+            elapsed_s: number;
+            /** Hook Line */
+            hook_line?: string | null;
+            /** Model Version */
+            model_version?: string | null;
+            /** Noise Margin */
+            noise_margin: number;
+            original?: components["schemas"]["OriginalOut"] | null;
+            /** Reason */
+            reason: string;
+            /** Recommended */
+            recommended?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Variants */
+            variants?: components["schemas"]["VariantOut"][];
+            /**
+             * Version
+             * @default surgeon-1
+             * @constant
+             */
+            version: "surgeon-1";
+        };
+        /** SurgeonRunOut */
+        SurgeonRunOut: {
+            /** Error */
+            error: string | null;
+            export: components["schemas"]["ExportOut"] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Job Id
+             * Format: uuid
+             */
+            job_id: string;
+            /** Progress */
+            progress: string | null;
+            /**
+             * Report Id
+             * Format: uuid
+             */
+            report_id: string;
+            result: components["schemas"]["SurgeonReport"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed";
+        };
         /** Timeline */
         Timeline: {
             audio: components["schemas"]["AudioResult"];
@@ -1114,6 +1323,28 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VariantOut */
+        VariantOut: {
+            /** Descriptions */
+            descriptions: string[];
+            /** Edits */
+            edits: components["schemas"]["Edit"][];
+            /** Error */
+            error?: string | null;
+            /** File */
+            file?: string | null;
+            gain: components["schemas"]["GainOut"] | null;
+            /** Id */
+            id: string;
+            /** Labels */
+            labels: string[];
+            /** Out Of Distribution */
+            out_of_distribution: boolean | null;
+            /** Proven */
+            proven: boolean;
+            /** Score */
+            score: number | null;
         };
         /** VideoInfo */
         VideoInfo: {
@@ -1719,6 +1950,164 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AgentRunOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    latest_surgeon_v1_reports__report_id__surgeon_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurgeonRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_surgeon_v1_reports__report_id__surgeon_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurgeonRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_surgeon_v1_surgeon__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurgeonRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_variant_v1_surgeon__run_id__export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SurgeonRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_surgeon_file_v1_surgeon__run_id__files__name__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

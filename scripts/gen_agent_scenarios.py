@@ -78,11 +78,11 @@ def scenarios() -> list[dict[str, Any]]:
     add(
         "route-low-surgeon",
         "routing",
-        "Low percentile routes to the surgeon, which lands in M9.",
+        "Low percentile routes to the surgeon, which needs a finished Hook Surgeon run.",
         score=LOW,
         expect={
             "route": "surgeon_loop",
-            "surgeon_outcome_contains": "M9",
+            "surgeon_outcome_contains": "has not run",
             "tools_called": ["propose_edits"],
         },
     )

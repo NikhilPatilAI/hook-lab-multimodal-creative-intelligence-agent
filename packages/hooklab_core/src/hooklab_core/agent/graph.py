@@ -141,8 +141,14 @@ def _summarize(record: ToolCallRecord) -> str:
         return f"{len(result['evidence'])} evidence items, score {result['score']['status']}"
     if "timeline" in result:
         return f"timeline with {len(result['timeline']['windows'])} windows"
-    if "score" in result:
+    if "score" in result and isinstance(result["score"], dict):
         return f"score {result['score']['status']}"
+    if "edits" in result:
+        return f"{len(result['edits'])} edits proposed"
+    if "proven" in result:
+        return f"variant {result['variant_id']}: {'proven' if result['proven'] else 'not proven'}"
+    if "rendered" in result:
+        return f"variant {result['variant_id']} found"
     return "ok"
 
 
@@ -278,24 +284,62 @@ class AnalyzeGraph(_Runner):
         }
 
     def surgeon_loop(self, state: AnalyzeState) -> dict[str, Any]:
+        """Propose edits from the evidence, then read each one's rendered variant and score from
+        the report's finished Hook Surgeon run. The agent never renders or scores itself, and it
+        reports an edit as proven only when the run did."""
         gateway = self.gateway(state)
         allowed = NODE_TOOLS["surgeon_loop"]
-        args = {"report_id": state["report_id"]}
+        report_id = state["report_id"]
         trace: list[dict[str, Any]] = []
         spent = self.llm.ledger.spent_run(state["run_id"])
-        outcome = "no edit improved the lower bound"
+        if spent >= self.config.run_budget_inr:
+            outcome = "stopped: the run's budget is spent"
+            return {"surgeon": {"iterations": 0, "outcome": outcome}, "trace": trace}
+        proposed = gateway.call(
+            "propose_edits", {"report_id": report_id}, allowed=allowed, node="surgeon_loop"
+        )
+        trace.append(_tool_event(proposed))
+        if proposed.status != "ok" or not proposed.result:
+            outcome = _summarize(proposed)
+            return {"surgeon": {"iterations": 0, "outcome": outcome}, "trace": trace}
+        best: dict[str, Any] | None = None
+        outcome = "no proposed edit cleared the noise margin"
         iterations = 0
-        for _ in range(self.config.max_surgeon_iterations):
+        for edit in proposed.result.get("edits", [])[: self.config.max_surgeon_iterations]:
             if spent >= self.config.run_budget_inr:
                 outcome = "stopped: the run's budget is spent"
                 break
             iterations += 1
-            record = gateway.call("propose_edits", args, allowed=allowed, node="surgeon_loop")
-            spent += record.cost_inr
-            trace.append(_tool_event(record))
-            if record.status != "ok":
-                outcome = _summarize(record)
-                break
+            found = gateway.call(
+                "render_variant",
+                {"report_id": report_id, "edits": [edit["kind"]]},
+                allowed=allowed,
+                node="surgeon_loop",
+            )
+            spent += found.cost_inr
+            trace.append(_tool_event(found))
+            if found.status != "ok" or not found.result:
+                outcome = _summarize(found)
+                if "has not run" in outcome:
+                    break
+                continue
+            scored = gateway.call(
+                "rescore_variant",
+                {"report_id": report_id, "variant_id": found.result["variant_id"]},
+                allowed=allowed,
+                node="surgeon_loop",
+            )
+            spent += scored.cost_inr
+            trace.append(_tool_event(scored))
+            result = scored.result or {}
+            better = best is None or result.get("gain_low", 0.0) > best["gain_low"]
+            if scored.status == "ok" and result.get("proven") and better:
+                best = {**result, "label": edit["label"]}
+        if best is not None:
+            outcome = (
+                f"proven: {best['label']} (predicted {best['gain_mean']:+.1f} points, "
+                f"at least {best['gain_low']:+.1f})"
+            )
         return {"surgeon": {"iterations": iterations, "outcome": outcome}, "trace": trace}
 
     def rewrite(self, state: AnalyzeState) -> dict[str, Any]:

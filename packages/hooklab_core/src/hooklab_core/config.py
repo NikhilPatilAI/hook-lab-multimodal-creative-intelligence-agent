@@ -137,6 +137,13 @@ class Settings(BaseSettings):
         default=40.0, ge=0.0, le=100.0, description="Below this library percentile, try edits."
     )
     agent_max_surgeon_iterations: int = Field(default=3, ge=1, le=3)
+    surgeon_noise_margin: float = Field(
+        default=3.8,
+        ge=0.0,
+        description="Rank points a Hook Surgeon gain must clear with every ensemble member: the "
+        "largest null-edit change measured by ml/eval/surgeon.py (evals/results/surgeon.json), "
+        "3.747 on 2026-12-12, rounded up. Re-measure after a model change.",
+    )
     library_min_percentile: float = Field(
         default=60.0,
         ge=0.0,
@@ -147,6 +154,9 @@ class Settings(BaseSettings):
     rate_login_per_ip_15min: int = Field(default=30, ge=0)
     rate_login_per_email_15min: int = Field(default=10, ge=0)
     rate_upload_per_workspace_hour: int = Field(default=30, ge=0)
+    rate_surgeon_per_workspace_hour: int = Field(
+        default=10, ge=0, description="Hook Surgeon searches and exports (each renders video)."
+    )
     rate_agent_per_workspace_hour: int = Field(
         default=120, ge=0, description="Diagnosis runs, resumes and chat turns together."
     )

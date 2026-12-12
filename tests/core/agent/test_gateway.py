@@ -158,10 +158,10 @@ def test_slow_tool_times_out(setup: tuple[ToolGateway, MemoryAudit, uuid.UUID]) 
 
 def test_later_milestone_tools_say_so(setup: tuple[ToolGateway, MemoryAudit, uuid.UUID]) -> None:
     gateway, _, report_id = setup
-    record = gateway.call("propose_edits", {"report_id": str(report_id)}, allowed={"propose_edits"})
+    record = gateway.call("rewrite_hook", {"report_id": str(report_id)}, allowed={"rewrite_hook"})
     assert record.status == "unavailable"
     assert record.result is not None
-    assert record.result["lands_in"] == "M9"
+    assert record.result["lands_in"] == "M10"
 
 
 def test_library_search_without_a_library_says_so(

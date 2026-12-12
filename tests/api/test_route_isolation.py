@@ -21,6 +21,7 @@ from hooklab_core.config import Settings
 from hooklab_core.db import repo
 from hooklab_core.queue import Queue
 from hooklab_core.report import Report
+from hooklab_core.surgeon import store as surgeon_store
 
 pytestmark = pytest.mark.integration
 
@@ -29,6 +30,7 @@ BODIES = {
     "/v1/reports/{report_id}/analysis-runs": {},
     "/v1/agent-runs/{thread_id}/resume": {"answer": "a cooking reel"},
     "/v1/reports/{report_id}/chat": {"question": "Why do viewers drop off?"},
+    "/v1/surgeon/{run_id}/export": {"variant_id": "var1"},
 }
 
 
@@ -74,6 +76,33 @@ def _owned(
             conn, workspace_id=ws, video_id=video_id, job_id=job_id, report=report
         )
     thread_id = repo.create_agent_thread(engine, ws, report_id, "analyze")
+    run_id, _ = surgeon_store.create_run(
+        engine, workspace_id=ws, report_id=report_id, video_id=video_id
+    )
+    with engine.begin() as conn:
+        surgeon_store.save_result(
+            conn,
+            run_id,
+            {
+                "status": "ok",
+                "reason": "",
+                "noise_margin": 0.5,
+                "original": {"score": 50.0, "interval_90": [10.0, 90.0], "file": "original.mp4"},
+                "variants": [
+                    {
+                        "id": "var1",
+                        "edits": [{"kind": "punch_in"}],
+                        "labels": ["Punch-in zoom"],
+                        "descriptions": [""],
+                        "score": 51.0,
+                        "gain": None,
+                        "out_of_distribution": False,
+                        "proven": False,
+                        "file": "v1.mp4",
+                    }
+                ],
+            },
+        )
     key = client.post("/v1/api-keys", json={"name": "owner key"}, headers=auth)
     assert key.status_code == 201, key.text
     return {
@@ -82,6 +111,8 @@ def _owned(
         "report_id": str(report_id),
         "thread_id": str(thread_id),
         "key_id": key.json()["id"],
+        "run_id": str(run_id),
+        "name": "original",
     }
 
 

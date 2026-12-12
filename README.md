@@ -11,7 +11,7 @@ Live demo: coming with the deployment (M14).
 ## What makes it different
 
 * **Measurement is separated from generation.** A trained, evaluated model produces every number. LLMs only explain, plan and rewrite, and they can never change a score.
-* **Every edit is proven before it is shown.** Hook Surgeon renders each candidate edit, re-scores it, and recommends it only when the lower bound of the predicted gain is above zero.
+* **Every edit is proven before it is shown.** Hook Surgeon renders each candidate edit, re-scores it with the same model, and recommends it only when every ensemble member predicts a gain larger than the score change a do-nothing edit causes (3.8 rank points, measured in `evals/results/surgeon.md`), and the variant is not out of distribution.
 * **Honest numbers.** Every metric in this README is generated from `evals/results/`. Scores come with 90% conformal intervals and out-of-distribution warnings.
 
 ## Results

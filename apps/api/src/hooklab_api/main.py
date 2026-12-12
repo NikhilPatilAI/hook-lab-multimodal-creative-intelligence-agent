@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import Engine, text
 
-from hooklab_api.routes import agent, api_keys, auth, jobs, reports, videos
+from hooklab_api.routes import agent, api_keys, auth, jobs, reports, surgeon, videos
 from hooklab_api.state import AppState, get_state
 from hooklab_core import __version__
 from hooklab_core.agent.checkpoint import PgCheckpointer
@@ -105,7 +105,7 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
             return body
         return JSONResponse(body.model_dump(), status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
 
-    for module in (auth, videos, jobs, reports, agent, api_keys):
+    for module in (auth, videos, jobs, reports, surgeon, agent, api_keys):
         api.include_router(module.router)
     return api
 

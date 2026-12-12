@@ -179,6 +179,23 @@ reports: Final = Table(
     Index("ix_reports_workspace_id", "workspace_id", "created_at"),
 )
 
+surgeon_runs: Final = Table(
+    "surgeon_runs",
+    metadata,
+    _id(),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("report_id", Uuid, ForeignKey("reports.id", ondelete="CASCADE"), nullable=False),
+    Column("video_id", Uuid, ForeignKey("videos.id", ondelete="CASCADE"), nullable=False),
+    Column("job_id", Uuid, ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False),
+    Column("result", JSONB),
+    Column("export_variant", Text),
+    Column("export_job_id", Uuid, ForeignKey("jobs.id", ondelete="SET NULL")),
+    Column("export_key", Text),
+    _created(),
+    Index("ix_surgeon_runs_report", "workspace_id", "report_id", "created_at"),
+    Index("ix_surgeon_runs_job", "job_id", unique=True),
+)
+
 
 # Agent layer (M8).
 

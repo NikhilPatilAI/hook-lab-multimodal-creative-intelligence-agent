@@ -23,7 +23,12 @@ import numpy as np
 from numpy.typing import NDArray
 
 from hooklab_core.modeling.embeddings import ClipEmbedding
-from hooklab_core.modeling.fusion import PARAM_SHAPES, ensemble_forward, prepare_inputs
+from hooklab_core.modeling.fusion import (
+    PARAM_SHAPES,
+    ensemble_forward,
+    fusion_forward,
+    prepare_inputs,
+)
 from hooklab_core.modeling.tier0 import Tier0Scorer, load_tier0
 from hooklab_core.perception.schema import Timeline
 from hooklab_core.scoring import ScoreResult
@@ -92,6 +97,25 @@ class Tier1Scorer:
         if data is None or data.version != self.embed_version:
             return None
         return ClipEmbedding.from_set(data)
+
+    def member_scores(self, timeline: Timeline) -> list[float]:
+        """The stacked score as each ensemble member gives it (Tier 0's alone without embeddings).
+        Hook Surgeon proves a gain only when every member agrees."""
+        clip = self._clip(timeline)
+        p0 = float(self.tier0.predict([timeline])[0])
+        if clip is None:
+            return [p0]
+        x = prepare_inputs(
+            [(clip.visual, clip.audio, clip.text)],
+            audio_mean=self._audio_mean,
+            audio_std=self._audio_std,
+        )
+        return [
+            float(
+                np.clip(self.blend * float(fusion_forward(m, x)[0]) + (1 - self.blend) * p0, 0, 100)
+            )
+            for m in self._members
+        ]
 
     def score(self, timeline: Timeline) -> ScoreResult:
         clip = self._clip(timeline)
