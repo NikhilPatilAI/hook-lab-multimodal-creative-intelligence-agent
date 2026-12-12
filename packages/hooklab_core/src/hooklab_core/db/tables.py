@@ -197,6 +197,61 @@ surgeon_runs: Final = Table(
 )
 
 
+# Script Doctor and Creator Voice (M10).
+creator_voices: Final = Table(
+    "creator_voices",
+    metadata,
+    _id(),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("name", Text, nullable=False),
+    Column("profile", JSONB, nullable=False),
+    _created(),
+    Index("ix_creator_voices_workspace", "workspace_id", "created_at"),
+)
+
+voice_lines: Final = Table(
+    "voice_lines",
+    metadata,
+    Column(
+        "voice_id",
+        Uuid,
+        ForeignKey("creator_voices.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    Column("idx", Integer, primary_key=True),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("text", Text, nullable=False),
+    Column("embedding", Vector(EMBEDDING_DIM)),
+)
+
+script_runs: Final = Table(
+    "script_runs",
+    metadata,
+    _id(),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("voice_id", Uuid, ForeignKey("creator_voices.id", ondelete="SET NULL")),
+    Column("script", Text, nullable=False),
+    Column("result", JSONB, nullable=False),
+    _created(),
+    Index("ix_script_runs_workspace", "workspace_id", "created_at"),
+)
+
+# The blind "which one sounds like me" test; the Arena (M12) reads these.
+voice_tests: Final = Table(
+    "voice_tests",
+    metadata,
+    _id(),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("run_id", Uuid, ForeignKey("script_runs.id", ondelete="CASCADE"), nullable=False),
+    Column("voice_id", Uuid, ForeignKey("creator_voices.id", ondelete="SET NULL")),
+    Column("options", JSONB, nullable=False),
+    Column("voiced_index", Integer, nullable=False),
+    Column("choice", Integer),
+    Column("answered_at", DateTime(timezone=True)),
+    _created(),
+    Index("ix_voice_tests_workspace", "workspace_id", "created_at"),
+)
+
 # Agent layer (M8).
 
 api_keys: Final = Table(

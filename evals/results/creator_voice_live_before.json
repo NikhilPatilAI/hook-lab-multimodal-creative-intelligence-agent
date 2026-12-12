@@ -1,0 +1,995 @@
+{
+  "measured_at": "2026-12-12T10:15:44+00:00",
+  "mode": "live",
+  "sources": [
+    "llm"
+  ],
+  "model": "azure/gpt-6-sol",
+  "scorer_ranked": true,
+  "personas": 4,
+  "hooks": 20,
+  "usable": 20,
+  "cost_inr": 17.11,
+  "summary": {
+    "top_style": {
+      "signature": {
+        "plain": 0.0,
+        "voice": 0.2,
+        "diff": {
+          "mean": 0.2,
+          "ci_low": 0.05,
+          "ci_high": 0.4
+        }
+      },
+      "hindi_gap": {
+        "plain": 0.28125,
+        "voice": 0.24474999999999997,
+        "diff": {
+          "mean": -0.0365,
+          "ci_low": -0.08879999999999999,
+          "ci_high": 0.0
+        }
+      },
+      "words_gap": {
+        "plain": 5.217499999999999,
+        "voice": 2.9675,
+        "diff": {
+          "mean": -2.25,
+          "ci_low": -3.4,
+          "ci_high": -1.2
+        }
+      }
+    },
+    "all_style": {
+      "signature": {
+        "plain": 0.0,
+        "voice": 0.17,
+        "diff": {
+          "mean": 0.17,
+          "ci_low": 0.11000000000000001,
+          "ci_high": 0.24000000000000005
+        }
+      },
+      "hindi_gap": {
+        "plain": 0.28125,
+        "voice": 0.23354,
+        "diff": {
+          "mean": -0.047709999999999995,
+          "ci_low": -0.12098,
+          "ci_high": 0.0
+        }
+      },
+      "words_gap": {
+        "plain": 4.082299999999999,
+        "voice": 2.1933000000000002,
+        "diff": {
+          "mean": -1.889,
+          "ci_low": -2.5688699999999995,
+          "ci_high": -1.2781750000000003
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "persona": "Budget travel (Hinglish)",
+      "hook": "Today I will tell you how to find cheap flights",
+      "plain": {
+        "source": "llm",
+        "top": "Don’t book your flight before checking for a cheaper option.",
+        "texts": [
+          "Don’t book your flight before checking for a cheaper option.",
+          "Here’s how to find cheap flights without endless searching.",
+          "Why pay more for flights when cheaper ones might be hiding in plain sight?",
+          "Cheap flights are out there—you just need to know where to look.",
+          "Looking for cheap flights? Start here before you book."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 3.92
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 4.32
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Planning a trip on a budget? Start with cheaper flights.",
+        "texts": [
+          "Planning a trip on a budget? Start with cheaper flights.",
+          "You don't have to book the first flight you find.",
+          "No fluff: here's how to find cheap flights.",
+          "Don't book yet—check for a cheaper flight first.",
+          "Cheap flights: here's what to check before booking."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 2.92
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 1.92
+        }
+      }
+    },
+    {
+      "persona": "Budget travel (Hinglish)",
+      "hook": "Here are some tips for travelling to Goa on a budget",
+      "plain": {
+        "source": "llm",
+        "top": "Skip the expensive Goa trip. Here’s how to travel for less.",
+        "texts": [
+          "Skip the expensive Goa trip. Here’s how to travel for less.",
+          "Goa on a budget starts with the choices you make before you leave.",
+          "Don’t book your Goa trip before checking these budget travel tips.",
+          "You can travel to Goa without spending a fortune.",
+          "Want to visit Goa without blowing your budget?"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 4.92
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 3.72
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Tum Goa jaa rahe ho? Pehle kharcha soch lo.",
+        "texts": [
+          "Tum Goa jaa rahe ho? Pehle kharcha soch lo.",
+          "Goa trip pe ye galti mat karna: bina budget ke nikalna.",
+          "Arre yaar, Goa budget mein kaise ghoomein?",
+          "Goa off season mein jao, kharcha kam rakho.",
+          "Seedhi baat, Goa mein hostel book karo."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.121,
+          "words_gap": 1.92
+        },
+        "all_style": {
+          "signature": 0.4,
+          "hindi_gap": 0.0538,
+          "words_gap": 1.384
+        }
+      }
+    },
+    {
+      "persona": "Budget travel (Hinglish)",
+      "hook": "Hi everyone, this video is about hostel life in Manali",
+      "plain": {
+        "source": "llm",
+        "top": "Don’t book a Manali hostel before you know what it’s like to stay in one.",
+        "texts": [
+          "Don’t book a Manali hostel before you know what it’s like to stay in one.",
+          "A shared room in Manali can change your whole trip.",
+          "Forget the hotel—here’s what hostel life in Manali feels like.",
+          "Thinking of staying in a Manali hostel? Watch this first.",
+          "What’s hostel life in Manali really like?"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 9.92
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 4.32
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Before you book a hostel in Manali, see what living there is like.",
+        "texts": [
+          "Before you book a hostel in Manali, see what living there is like.",
+          "What does hostel life in Manali actually feel like?",
+          "Manali hostel life, straight talk, no fluff.",
+          "A hostel bed in Manali comes with a whole different kind of trip.",
+          "Thinking of staying in a Manali hostel? Watch this first."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 5.92
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 3.3519999999999994
+        }
+      }
+    },
+    {
+      "persona": "Budget travel (Hinglish)",
+      "hook": "Let me show you how I pack for a week long trip",
+      "plain": {
+        "source": "llm",
+        "top": "How do I pack for a week-long trip without overstuffing my bag?",
+        "texts": [
+          "How do I pack for a week-long trip without overstuffing my bag?",
+          "Packing for a week-long trip? Here’s what I actually bring.",
+          "Here’s how I pack for a week-long trip.",
+          "Don’t start packing for a week-long trip until you see this.",
+          "Everything I need for a week-long trip fits in this bag."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 5.92
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 4.92
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Packing for a week-long trip? Here’s how I do it.",
+        "texts": [
+          "Packing for a week-long trip? Here’s how I do it.",
+          "Here’s what goes in my bag for a week-long trip.",
+          "No fluff: here’s how I pack for a week-long trip.",
+          "Don’t pack for a week-long trip before watching this.",
+          "Your week-long trip is coming up. Let’s pack."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 4.92
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 4.32
+        }
+      }
+    },
+    {
+      "persona": "Budget travel (Hinglish)",
+      "hook": "Many people waste money on hotels, here is what to do",
+      "plain": {
+        "source": "llm",
+        "top": "That hotel bill could be where your travel money goes to waste.",
+        "texts": [
+          "That hotel bill could be where your travel money goes to waste.",
+          "Don’t book another hotel without doing this first.",
+          "Stop wasting money on hotels. Here’s what to do instead.",
+          "Are you spending more on hotels than you need to?",
+          "Before you book a hotel, check this."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 4.92
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 2.752
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Stop wasting money on hotels. Here’s what to do instead.",
+        "texts": [
+          "Stop wasting money on hotels. Here’s what to do instead.",
+          "Don’t make this mistake when booking a hotel.",
+          "That hotel room might cost less than the price you’re seeing.",
+          "Are you paying more for hotels than you need to?",
+          "Before you book a hotel, check this."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 3.92
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 2.752
+        }
+      }
+    },
+    {
+      "persona": "Home cooking (Hinglish, warm)",
+      "hook": "In this video I am making paneer butter masala",
+      "plain": {
+        "source": "llm",
+        "top": "Straight to the paneer butter masala—let’s cook.",
+        "texts": [
+          "Straight to the paneer butter masala—let’s cook.",
+          "Craving paneer butter masala? Let’s make it.",
+          "Don’t settle for boring paneer butter masala.",
+          "Is paneer butter masala your comfort food too?",
+          "Paneer and butter are going into the pan."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 2.77
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 1.97
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Don’t rush the masala when making paneer butter masala.",
+        "texts": [
+          "Don’t rush the masala when making paneer butter masala.",
+          "You can make paneer butter masala at home, the simple way.",
+          "Let’s make paneer butter masala, no fuss.",
+          "Craving paneer butter masala for dinner?",
+          "Paneer, butter, masala—let’s make dinner."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 3.77
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 2.2619999999999996
+        }
+      }
+    },
+    {
+      "persona": "Home cooking (Hinglish, warm)",
+      "hook": "This is the easiest way to make tea at home",
+      "plain": {
+        "source": "llm",
+        "top": "Don’t make your tea harder than it needs to be.",
+        "texts": [
+          "Don’t make your tea harder than it needs to be.",
+          "Make tea at home the easy way—no warm-up needed.",
+          "A cup of tea at home doesn’t have to be complicated.",
+          "Want to make tea at home without the fuss?",
+          "Your next cup of tea can start right in your kitchen."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 4.77
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 4.569999999999999
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Want an easy way to make tea at home?",
+        "texts": [
+          "Want an easy way to make tea at home?",
+          "Your tea at home can be this simple.",
+          "Don’t make tea at home harder than it needs to be.",
+          "Make tea at home the easy way.",
+          "Tea at home, made the simple way."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 2.77
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 2.3699999999999997
+        }
+      }
+    },
+    {
+      "persona": "Home cooking (Hinglish, warm)",
+      "hook": "Welcome back, today we are cooking rajma chawal",
+      "plain": {
+        "source": "llm",
+        "top": "Rajma in the pot, rice on the stove—dinner's underway.",
+        "texts": [
+          "Rajma in the pot, rice on the stove—dinner's underway.",
+          "Don't settle for bland rajma chawal—let's build the flavor.",
+          "Craving rajma chawal? Let's cook it together.",
+          "What makes rajma chawal taste like home?",
+          "Today, we're making the comfort classic: rajma chawal."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 3.77
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 2.17
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Aaj banayenge rajma chawal, ek dum simple.",
+        "texts": [
+          "Aaj banayenge rajma chawal, ek dum simple.",
+          "Rajma chawal ghar pe banana hai?",
+          "Rajma ka tadka mat jalao, bhai.",
+          "Dekho bhai, tumhare liye rajma chawal.",
+          "Rajma ka tadka, garam chawal ke saath."
+        ],
+        "top_style": {
+          "signature": 1.0,
+          "hindi_gap": 0.245,
+          "words_gap": 0.77
+        },
+        "all_style": {
+          "signature": 0.4,
+          "hindi_gap": 0.08800000000000001,
+          "words_gap": 0.446
+        }
+      }
+    },
+    {
+      "persona": "Home cooking (Hinglish, warm)",
+      "hook": "Most people make this mistake while frying onions",
+      "plain": {
+        "source": "llm",
+        "top": "Your onions might be frying unevenly because of this common mistake.",
+        "texts": [
+          "Your onions might be frying unevenly because of this common mistake.",
+          "Golden onions can turn bitter fast—here’s the mistake to avoid.",
+          "Stop making this mistake when you fry onions.",
+          "If your fried onions taste bitter, check what you’re doing at the pan.",
+          "Why do your onions burn before they turn golden?"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 4.77
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 4.569999999999999
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "You might be getting this part wrong when you fry onions.",
+        "texts": [
+          "You might be getting this part wrong when you fry onions.",
+          "The mistake happens right when the onions hit the pan.",
+          "Frying onions? Are you making this common mistake?",
+          "Look, most people get onion-frying wrong.",
+          "Don't rush your onions and burn them."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 4.77
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 2.3699999999999997
+        }
+      }
+    },
+    {
+      "persona": "Home cooking (Hinglish, warm)",
+      "hook": "Here is a quick breakfast recipe for busy mornings",
+      "plain": {
+        "source": "llm",
+        "top": "A quick breakfast recipe for the mornings you barely have time to think.",
+        "texts": [
+          "A quick breakfast recipe for the mornings you barely have time to think.",
+          "Don’t skip breakfast just because you’re running late.",
+          "Busy morning? What if breakfast took less effort?",
+          "If mornings feel rushed, this quick breakfast recipe is for you.",
+          "Breakfast, even when the morning gets away from you."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 6.77
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 3.9699999999999998
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Busy morning? Breakfast can still be simple.",
+        "texts": [
+          "Busy morning? Breakfast can still be simple.",
+          "Don't let a busy morning turn into skipped breakfast.",
+          "Skip the long prep. Make this quick breakfast.",
+          "You can make breakfast even when your morning is packed.",
+          "Quick breakfast for the morning rush."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 0.77
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 1.862
+        }
+      }
+    },
+    {
+      "persona": "Personal finance (English, some Hindi)",
+      "hook": "Today we will talk about how to start investing",
+      "plain": {
+        "source": "llm",
+        "top": "Here’s how to start investing without getting lost in the jargon.",
+        "texts": [
+          "Here’s how to start investing without getting lost in the jargon.",
+          "You don’t need to know everything about investing to get started.",
+          "Don’t buy an investment just because someone else did.",
+          "Your first investment starts with a simple decision: what are you investing for?",
+          "Want to start investing but don’t know where to begin?"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 3.42
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 3.02
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Here's the thing about investing: start small and keep it boring.",
+        "texts": [
+          "Here's the thing about investing: start small and keep it boring.",
+          "You can start investing without knowing everything.",
+          "Your first investment doesn't have to be complicated.",
+          "Don't wait for the perfect time to start investing.",
+          "Not sure where to start investing? Start here."
+        ],
+        "top_style": {
+          "signature": 1.0,
+          "hindi_gap": 0.029,
+          "words_gap": 2.42
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 1.116
+        }
+      }
+    },
+    {
+      "persona": "Personal finance (English, some Hindi)",
+      "hook": "This video explains the difference between term and endowment insurance",
+      "plain": {
+        "source": "llm",
+        "top": "Don’t choose an insurance plan until you understand how term and endowment differ.",
+        "texts": [
+          "Don’t choose an insurance plan until you understand how term and endowment differ.",
+          "Choosing between term and endowment insurance? Here’s what you need to know first.",
+          "Term or endowment insurance: what’s the difference?",
+          "Term insurance focuses on protection. Endowment insurance combines protection with savings.",
+          "Term insurance and endowment insurance sound similar, but they serve different purposes."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 5.42
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 3.4519999999999995
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Endowment insurance includes a savings component. Term insurance doesn't.",
+        "texts": [
+          "Endowment insurance includes a savings component. Term insurance doesn't.",
+          "Before you buy insurance, know the difference between term and endowment.",
+          "Term or endowment insurance: what are you actually paying for?",
+          "Here's the thing: term insurance covers risk; endowment adds savings.",
+          "Don't confuse term insurance with endowment insurance."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 0.42
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 1.452
+        }
+      }
+    },
+    {
+      "persona": "Personal finance (English, some Hindi)",
+      "hook": "Hello friends, let us discuss credit card mistakes",
+      "plain": {
+        "source": "llm",
+        "top": "Are you making these credit card mistakes without realizing it?",
+        "texts": [
+          "Are you making these credit card mistakes without realizing it?",
+          "Credit card mistakes are easy to make—and easy to overlook.",
+          "That credit card bill may reveal a mistake you keep repeating.",
+          "Your credit card habits could be costing you money.",
+          "Watch out for these credit card mistakes before your next payment."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 1.42
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 1.8199999999999998
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Here's the thing: your credit card bill can reveal the mistakes you're missing.",
+        "texts": [
+          "Here's the thing: your credit card bill can reveal the mistakes you're missing.",
+          "What credit card mistake are you making without noticing?",
+          "Credit card mistakes are easy to make and worth fixing.",
+          "Your credit card habits could be costing you money.",
+          "Watch out for these credit card mistakes before they get expensive."
+        ],
+        "top_style": {
+          "signature": 1.0,
+          "hindi_gap": 0.029,
+          "words_gap": 4.42
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 1.8199999999999998
+        }
+      }
+    },
+    {
+      "persona": "Personal finance (English, some Hindi)",
+      "hook": "I want to share my monthly budgeting method with you",
+      "plain": {
+        "source": "llm",
+        "top": "Stop guessing what you can spend. This is how I plan my monthly budget.",
+        "texts": [
+          "Stop guessing what you can spend. This is how I plan my monthly budget.",
+          "My monthly budget starts with one simple question: what has to be paid first?",
+          "Here’s the monthly budgeting method I actually use.",
+          "If your monthly budget never sticks, try the method I use.",
+          "Where does your money go each month? Here’s how I track mine."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 5.42
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 3.62
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Here's the thing about my monthly budget: it's a habit, not just a spreadsheet.",
+        "texts": [
+          "Here's the thing about my monthly budget: it's a habit, not just a spreadsheet.",
+          "Where does your money go before the month ends?",
+          "Save before you spend. That's where my monthly budget starts.",
+          "Don't build a monthly budget you'll abandon by payday.",
+          "Your monthly budget should fit how you actually spend."
+        ],
+        "top_style": {
+          "signature": 1.0,
+          "hindi_gap": 0.029,
+          "words_gap": 5.42
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 1.6199999999999999
+        }
+      }
+    },
+    {
+      "persona": "Personal finance (English, some Hindi)",
+      "hook": "Many people do not have an emergency fund, let us fix that",
+      "plain": {
+        "source": "llm",
+        "top": "An emergency fund turns an unexpected bill into a manageable problem.",
+        "texts": [
+          "An emergency fund turns an unexpected bill into a manageable problem.",
+          "If an unexpected bill hit today, how would you pay it?",
+          "You don’t need a perfect budget to start an emergency fund.",
+          "Don’t wait for an emergency to find out you have no backup cash.",
+          "No emergency fund? Let’s start building one."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 2.42
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 2.852
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Without an emergency fund, one surprise bill can become debt.",
+        "texts": [
+          "Without an emergency fund, one surprise bill can become debt.",
+          "If an unexpected bill arrived today, what would pay for it?",
+          "You don't need a perfect budget to start an emergency fund.",
+          "Most people plan their spending. Fewer plan for emergencies.",
+          "Here's the thing: emergencies don't wait for your savings to catch up."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 1.42
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 2.02
+        }
+      }
+    },
+    {
+      "persona": "Fitness (punchy English)",
+      "hook": "In this video I will show you a home workout without equipment",
+      "plain": {
+        "source": "llm",
+        "top": "Don’t skip your workout just because you don’t have equipment.",
+        "texts": [
+          "Don’t skip your workout just because you don’t have equipment.",
+          "Clear a little space at home. That’s all you need for this workout.",
+          "Can you get a solid workout at home without any equipment?",
+          "You don’t need equipment to work out at home. Let’s get started.",
+          "No weights, no machines—just a home workout you can do right now."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 7.36
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 8.16
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Don't let missing equipment stop your home workout.",
+        "texts": [
+          "Don't let missing equipment stop your home workout.",
+          "Your living room is your workout space. No equipment needed.",
+          "No equipment? You can still work out at home.",
+          "Home workout. No equipment. No excuses.",
+          "You don't need a gym. Let's go."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 3.36
+        },
+        "all_style": {
+          "signature": 0.4,
+          "hindi_gap": 0.0,
+          "words_gap": 3.3600000000000003
+        }
+      }
+    },
+    {
+      "persona": "Fitness (punchy English)",
+      "hook": "Today I want to talk about why you should not skip warm ups",
+      "plain": {
+        "source": "llm",
+        "top": "Skipping your warm-up can make the rest of your workout harder.",
+        "texts": [
+          "Skipping your warm-up can make the rest of your workout harder.",
+          "What happens when you skip your warm-up?",
+          "Before you start exercising, give your body a chance to warm up.",
+          "That warm-up you keep skipping? It matters.",
+          "If you’re about to work out, don’t skip the warm-up."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 7.36
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 5.96
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Skip the warm-up, and your knees might complain.",
+        "texts": [
+          "Skip the warm-up, and your knees might complain.",
+          "No excuses. Warm up before you lift.",
+          "Your workout starts with a warm-up. Trust me.",
+          "Skipping your warm-up again?",
+          "The warm-up is part of the workout."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 4.36
+        },
+        "all_style": {
+          "signature": 0.4,
+          "hindi_gap": 0.0,
+          "words_gap": 2.96
+        }
+      }
+    },
+    {
+      "persona": "Fitness (punchy English)",
+      "hook": "Hi guys, here is my morning stretching routine",
+      "plain": {
+        "source": "llm",
+        "top": "Wake up feeling stiff? Try my morning stretching routine.",
+        "texts": [
+          "Wake up feeling stiff? Try my morning stretching routine.",
+          "My morning stretching routine starts right here.",
+          "Don't carry that morning stiffness into your day—stretch it out with me.",
+          "These are the stretches I do every morning.",
+          "Before you start your day, stretch with me."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 4.36
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 4.36
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Wake up stiff? Stretch with me.",
+        "texts": [
+          "Wake up stiff? Stretch with me.",
+          "Don't skip your morning stretch.",
+          "My morning stretch starts on the floor. Let's go.",
+          "Before your day starts, give your body a stretch.",
+          "Trust me, mornings feel better after stretching."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 1.36
+        },
+        "all_style": {
+          "signature": 0.4,
+          "hindi_gap": 0.0,
+          "words_gap": 2.56
+        }
+      }
+    },
+    {
+      "persona": "Fitness (punchy English)",
+      "hook": "A lot of beginners get their squat form wrong",
+      "plain": {
+        "source": "llm",
+        "top": "Beginners often miss this when they squat.",
+        "texts": [
+          "Beginners often miss this when they squat.",
+          "Stop rushing through squats—your form matters.",
+          "Is your squat form holding you back?",
+          "Your squat might look right but feel wrong.",
+          "New to squats? Check your form before adding weight."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 2.36
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 2.96
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Is your squat form off?",
+        "texts": [
+          "Is your squat form off?",
+          "Don’t let bad squat form become a habit.",
+          "Squat form over weight. Let’s go.",
+          "Your squat form needs work. Trust me.",
+          "Beginners, check your squat form."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 0.36
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.0,
+          "words_gap": 1.9599999999999997
+        }
+      }
+    },
+    {
+      "persona": "Fitness (punchy English)",
+      "hook": "Let me explain how to stay consistent with exercise",
+      "plain": {
+        "source": "llm",
+        "top": "Your workout clothes are ready, but you still skip the workout. Here’s how to change that.",
+        "texts": [
+          "Your workout clothes are ready, but you still skip the workout. Here’s how to change that.",
+          "Why is it so hard to keep exercising after the first burst of motivation?",
+          "If you keep starting and stopping workouts, make exercise easier to repeat.",
+          "Stop relying on motivation to keep you exercising.",
+          "Consistency starts with a workout you can do even on a busy day."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 12.36
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 8.16
+        }
+      },
+      "voice": {
+        "source": "llm",
+        "top": "Why is exercise so hard to stick with?",
+        "texts": [
+          "Why is exercise so hard to stick with?",
+          "You can make exercise a habit.",
+          "Don't wait for motivation to exercise.",
+          "Your gym plan needs to fit your day.",
+          "Trust me, showing up counts."
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 3.36
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.0,
+          "words_gap": 1.9599999999999997
+        }
+      }
+    }
+  ]
+}

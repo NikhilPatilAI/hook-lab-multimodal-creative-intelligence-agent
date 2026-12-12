@@ -1,0 +1,101 @@
+{
+  "note": "Synthetic creator personas written for the Creator Voice eval (M10). No real creator's words. Each persona has past lines (the voice documents) and draft hooks to rewrite; the hooks never appear in the lines.",
+  "personas": [
+    {
+      "name": "Budget travel (Hinglish)",
+      "lines": [
+        "Arre yaar, budget mein trip kaise karein?",
+        "Seedhi baat, no bakwaas: hostel book karo.",
+        "Arre yaar, ye galti mat karna station pe.",
+        "Seedhi baat, train sasti padti hai.",
+        "Main bataunga teen cheezein jo koi nahi batata.",
+        "Arre yaar, Manali ka khana itna mehenga kyun?",
+        "Seedhi baat, no bakwaas, packing light rakho.",
+        "Dosto, ek sasta jugaad hai.",
+        "Bas itna yaad rakho, plan pehle banao.",
+        "Arre yaar, Goa off season mein jao.",
+        "Seedhi baat, no bakwaas: local bus lo.",
+        "Ye trick mere paise bachati hai har baar."
+      ],
+      "hooks": [
+        "Today I will tell you how to find cheap flights",
+        "Here are some tips for travelling to Goa on a budget",
+        "Hi everyone, this video is about hostel life in Manali",
+        "Let me show you how I pack for a week long trip",
+        "Many people waste money on hotels, here is what to do"
+      ]
+    },
+    {
+      "name": "Home cooking (Hinglish, warm)",
+      "lines": [
+        "Dekho bhai, dal tadka ek dum simple hai.",
+        "Ghar ka khana sabse best, dekho bhai.",
+        "Mummy wali recipe, ek dum simple.",
+        "Dekho bhai, pyaaz ko jaldi mat jalao.",
+        "Aaj banayenge paneer, ek dum simple tareeke se.",
+        "Tadka lagao aur khushboo dekho.",
+        "Ghar ka khana, bina tension ke.",
+        "Dekho bhai, namak baad mein daalna.",
+        "Roti gol nahi bani? Koi baat nahi.",
+        "Ek dum simple chai, do minute mein.",
+        "Masala bhuno jab tak tel alag na ho.",
+        "Ghar ka khana, dil se banaya."
+      ],
+      "hooks": [
+        "In this video I am making paneer butter masala",
+        "This is the easiest way to make tea at home",
+        "Welcome back, today we are cooking rajma chawal",
+        "Most people make this mistake while frying onions",
+        "Here is a quick breakfast recipe for busy mornings"
+      ]
+    },
+    {
+      "name": "Personal finance (English, some Hindi)",
+      "lines": [
+        "Here's the thing about your first salary: save before you spend.",
+        "Paisa bachao, but not by starving yourself.",
+        "Here's the thing, an emergency fund is boring and it saves you.",
+        "Most people never check their bank charges.",
+        "Paisa bachao with one rule: pay yourself first.",
+        "Here's the thing nobody tells you about credit cards.",
+        "Your SIP date matters less than you think.",
+        "Paisa bachao, then invest what is left.",
+        "I tracked every rupee for a month and here is what I learnt.",
+        "Here's the thing: insurance is not an investment.",
+        "Budgeting is a habit, not a spreadsheet.",
+        "Start small, stay boring, stay consistent."
+      ],
+      "hooks": [
+        "Today we will talk about how to start investing",
+        "This video explains the difference between term and endowment insurance",
+        "Hello friends, let us discuss credit card mistakes",
+        "I want to share my monthly budgeting method with you",
+        "Many people do not have an emergency fund, let us fix that"
+      ]
+    },
+    {
+      "name": "Fitness (punchy English)",
+      "lines": [
+        "No excuses. Ten minutes. Let's go.",
+        "Your knees will thank you, trust me.",
+        "No excuses today, just the warm-up.",
+        "Let's go, three rounds, no breaks.",
+        "Form first, weight later.",
+        "No excuses, the floor is your gym.",
+        "Trust me, walking counts.",
+        "Let's go, one more set.",
+        "Stop skipping leg day.",
+        "Trust me, sleep is training too.",
+        "No excuses, no gym needed.",
+        "Small reps, big habit."
+      ],
+      "hooks": [
+        "In this video I will show you a home workout without equipment",
+        "Today I want to talk about why you should not skip warm ups",
+        "Hi guys, here is my morning stretching routine",
+        "A lot of beginners get their squat form wrong",
+        "Let me explain how to stay consistent with exercise"
+      ]
+    }
+  ]
+}

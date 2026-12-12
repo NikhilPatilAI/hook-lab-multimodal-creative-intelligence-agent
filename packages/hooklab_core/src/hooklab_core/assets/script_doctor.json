@@ -1,0 +1,48 @@
+{
+  "model_version": "tier1-20261211-dc7407ac",
+  "measured_at": "2026-12-12T07:06:34+00:00",
+  "halfwidth": 45.41337620006151,
+  "test_coverage": 0.9367088607594937,
+  "srocc": {
+    "value": 0.2031783265904961,
+    "ci_low": 0.05673522562108224,
+    "ci_high": 0.3420354145909335
+  },
+  "margin": 6.8599710464477495,
+  "hook_words": 16,
+  "train_hooks": 737,
+  "train_devanagari": 3,
+  "train_roman_hinglish": 0,
+  "features": {
+    "question_early": {
+      "n_with": 141,
+      "diff": 7.72507073884605,
+      "diff_ci_low": 2.8424060114587375,
+      "diff_ci_high": 12.966288850650407
+    },
+    "addresses_viewer": {
+      "n_with": 259,
+      "diff": 2.4141736903054962,
+      "diff_ci_low": -1.9163303158910936,
+      "diff_ci_high": 6.5367953572497655
+    },
+    "number_early": {
+      "n_with": 38,
+      "diff": 7.402254425807762,
+      "diff_ci_low": -2.6230592885233333,
+      "diff_ci_high": 17.001469313327558
+    },
+    "warning": {
+      "n_with": 56,
+      "diff": 4.083665696839574,
+      "diff_ci_low": -4.155241406662589,
+      "diff_ci_high": 11.940241260648804
+    },
+    "greeting_start": {
+      "n_with": 43,
+      "diff": 3.410183163710009,
+      "diff_ci_low": -5.693501968909998,
+      "diff_ci_high": 13.56252248996608
+    }
+  }
+}

@@ -1,0 +1,995 @@
+{
+  "measured_at": "2026-12-12T07:15:59+00:00",
+  "mode": "template",
+  "sources": [
+    "template"
+  ],
+  "model": null,
+  "scorer_ranked": true,
+  "personas": 4,
+  "hooks": 20,
+  "usable": 20,
+  "cost_inr": 0,
+  "summary": {
+    "top_style": {
+      "signature": {
+        "plain": 0.0,
+        "voice": 0.0,
+        "diff": {
+          "mean": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0
+        }
+      },
+      "hindi_gap": {
+        "plain": 0.28125,
+        "voice": 0.16735000000000003,
+        "diff": {
+          "mean": -0.1139,
+          "ci_low": -0.16465125000000003,
+          "ci_high": -0.06509875
+        }
+      },
+      "words_gap": {
+        "plain": 7.417500000000001,
+        "voice": 7.067500000000001,
+        "diff": {
+          "mean": -0.35,
+          "ci_low": -0.65,
+          "ci_high": -6.661338147750939e-17
+        }
+      }
+    },
+    "all_style": {
+      "signature": {
+        "plain": 0.0,
+        "voice": 0.20000000000000004,
+        "diff": {
+          "mean": 0.20000000000000004,
+          "ci_low": 0.20000000000000004,
+          "ci_high": 0.20000000000000004
+        }
+      },
+      "hindi_gap": {
+        "plain": 0.28125,
+        "voice": 0.16496,
+        "diff": {
+          "mean": -0.11628999999999998,
+          "ci_low": -0.16544024999999998,
+          "ci_high": -0.06889975
+        }
+      },
+      "words_gap": {
+        "plain": 5.506899999999999,
+        "voice": 6.2353,
+        "diff": {
+          "mean": 0.7284,
+          "ci_low": 0.5051999999999998,
+          "ci_high": 0.9583999999999999
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "persona": "Budget travel (Hinglish)",
+      "hook": "Today I will tell you how to find cheap flights",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: Today I will tell you how to find cheap flights",
+        "texts": [
+          "Most people get this wrong: Today I will tell you how to find cheap flights",
+          "Today I will tell you how to find cheap flights Here's why.",
+          "Wait. Today I will tell you how to find cheap flights",
+          "Stop scrolling. Today I will tell you how to find cheap flights",
+          "Did you know? Today I will tell you how to find cheap flights"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 7.92
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 5.5200000000000005
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Kya aapko pata hai? Today I will tell you how to find cheap flights",
+        "texts": [
+          "Kya aapko pata hai? Today I will tell you how to find cheap flights",
+          "Ruko, scroll mat karo. Today I will tell you how to find cheap flights",
+          "Arre yaar, Today I will tell you how to find cheap flights",
+          "Today I will tell you how to find cheap flights Batata hoon kyun.",
+          "Zyada log ye galti karte hain: Today I will tell you how to find cheap flights"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.351,
+          "words_gap": 6.92
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.32480000000000003,
+          "words_gap": 6.720000000000001
+        }
+      }
+    },
+    {
+      "persona": "Budget travel (Hinglish)",
+      "hook": "Here are some tips for travelling to Goa on a budget",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: Here are some tips for travelling to Goa on a budget",
+        "texts": [
+          "Most people get this wrong: Here are some tips for travelling to Goa on a budget",
+          "Here are some tips for travelling to Goa on a budget Here's why.",
+          "Stop scrolling. Here are some tips for travelling to Goa on a budget",
+          "Wait. Here are some tips for travelling to Goa on a budget",
+          "Did you know? Here are some tips for travelling to Goa on a budget"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 8.92
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 6.5200000000000005
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Kya aapko pata hai? Here are some tips for travelling to Goa on a budget",
+        "texts": [
+          "Kya aapko pata hai? Here are some tips for travelling to Goa on a budget",
+          "Ruko, scroll mat karo. Here are some tips for travelling to Goa on a budget",
+          "Arre yaar, Here are some tips for travelling to Goa on a budget",
+          "Here are some tips for travelling to Goa on a budget Batata hoon kyun.",
+          "Zyada log ye galti karte hain: Here are some tips for travelling to Goa on a budget"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.365,
+          "words_gap": 7.92
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.3408,
+          "words_gap": 7.720000000000001
+        }
+      }
+    },
+    {
+      "persona": "Budget travel (Hinglish)",
+      "hook": "Hi everyone, this video is about hostel life in Manali",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: this video is about hostel life in Manali",
+        "texts": [
+          "Most people get this wrong: this video is about hostel life in Manali",
+          "this video is about hostel life in Manali Here's why.",
+          "Stop scrolling. this video is about hostel life in Manali",
+          "Did you know? this video is about hostel life in Manali",
+          "this video is about hostel life in Manali"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 5.92
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 3.3200000000000003
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Kya aapko pata hai? this video is about hostel life in Manali",
+        "texts": [
+          "Kya aapko pata hai? this video is about hostel life in Manali",
+          "Ruko, scroll mat karo. this video is about hostel life in Manali",
+          "Arre yaar, this video is about hostel life in Manali",
+          "this video is about hostel life in Manali",
+          "Zyada log ye galti karte hain: this video is about hostel life in Manali"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.315,
+          "words_gap": 4.92
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.33920000000000006,
+          "words_gap": 4.12
+        }
+      }
+    },
+    {
+      "persona": "Budget travel (Hinglish)",
+      "hook": "Let me show you how I pack for a week long trip",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: Let me show you how I pack for a week long trip",
+        "texts": [
+          "Most people get this wrong: Let me show you how I pack for a week long trip",
+          "Let me show you how I pack for a week long trip Here's why.",
+          "Stop scrolling. Let me show you how I pack for a week long trip",
+          "Wait. Let me show you how I pack for a week long trip",
+          "Did you know? Let me show you how I pack for a week long trip"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 9.92
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 7.5200000000000005
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Kya aapko pata hai? Let me show you how I pack for a week long trip",
+        "texts": [
+          "Kya aapko pata hai? Let me show you how I pack for a week long trip",
+          "Ruko, scroll mat karo. Let me show you how I pack for a week long trip",
+          "Arre yaar, Let me show you how I pack for a week long trip",
+          "Let me show you how I pack for a week long trip Batata hoon kyun.",
+          "Zyada log ye galti karte hain: Let me show you how I pack for a week long trip"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.377,
+          "words_gap": 8.92
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.35459999999999997,
+          "words_gap": 8.72
+        }
+      }
+    },
+    {
+      "persona": "Budget travel (Hinglish)",
+      "hook": "Many people waste money on hotels, here is what to do",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: Many people waste money on hotels, here is what to do",
+        "texts": [
+          "Most people get this wrong: Many people waste money on hotels, here is what to do",
+          "Many people waste money on hotels, here is what to do Here's why.",
+          "Did you know? Many people waste money on hotels, here is what to do",
+          "Wait. Many people waste money on hotels, here is what to do",
+          "Stop scrolling. Many people waste money on hotels, here is what to do"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 8.92
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.565,
+          "words_gap": 6.5200000000000005
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Kya aapko pata hai? Many people waste money on hotels, here is what to do",
+        "texts": [
+          "Kya aapko pata hai? Many people waste money on hotels, here is what to do",
+          "Ruko, scroll mat karo. Many people waste money on hotels, here is what to do",
+          "Arre yaar, Many people waste money on hotels, here is what to do",
+          "Many people waste money on hotels, here is what to do Batata hoon kyun.",
+          "Zyada log ye galti karte hain: Many people waste money on hotels, here is what to do"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.365,
+          "words_gap": 7.92
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.3408,
+          "words_gap": 7.720000000000001
+        }
+      }
+    },
+    {
+      "persona": "Home cooking (Hinglish, warm)",
+      "hook": "In this video I am making paneer butter masala",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: In this video I am making paneer butter masala",
+        "texts": [
+          "Most people get this wrong: In this video I am making paneer butter masala",
+          "In this video I am making paneer butter masala Here's why.",
+          "Stop scrolling. In this video I am making paneer butter masala",
+          "Wait. In this video I am making paneer butter masala",
+          "Did you know? In this video I am making paneer butter masala"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 7.77
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 5.369999999999999
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Kya aapko pata hai? In this video I am making paneer butter masala",
+        "texts": [
+          "Kya aapko pata hai? In this video I am making paneer butter masala",
+          "Ruko, scroll mat karo. In this video I am making paneer butter masala",
+          "Ek dum simple, In this video I am making paneer butter masala",
+          "In this video I am making paneer butter masala Batata hoon kyun.",
+          "Zyada log ye galti karte hain: In this video I am making paneer butter masala"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.3,
+          "words_gap": 6.77
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.29200000000000004,
+          "words_gap": 6.769999999999999
+        }
+      }
+    },
+    {
+      "persona": "Home cooking (Hinglish, warm)",
+      "hook": "This is the easiest way to make tea at home",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: This is the easiest way to make tea at home",
+        "texts": [
+          "Most people get this wrong: This is the easiest way to make tea at home",
+          "This is the easiest way to make tea at home Here's why.",
+          "Wait. This is the easiest way to make tea at home",
+          "Stop scrolling. This is the easiest way to make tea at home",
+          "Did you know? This is the easiest way to make tea at home"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 8.77
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 6.369999999999999
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Ruko, scroll mat karo. This is the easiest way to make tea at home",
+        "texts": [
+          "Ruko, scroll mat karo. This is the easiest way to make tea at home",
+          "Kya aapko pata hai? This is the easiest way to make tea at home",
+          "Ek dum simple, This is the easiest way to make tea at home",
+          "This is the easiest way to make tea at home Batata hoon kyun.",
+          "Zyada log ye galti karte hain: This is the easiest way to make tea at home"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.317,
+          "words_gap": 7.77
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.3088,
+          "words_gap": 7.769999999999999
+        }
+      }
+    },
+    {
+      "persona": "Home cooking (Hinglish, warm)",
+      "hook": "Welcome back, today we are cooking rajma chawal",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: today we are cooking rajma chawal",
+        "texts": [
+          "Most people get this wrong: today we are cooking rajma chawal",
+          "today we are cooking rajma chawal Here's why.",
+          "Did you know? today we are cooking rajma chawal",
+          "Stop scrolling. today we are cooking rajma chawal",
+          "today we are cooking rajma chawal"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 4.77
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 2.2619999999999996
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Kya aapko pata hai? today we are cooking rajma chawal",
+        "texts": [
+          "Kya aapko pata hai? today we are cooking rajma chawal",
+          "Ek dum simple, today we are cooking rajma chawal",
+          "Ruko, scroll mat karo. today we are cooking rajma chawal",
+          "today we are cooking rajma chawal",
+          "Zyada log ye galti karte hain: today we are cooking rajma chawal"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.231,
+          "words_gap": 3.77
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.2888,
+          "words_gap": 3.2620000000000005
+        }
+      }
+    },
+    {
+      "persona": "Home cooking (Hinglish, warm)",
+      "hook": "Most people make this mistake while frying onions",
+      "plain": {
+        "source": "template",
+        "top": "Most people make this mistake while frying onions Here's why.",
+        "texts": [
+          "Most people make this mistake while frying onions Here's why.",
+          "Wait. Most people make this mistake while frying onions",
+          "Most people get this wrong: Most people make this mistake while frying onions",
+          "Did you know? Most people make this mistake while frying onions",
+          "Stop scrolling. Most people make this mistake while frying onions"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 3.77
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 4.369999999999999
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Kya aapko pata hai? Most people make this mistake while frying onions",
+        "texts": [
+          "Kya aapko pata hai? Most people make this mistake while frying onions",
+          "Ruko, scroll mat karo. Most people make this mistake while frying onions",
+          "Ek dum simple, Most people make this mistake while frying onions",
+          "Most people make this mistake while frying onions Batata hoon kyun.",
+          "Zyada log ye galti karte hain: Most people make this mistake while frying onions"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.281,
+          "words_gap": 5.77
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.27240000000000003,
+          "words_gap": 5.77
+        }
+      }
+    },
+    {
+      "persona": "Home cooking (Hinglish, warm)",
+      "hook": "Here is a quick breakfast recipe for busy mornings",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: Here is a quick breakfast recipe for busy mornings",
+        "texts": [
+          "Most people get this wrong: Here is a quick breakfast recipe for busy mornings",
+          "Here is a quick breakfast recipe for busy mornings Here's why.",
+          "Wait. Here is a quick breakfast recipe for busy mornings",
+          "Did you know? Here is a quick breakfast recipe for busy mornings",
+          "Stop scrolling. Here is a quick breakfast recipe for busy mornings"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 7.77
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.531,
+          "words_gap": 5.369999999999999
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Ruko, scroll mat karo. Here is a quick breakfast recipe for busy mornings",
+        "texts": [
+          "Ruko, scroll mat karo. Here is a quick breakfast recipe for busy mornings",
+          "Kya aapko pata hai? Here is a quick breakfast recipe for busy mornings",
+          "Ek dum simple, Here is a quick breakfast recipe for busy mornings",
+          "Here is a quick breakfast recipe for busy mornings Batata hoon kyun.",
+          "Zyada log ye galti karte hain: Here is a quick breakfast recipe for busy mornings"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.3,
+          "words_gap": 6.77
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.29200000000000004,
+          "words_gap": 6.769999999999999
+        }
+      }
+    },
+    {
+      "persona": "Personal finance (English, some Hindi)",
+      "hook": "Today we will talk about how to start investing",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: Today we will talk about how to start investing",
+        "texts": [
+          "Most people get this wrong: Today we will talk about how to start investing",
+          "Today we will talk about how to start investing Here's why.",
+          "Wait. Today we will talk about how to start investing",
+          "Stop scrolling. Today we will talk about how to start investing",
+          "Did you know? Today we will talk about how to start investing"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 5.42
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 3.02
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Most people get this wrong: Today we will talk about how to start investing",
+        "texts": [
+          "Most people get this wrong: Today we will talk about how to start investing",
+          "Today we will talk about how to start investing Here's why.",
+          "Here's the thing, Today we will talk about how to start investing",
+          "Stop scrolling. Today we will talk about how to start investing",
+          "Did you know? Today we will talk about how to start investing"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 5.42
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 3.4200000000000004
+        }
+      }
+    },
+    {
+      "persona": "Personal finance (English, some Hindi)",
+      "hook": "This video explains the difference between term and endowment insurance",
+      "plain": {
+        "source": "template",
+        "top": "This video explains the difference between term and endowment insurance Here's why.",
+        "texts": [
+          "This video explains the difference between term and endowment insurance Here's why.",
+          "Most people get this wrong: This video explains the difference between term and endowment insurance",
+          "Wait. This video explains the difference between term and endowment insurance",
+          "Stop scrolling. This video explains the difference between term and endowment insurance",
+          "Did you know? This video explains the difference between term and endowment insurance"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 3.42
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 4.0200000000000005
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "This video explains the difference between term and endowment insurance Here's why.",
+        "texts": [
+          "This video explains the difference between term and endowment insurance Here's why.",
+          "Most people get this wrong: This video explains the difference between term and endowment insurance",
+          "Stop scrolling. This video explains the difference between term and endowment insurance",
+          "Did you know? This video explains the difference between term and endowment insurance",
+          "Here's the thing, This video explains the difference between term and endowment insurance"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 3.42
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 4.42
+        }
+      }
+    },
+    {
+      "persona": "Personal finance (English, some Hindi)",
+      "hook": "Hello friends, let us discuss credit card mistakes",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: let us discuss credit card mistakes",
+        "texts": [
+          "Most people get this wrong: let us discuss credit card mistakes",
+          "let us discuss credit card mistakes Here's why.",
+          "Did you know? let us discuss credit card mistakes",
+          "Stop scrolling. let us discuss credit card mistakes",
+          "let us discuss credit card mistakes"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 2.42
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 1.316
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Most people get this wrong: let us discuss credit card mistakes",
+        "texts": [
+          "Most people get this wrong: let us discuss credit card mistakes",
+          "Here's the thing, let us discuss credit card mistakes",
+          "Did you know? let us discuss credit card mistakes",
+          "Stop scrolling. let us discuss credit card mistakes",
+          "let us discuss credit card mistakes"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 2.42
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 1.284
+        }
+      }
+    },
+    {
+      "persona": "Personal finance (English, some Hindi)",
+      "hook": "I want to share my monthly budgeting method with you",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: I want to share my monthly budgeting method with you",
+        "texts": [
+          "Most people get this wrong: I want to share my monthly budgeting method with you",
+          "I want to share my monthly budgeting method with you Here's why.",
+          "Wait. I want to share my monthly budgeting method with you",
+          "Stop scrolling. I want to share my monthly budgeting method with you",
+          "Did you know? I want to share my monthly budgeting method with you"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 6.42
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 4.0200000000000005
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Most people get this wrong: I want to share my monthly budgeting method with you",
+        "texts": [
+          "Most people get this wrong: I want to share my monthly budgeting method with you",
+          "I want to share my monthly budgeting method with you Here's why.",
+          "Here's the thing, I want to share my monthly budgeting method with you",
+          "Stop scrolling. I want to share my monthly budgeting method with you",
+          "Did you know? I want to share my monthly budgeting method with you"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 6.42
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 4.42
+        }
+      }
+    },
+    {
+      "persona": "Personal finance (English, some Hindi)",
+      "hook": "Many people do not have an emergency fund, let us fix that",
+      "plain": {
+        "source": "template",
+        "top": "Many people do not have an emergency fund, let us fix that Here's why.",
+        "texts": [
+          "Many people do not have an emergency fund, let us fix that Here's why.",
+          "Most people get this wrong: Many people do not have an emergency fund, let us fix that",
+          "Wait. Many people do not have an emergency fund, let us fix that",
+          "Did you know? Many people do not have an emergency fund, let us fix that",
+          "Stop scrolling. Many people do not have an emergency fund, let us fix that"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 5.42
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 6.0200000000000005
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Many people do not have an emergency fund, let us fix that Here's why.",
+        "texts": [
+          "Many people do not have an emergency fund, let us fix that Here's why.",
+          "Most people get this wrong: Many people do not have an emergency fund, let us fix that",
+          "Here's the thing, Many people do not have an emergency fund, let us fix that",
+          "Did you know? Many people do not have an emergency fund, let us fix that",
+          "Stop scrolling. Many people do not have an emergency fund, let us fix that"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.029,
+          "words_gap": 5.42
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.029000000000000005,
+          "words_gap": 6.42
+        }
+      }
+    },
+    {
+      "persona": "Fitness (punchy English)",
+      "hook": "In this video I will show you a home workout without equipment",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: In this video I will show you a home workout without equipment",
+        "texts": [
+          "Most people get this wrong: In this video I will show you a home workout without equipment",
+          "In this video I will show you a home workout without equipment Here's why.",
+          "Wait. In this video I will show you a home workout without equipment",
+          "Stop scrolling. In this video I will show you a home workout without equipment",
+          "Did you know? In this video I will show you a home workout without equipment"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 12.36
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 9.959999999999999
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Most people get this wrong: In this video I will show you a home workout without equipment",
+        "texts": [
+          "Most people get this wrong: In this video I will show you a home workout without equipment",
+          "In this video I will show you a home workout without equipment Here's why.",
+          "Stop scrolling. In this video I will show you a home workout without equipment",
+          "Did you know? In this video I will show you a home workout without equipment",
+          "No excuses, In this video I will show you a home workout without equipment"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 12.36
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.0,
+          "words_gap": 10.16
+        }
+      }
+    },
+    {
+      "persona": "Fitness (punchy English)",
+      "hook": "Today I want to talk about why you should not skip warm ups",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: Today I want to talk about why you should not skip warm ups",
+        "texts": [
+          "Most people get this wrong: Today I want to talk about why you should not skip warm ups",
+          "Today I want to talk about why you should not skip warm ups Here's why.",
+          "Wait. Today I want to talk about why you should not skip warm ups",
+          "Did you know? Today I want to talk about why you should not skip warm ups",
+          "Stop scrolling. Today I want to talk about why you should not skip warm ups"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 13.36
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 10.959999999999999
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Most people get this wrong: Today I want to talk about why you should not skip warm ups",
+        "texts": [
+          "Most people get this wrong: Today I want to talk about why you should not skip warm ups",
+          "Today I want to talk about why you should not skip warm ups Here's why.",
+          "No excuses, Today I want to talk about why you should not skip warm ups",
+          "Did you know? Today I want to talk about why you should not skip warm ups",
+          "Stop scrolling. Today I want to talk about why you should not skip warm ups"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 13.36
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.0,
+          "words_gap": 11.16
+        }
+      }
+    },
+    {
+      "persona": "Fitness (punchy English)",
+      "hook": "Hi guys, here is my morning stretching routine",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: here is my morning stretching routine",
+        "texts": [
+          "Most people get this wrong: here is my morning stretching routine",
+          "here is my morning stretching routine Here's why.",
+          "Did you know? here is my morning stretching routine",
+          "here is my morning stretching routine",
+          "Stop scrolling. here is my morning stretching routine"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 6.36
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 3.7600000000000002
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Most people get this wrong: here is my morning stretching routine",
+        "texts": [
+          "Most people get this wrong: here is my morning stretching routine",
+          "Did you know? here is my morning stretching routine",
+          "No excuses, here is my morning stretching routine",
+          "here is my morning stretching routine",
+          "Stop scrolling. here is my morning stretching routine"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 6.36
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.0,
+          "words_gap": 3.7600000000000002
+        }
+      }
+    },
+    {
+      "persona": "Fitness (punchy English)",
+      "hook": "A lot of beginners get their squat form wrong",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: A lot of beginners get their squat form wrong",
+        "texts": [
+          "Most people get this wrong: A lot of beginners get their squat form wrong",
+          "A lot of beginners get their squat form wrong Here's why.",
+          "Did you know? A lot of beginners get their squat form wrong",
+          "Wait. A lot of beginners get their squat form wrong",
+          "Stop scrolling. A lot of beginners get their squat form wrong"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 9.36
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 6.959999999999999
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Most people get this wrong: A lot of beginners get their squat form wrong",
+        "texts": [
+          "Most people get this wrong: A lot of beginners get their squat form wrong",
+          "A lot of beginners get their squat form wrong Here's why.",
+          "Did you know? A lot of beginners get their squat form wrong",
+          "Stop scrolling. A lot of beginners get their squat form wrong",
+          "No excuses, A lot of beginners get their squat form wrong"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 9.36
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.0,
+          "words_gap": 7.159999999999999
+        }
+      }
+    },
+    {
+      "persona": "Fitness (punchy English)",
+      "hook": "Let me explain how to stay consistent with exercise",
+      "plain": {
+        "source": "template",
+        "top": "Most people get this wrong: Let me explain how to stay consistent with exercise",
+        "texts": [
+          "Most people get this wrong: Let me explain how to stay consistent with exercise",
+          "Let me explain how to stay consistent with exercise Here's why.",
+          "Did you know? Let me explain how to stay consistent with exercise",
+          "Wait. Let me explain how to stay consistent with exercise",
+          "Stop scrolling. Let me explain how to stay consistent with exercise"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 9.36
+        },
+        "all_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 6.959999999999999
+        }
+      },
+      "voice": {
+        "source": "template",
+        "top": "Most people get this wrong: Let me explain how to stay consistent with exercise",
+        "texts": [
+          "Most people get this wrong: Let me explain how to stay consistent with exercise",
+          "Let me explain how to stay consistent with exercise Here's why.",
+          "No excuses, Let me explain how to stay consistent with exercise",
+          "Did you know? Let me explain how to stay consistent with exercise",
+          "Stop scrolling. Let me explain how to stay consistent with exercise"
+        ],
+        "top_style": {
+          "signature": 0.0,
+          "hindi_gap": 0.0,
+          "words_gap": 9.36
+        },
+        "all_style": {
+          "signature": 0.2,
+          "hindi_gap": 0.0,
+          "words_gap": 7.159999999999999
+        }
+      }
+    }
+  ]
+}

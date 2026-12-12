@@ -14,7 +14,7 @@ N ?= 2000
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check eval-surgeon \
+.PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check eval-surgeon eval-text eval-voice \
 	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval agent-evals eval-retrieval library redteam seed demo-down demo-reset weights deploy mcp 	web-install web web-build web-check e2e openapi sample-report
 
 help: ## List every target
@@ -129,6 +129,12 @@ eval-retrieval: ## Retrieval eval (cross-language matching, outcome once M3 land
 
 eval-surgeon: ## Hook Surgeon acceptance and null-edit noise margin on the fixtures, writes evals/results (M9)
 	$(RUN) python ml/eval/surgeon.py
+
+eval-text: ## Script Doctor's text-only score: SROCC, interval, null-edit margin, writes the calibration asset (M10)
+	$(RUN) python ml/eval/text_branch.py
+
+eval-voice: ## Creator Voice effect on synthetic personas (style distance with vs without a voice) (M10)
+	$(RUN) python ml/eval/creator_voice.py
 
 redteam: ## Prompt injection and score manipulation suite, fails on any success (M11)
 	$(RUN) python scripts/redteam.py

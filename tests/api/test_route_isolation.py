@@ -21,6 +21,8 @@ from hooklab_core.config import Settings
 from hooklab_core.db import repo
 from hooklab_core.queue import Queue
 from hooklab_core.report import Report
+from hooklab_core.script import store as script_store
+from hooklab_core.script.voice import VoiceDoc, build_profile
 from hooklab_core.surgeon import store as surgeon_store
 
 pytestmark = pytest.mark.integration
@@ -31,6 +33,7 @@ BODIES = {
     "/v1/agent-runs/{thread_id}/resume": {"answer": "a cooking reel"},
     "/v1/reports/{report_id}/chat": {"question": "Why do viewers drop off?"},
     "/v1/surgeon/{run_id}/export": {"variant_id": "var1"},
+    "/v1/voice-tests/{test_id}": {"choice": 0},
 }
 
 
@@ -103,6 +106,10 @@ def _owned(
                 ],
             },
         )
+    profile = build_profile([VoiceDoc(name="old.txt", text="Arre yaar, suno. Seedhi baat.")])
+    voice_id = script_store.create_voice(engine, ws, "Mine", profile, None)
+    script_run_id = script_store.save_run(engine, ws, voice_id, "Hi", {"hook": "Hi"})
+    test = script_store.create_test(engine, ws, script_run_id, voice_id, ["a", "b"], 0)
     key = client.post("/v1/api-keys", json={"name": "owner key"}, headers=auth)
     assert key.status_code == 201, key.text
     return {
@@ -113,6 +120,9 @@ def _owned(
         "key_id": key.json()["id"],
         "run_id": str(run_id),
         "name": "original",
+        "voice_id": str(voice_id),
+        "script_run_id": str(script_run_id),
+        "test_id": str(test.id),
     }
 
 

@@ -12,11 +12,21 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import Engine, text
 
-from hooklab_api.routes import agent, api_keys, auth, jobs, reports, surgeon, videos
+from hooklab_api.routes import (
+    agent,
+    api_keys,
+    auth,
+    jobs,
+    reports,
+    script,
+    surgeon,
+    videos,
+    voices,
+)
 from hooklab_api.state import AppState, get_state
 from hooklab_core import __version__
 from hooklab_core.agent.checkpoint import PgCheckpointer
-from hooklab_core.agent.runtime import build_agent_service, conninfo_for
+from hooklab_core.agent.runtime import build_agent_service, build_script, conninfo_for
 from hooklab_core.config import Settings, get_settings
 from hooklab_core.db.engine import make_engine
 from hooklab_core.db.migrate import upgrade
@@ -62,7 +72,10 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
             conninfo, schema = await run_in_threadpool(conninfo_for, db)
             checkpointer = await run_in_threadpool(PgCheckpointer, conninfo, schema=schema)
             state.checkpointer = checkpointer
-            state.agent = build_agent_service(settings, db, state.storage, checkpointer.saver)
+            state.script = build_script(settings, db)
+            state.agent = build_agent_service(
+                settings, db, state.storage, checkpointer.saver, script=state.script
+            )
         try:
             yield
         finally:
@@ -70,6 +83,7 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
                 state.checkpointer.close()
                 state.checkpointer = None
                 state.agent = None
+                state.script = None
             if owned is not None:
                 owned.dispose()
 
@@ -105,7 +119,7 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
             return body
         return JSONResponse(body.model_dump(), status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
 
-    for module in (auth, videos, jobs, reports, surgeon, agent, api_keys):
+    for module in (auth, videos, jobs, reports, surgeon, script, voices, agent, api_keys):
         api.include_router(module.router)
     return api
 

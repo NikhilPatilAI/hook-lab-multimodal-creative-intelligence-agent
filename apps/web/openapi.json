@@ -429,6 +429,71 @@
         "title": "BBox",
         "type": "object"
       },
+      "BlindTestOut": {
+        "additionalProperties": false,
+        "properties": {
+          "choice": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "picked_voiced": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picked Voiced"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "voiced_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voiced Index"
+          }
+        },
+        "required": [
+          "id",
+          "run_id",
+          "options",
+          "choice",
+          "voiced_index",
+          "picked_voiced"
+        ],
+        "title": "BlindTestOut",
+        "type": "object"
+      },
       "ChatIn": {
         "properties": {
           "question": {
@@ -493,6 +558,22 @@
         "title": "ChatTurnOut",
         "type": "object"
       },
+      "ChoiceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "choice": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Choice",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "choice"
+        ],
+        "title": "ChoiceIn",
+        "type": "object"
+      },
       "Claim": {
         "additionalProperties": false,
         "properties": {
@@ -549,6 +630,160 @@
           "claims"
         ],
         "title": "Diagnosis",
+        "type": "object"
+      },
+      "DocIn": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 100000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "text"
+        ],
+        "title": "DocIn",
+        "type": "object"
+      },
+      "DoctorIn": {
+        "additionalProperties": false,
+        "properties": {
+          "script": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Script",
+            "type": "string"
+          },
+          "voice_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Id"
+          }
+        },
+        "required": [
+          "script"
+        ],
+        "title": "DoctorIn",
+        "type": "object"
+      },
+      "DoctorResult": {
+        "properties": {
+          "hook": {
+            "title": "Hook",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "roman",
+              "devanagari"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "margin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin"
+          },
+          "measured_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measured At"
+          },
+          "original": {
+            "$ref": "#/components/schemas/TextScore"
+          },
+          "original_features": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Original Features",
+            "type": "array"
+          },
+          "rewrites": {
+            "items": {
+              "$ref": "#/components/schemas/RankedRewrite"
+            },
+            "title": "Rewrites",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "llm",
+              "template"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "source_note": {
+            "title": "Source Note",
+            "type": "string"
+          },
+          "srocc": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Srocc"
+          },
+          "voice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice"
+          }
+        },
+        "required": [
+          "hook",
+          "language",
+          "original",
+          "original_features",
+          "rewrites",
+          "source",
+          "source_note",
+          "voice",
+          "margin",
+          "srocc",
+          "measured_at"
+        ],
+        "title": "DoctorResult",
         "type": "object"
       },
       "Edit": {
@@ -1282,6 +1517,165 @@
         "title": "OriginalOut",
         "type": "object"
       },
+      "ProfileOut": {
+        "additionalProperties": false,
+        "properties": {
+          "addresses_viewer_rate": {
+            "title": "Addresses Viewer Rate",
+            "type": "number"
+          },
+          "devanagari_share": {
+            "title": "Devanagari Share",
+            "type": "number"
+          },
+          "exclaim_rate": {
+            "title": "Exclaim Rate",
+            "type": "number"
+          },
+          "greeting_rate": {
+            "title": "Greeting Rate",
+            "type": "number"
+          },
+          "hindi_share": {
+            "title": "Hindi Share",
+            "type": "number"
+          },
+          "line_count": {
+            "title": "Line Count",
+            "type": "integer"
+          },
+          "mean_words_per_line": {
+            "title": "Mean Words Per Line",
+            "type": "number"
+          },
+          "question_rate": {
+            "title": "Question Rate",
+            "type": "number"
+          },
+          "sample_lines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sample Lines",
+            "type": "array"
+          },
+          "signature_phrases": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Signature Phrases",
+            "type": "array"
+          },
+          "vocabulary": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Vocabulary",
+            "type": "array"
+          },
+          "warning_rate": {
+            "title": "Warning Rate",
+            "type": "number"
+          },
+          "word_count": {
+            "title": "Word Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "line_count",
+          "word_count",
+          "mean_words_per_line",
+          "hindi_share",
+          "devanagari_share",
+          "question_rate",
+          "exclaim_rate",
+          "addresses_viewer_rate",
+          "warning_rate",
+          "greeting_rate",
+          "signature_phrases",
+          "vocabulary",
+          "sample_lines"
+        ],
+        "title": "ProfileOut",
+        "type": "object"
+      },
+      "RankedRewrite": {
+        "properties": {
+          "beats_original": {
+            "default": false,
+            "title": "Beats Original",
+            "type": "boolean"
+          },
+          "borrowed_from": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Borrowed From",
+            "type": "array"
+          },
+          "devanagari": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Devanagari"
+          },
+          "gain": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gain"
+          },
+          "gain_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gain Low"
+          },
+          "member_gains": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Member Gains",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "score": {
+            "$ref": "#/components/schemas/TextScore"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "score"
+        ],
+        "title": "RankedRewrite",
+        "type": "object"
+      },
       "Readiness": {
         "description": "Readiness answer: every dependency this process needs is reachable.",
         "properties": {
@@ -1302,6 +1696,38 @@
           "checks"
         ],
         "title": "Readiness",
+        "type": "object"
+      },
+      "Reason": {
+        "properties": {
+          "change": {
+            "enum": [
+              "adds",
+              "drops"
+            ],
+            "title": "Change",
+            "type": "string"
+          },
+          "clear_link": {
+            "title": "Clear Link",
+            "type": "boolean"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature",
+          "change",
+          "clear_link",
+          "text"
+        ],
+        "title": "Reason",
         "type": "object"
       },
       "Report": {
@@ -1560,6 +1986,97 @@
           "reason"
         ],
         "title": "ScoreResult",
+        "type": "object"
+      },
+      "ScriptRunOut": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "result": {
+            "$ref": "#/components/schemas/DoctorResult"
+          },
+          "voice_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Id"
+          }
+        },
+        "required": [
+          "id",
+          "voice_id",
+          "created_at",
+          "result"
+        ],
+        "title": "ScriptRunOut",
+        "type": "object"
+      },
+      "ScriptRunSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "hook": {
+            "title": "Hook",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "voice_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Id"
+          }
+        },
+        "required": [
+          "id",
+          "voice_id",
+          "created_at",
+          "hook"
+        ],
+        "title": "ScriptRunSummary",
         "type": "object"
       },
       "SignupIn": {
@@ -1823,6 +2340,112 @@
           "export"
         ],
         "title": "SurgeonRunOut",
+        "type": "object"
+      },
+      "TallyOut": {
+        "additionalProperties": false,
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "picked_voiced": {
+            "title": "Picked Voiced",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "answered",
+          "picked_voiced"
+        ],
+        "title": "TallyOut",
+        "type": "object"
+      },
+      "TextScore": {
+        "properties": {
+          "interval_90": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interval 90"
+          },
+          "language_warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language Warning"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "percentile": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percentile"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "status"
+        ],
+        "title": "TextScore",
         "type": "object"
       },
       "Timeline": {
@@ -2565,6 +3188,66 @@
           "created_at"
         ],
         "title": "VideoOut",
+        "type": "object"
+      },
+      "VoiceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/DocIn"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Documents",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "documents"
+        ],
+        "title": "VoiceIn",
+        "type": "object"
+      },
+      "VoiceOut": {
+        "additionalProperties": false,
+        "properties": {
+          "blind_tests": {
+            "$ref": "#/components/schemas/TallyOut"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ProfileOut"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "profile",
+          "blind_tests"
+        ],
+        "title": "VoiceOut",
         "type": "object"
       },
       "Window": {
@@ -3603,6 +4286,180 @@
         ]
       }
     },
+    "/v1/script/doctor": {
+      "post": {
+        "description": "Score the script's hook, write five rewrites and rank them with the trained model.",
+        "operationId": "doctor_v1_script_doctor_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Doctor",
+        "tags": [
+          "script"
+        ]
+      }
+    },
+    "/v1/script/runs": {
+      "get": {
+        "operationId": "list_runs_v1_script_runs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScriptRunSummary"
+                  },
+                  "title": "Response List Runs V1 Script Runs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Runs",
+        "tags": [
+          "script"
+        ]
+      }
+    },
+    "/v1/script/runs/{script_run_id}": {
+      "get": {
+        "operationId": "get_run_v1_script_runs__script_run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "script_run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Script Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Run",
+        "tags": [
+          "script"
+        ]
+      }
+    },
+    "/v1/script/runs/{script_run_id}/blind-test": {
+      "post": {
+        "description": "Two rewrites of the run's hook, one in the creator's voice, in random order.",
+        "operationId": "start_blind_test_v1_script_runs__script_run_id__blind_test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "script_run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Script Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlindTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Blind Test",
+        "tags": [
+          "script"
+        ]
+      }
+    },
     "/v1/surgeon/{run_id}": {
       "get": {
         "operationId": "get_surgeon_v1_surgeon__run_id__get",
@@ -3910,6 +4767,227 @@
         "summary": "Get Video File",
         "tags": [
           "videos"
+        ]
+      }
+    },
+    "/v1/voice-tests/{test_id}": {
+      "post": {
+        "description": "Record which option sounds like the creator; the first answer stands.",
+        "operationId": "answer_blind_test_v1_voice_tests__test_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "test_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Test Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChoiceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlindTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Answer Blind Test",
+        "tags": [
+          "script"
+        ]
+      }
+    },
+    "/v1/voices": {
+      "get": {
+        "operationId": "list_voices_v1_voices_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VoiceOut"
+                  },
+                  "title": "Response List Voices V1 Voices Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Voices",
+        "tags": [
+          "voices"
+        ]
+      },
+      "post": {
+        "description": "Build a style profile and a few-shot index from the creator's own scripts or captions.",
+        "operationId": "create_voice_v1_voices_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Voice",
+        "tags": [
+          "voices"
+        ]
+      }
+    },
+    "/v1/voices/{voice_id}": {
+      "delete": {
+        "operationId": "delete_voice_v1_voices__voice_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "voice_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Voice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Voice",
+        "tags": [
+          "voices"
+        ]
+      },
+      "get": {
+        "operationId": "get_voice_v1_voices__voice_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "voice_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Voice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Voice",
+        "tags": [
+          "voices"
         ]
       }
     }

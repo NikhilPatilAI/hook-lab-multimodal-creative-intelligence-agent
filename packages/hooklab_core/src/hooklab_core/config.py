@@ -157,6 +157,14 @@ class Settings(BaseSettings):
     rate_surgeon_per_workspace_hour: int = Field(
         default=10, ge=0, description="Hook Surgeon searches and exports (each renders video)."
     )
+    rate_script_per_workspace_hour: int = Field(
+        default=30,
+        ge=0,
+        description="Script Doctor runs and blind tests (each may call the language model).",
+    )
+    rate_voices_per_workspace_day: int = Field(
+        default=20, ge=0, description="Creator Voice uploads (each embeds up to 500 lines)."
+    )
     rate_agent_per_workspace_hour: int = Field(
         default=120, ge=0, description="Diagnosis runs, resumes and chat turns together."
     )

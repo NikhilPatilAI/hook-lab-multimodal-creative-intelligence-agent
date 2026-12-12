@@ -13,7 +13,17 @@ from hooklab_api.state import Db
 from hooklab_core.config import Settings
 from hooklab_core.ratelimit import Limit, hit
 
-Name = Literal["signup_ip", "login_ip", "login_email", "upload", "agent", "api_keys", "surgeon"]
+Name = Literal[
+    "signup_ip",
+    "login_ip",
+    "login_email",
+    "upload",
+    "agent",
+    "api_keys",
+    "surgeon",
+    "script",
+    "voices",
+]
 
 
 def limits(settings: Settings) -> dict[Name, Limit]:
@@ -25,6 +35,8 @@ def limits(settings: Settings) -> dict[Name, Limit]:
         "agent": Limit("agent", settings.rate_agent_per_workspace_hour, 3600),
         "api_keys": Limit("api_keys", settings.rate_api_keys_per_workspace_day, 86400),
         "surgeon": Limit("surgeon", settings.rate_surgeon_per_workspace_hour, 3600),
+        "script": Limit("script", settings.rate_script_per_workspace_hour, 3600),
+        "voices": Limit("voices", settings.rate_voices_per_workspace_day, 86400),
     }
 
 

@@ -318,6 +318,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/script/doctor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Doctor
+         * @description Score the script's hook, write five rewrites and rank them with the trained model.
+         */
+        post: operations["doctor_v1_script_doctor_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/script/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Runs */
+        get: operations["list_runs_v1_script_runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/script/runs/{script_run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["get_run_v1_script_runs__script_run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/script/runs/{script_run_id}/blind-test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Blind Test
+         * @description Two rewrites of the run's hook, one in the creator's voice, in random order.
+         */
+        post: operations["start_blind_test_v1_script_runs__script_run_id__blind_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/surgeon/{run_id}": {
         parameters: {
             query?: never;
@@ -424,6 +498,65 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/voice-tests/{test_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Blind Test
+         * @description Record which option sounds like the creator; the first answer stands.
+         */
+        post: operations["answer_blind_test_v1_voice_tests__test_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/voices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Voices */
+        get: operations["list_voices_v1_voices_get"];
+        put?: never;
+        /**
+         * Create Voice
+         * @description Build a style profile and a few-shot index from the creator's own scripts or captions.
+         */
+        post: operations["create_voice_v1_voices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/voices/{voice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Voice */
+        get: operations["get_voice_v1_voices__voice_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Voice */
+        delete: operations["delete_voice_v1_voices__voice_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -619,6 +752,27 @@ export interface components {
             /** Y1 */
             y1: number;
         };
+        /** BlindTestOut */
+        BlindTestOut: {
+            /** Choice */
+            choice: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Options */
+            options: string[];
+            /** Picked Voiced */
+            picked_voiced: boolean | null;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Voiced Index */
+            voiced_index: number | null;
+        };
         /** ChatIn */
         ChatIn: {
             /** Question */
@@ -644,6 +798,11 @@ export interface components {
              */
             source: "llm" | "template";
         };
+        /** ChoiceIn */
+        ChoiceIn: {
+            /** Choice */
+            choice: number;
+        };
         /** Claim */
         Claim: {
             /** Evidence Ids */
@@ -662,6 +821,50 @@ export interface components {
             first_fix: string;
             /** Summary */
             summary: string;
+        };
+        /** DocIn */
+        DocIn: {
+            /** Name */
+            name: string;
+            /** Text */
+            text: string;
+        };
+        /** DoctorIn */
+        DoctorIn: {
+            /** Script */
+            script: string;
+            /** Voice Id */
+            voice_id?: string | null;
+        };
+        /** DoctorResult */
+        DoctorResult: {
+            /** Hook */
+            hook: string;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "roman" | "devanagari";
+            /** Margin */
+            margin: number | null;
+            /** Measured At */
+            measured_at: string | null;
+            original: components["schemas"]["TextScore"];
+            /** Original Features */
+            original_features: string[];
+            /** Rewrites */
+            rewrites: components["schemas"]["RankedRewrite"][];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "llm" | "template";
+            /** Source Note */
+            source_note: string;
+            /** Srocc */
+            srocc: number | null;
+            /** Voice */
+            voice: string | null;
         };
         /** Edit */
         Edit: {
@@ -942,6 +1145,58 @@ export interface components {
             /** Score */
             score: number | null;
         };
+        /** ProfileOut */
+        ProfileOut: {
+            /** Addresses Viewer Rate */
+            addresses_viewer_rate: number;
+            /** Devanagari Share */
+            devanagari_share: number;
+            /** Exclaim Rate */
+            exclaim_rate: number;
+            /** Greeting Rate */
+            greeting_rate: number;
+            /** Hindi Share */
+            hindi_share: number;
+            /** Line Count */
+            line_count: number;
+            /** Mean Words Per Line */
+            mean_words_per_line: number;
+            /** Question Rate */
+            question_rate: number;
+            /** Sample Lines */
+            sample_lines: string[];
+            /** Signature Phrases */
+            signature_phrases: string[];
+            /** Vocabulary */
+            vocabulary: string[];
+            /** Warning Rate */
+            warning_rate: number;
+            /** Word Count */
+            word_count: number;
+        };
+        /** RankedRewrite */
+        RankedRewrite: {
+            /**
+             * Beats Original
+             * @default false
+             */
+            beats_original: boolean;
+            /** Borrowed From */
+            borrowed_from?: string[];
+            /** Devanagari */
+            devanagari?: string | null;
+            /** Gain */
+            gain?: number | null;
+            /** Gain Low */
+            gain_low?: number | null;
+            /** Member Gains */
+            member_gains?: number[];
+            /** Reasons */
+            reasons?: components["schemas"]["Reason"][];
+            score: components["schemas"]["TextScore"];
+            /** Text */
+            text: string;
+        };
         /**
          * Readiness
          * @description Readiness answer: every dependency this process needs is reachable.
@@ -953,6 +1208,20 @@ export interface components {
             };
             /** Status */
             status: string;
+        };
+        /** Reason */
+        Reason: {
+            /**
+             * Change
+             * @enum {string}
+             */
+            change: "adds" | "drops";
+            /** Clear Link */
+            clear_link: boolean;
+            /** Feature */
+            feature: string;
+            /** Text */
+            text: string;
         };
         /** Report */
         Report: {
@@ -1070,6 +1339,33 @@ export interface components {
             /** Tier */
             tier: string | null;
         };
+        /** ScriptRunOut */
+        ScriptRunOut: {
+            /** Created At */
+            created_at: string | null;
+            /** Id */
+            id: string | null;
+            result: components["schemas"]["DoctorResult"];
+            /** Voice Id */
+            voice_id: string | null;
+        };
+        /** ScriptRunSummary */
+        ScriptRunSummary: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Hook */
+            hook: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Voice Id */
+            voice_id: string | null;
+        };
         /** SignupIn */
         SignupIn: {
             /** Email */
@@ -1173,6 +1469,36 @@ export interface components {
              * @enum {string}
              */
             status: "queued" | "running" | "succeeded" | "failed";
+        };
+        /** TallyOut */
+        TallyOut: {
+            /** Answered */
+            answered: number;
+            /** Picked Voiced */
+            picked_voiced: number;
+        };
+        /** TextScore */
+        TextScore: {
+            /** Interval 90 */
+            interval_90?: [
+                number,
+                number
+            ] | null;
+            /** Language Warning */
+            language_warning?: string | null;
+            /** Model Version */
+            model_version?: string | null;
+            /** Percentile */
+            percentile?: number | null;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Text */
+            text: string;
         };
         /** Timeline */
         Timeline: {
@@ -1394,6 +1720,30 @@ export interface components {
             sha256: string;
             /** Size Bytes */
             size_bytes: number;
+        };
+        /** VoiceIn */
+        VoiceIn: {
+            /** Documents */
+            documents: components["schemas"]["DocIn"][];
+            /** Name */
+            name: string;
+        };
+        /** VoiceOut */
+        VoiceOut: {
+            blind_tests: components["schemas"]["TallyOut"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            profile: components["schemas"]["ProfileOut"];
         };
         /**
          * Window
@@ -2024,6 +2374,121 @@ export interface operations {
             };
         };
     };
+    doctor_v1_script_doctor_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DoctorIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_runs_v1_script_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptRunSummary"][];
+                };
+            };
+        };
+    };
+    get_run_v1_script_runs__script_run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                script_run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScriptRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_blind_test_v1_script_runs__script_run_id__blind_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                script_run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlindTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_surgeon_v1_surgeon__run_id__get: {
         parameters: {
             query?: never;
@@ -2218,6 +2683,154 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_blind_test_v1_voice_tests__test_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                test_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChoiceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlindTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_voices_v1_voices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceOut"][];
+                };
+            };
+        };
+    };
+    create_voice_v1_voices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoiceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_voice_v1_voices__voice_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_voice_v1_voices__voice_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

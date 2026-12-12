@@ -15,6 +15,7 @@ from hooklab_core.modeling.embeddings import (
     AUDIO_DIM,
     EMBED_VERSION,
     N_FRAMES,
+    TEXT_DIM,
     VISUAL_DIM,
     ClipEmbedding,
 )
@@ -169,3 +170,23 @@ def test_member_scores_average_to_the_served_score(models: tuple[Path, Path, np.
     assert served is not None
     assert sum(members) / len(members) == pytest.approx(served, abs=0.06)
     assert len(scorer.member_scores(make_timeline())) == 1  # no embeddings: Tier 0 alone
+
+
+def test_text_member_scores_use_the_text_branch_alone(
+    models: tuple[Path, Path, np.ndarray],
+) -> None:
+    tier0_root, tier1_root, _direction = models
+    scorer = load_tier1(tier1_root, tier0_root)
+    assert scorer is not None
+    rng = np.random.default_rng(0)
+    text = rng.normal(size=(3, TEXT_DIM)).astype(np.float32)
+    scores = scorer.text_member_scores(text)
+    assert scores.shape == (len(scorer._members), 3)
+    assert np.all((scores >= 0) & (scores <= 100))
+    # Different texts, different scores; the same text twice, the same score.
+    assert not np.allclose(scores[:, 0], scores[:, 1])
+    again = scorer.text_member_scores(text[[0, 0]])
+    assert np.allclose(again[:, 0], again[:, 1])
+    assert np.allclose(again[:, 0], scores[:, 0], atol=1e-4)
+    with pytest.raises(ValueError, match="text embeddings"):
+        scorer.text_member_scores(text[:, :10])

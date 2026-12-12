@@ -22,6 +22,7 @@ from hooklab_core.config import Settings
 from hooklab_core.retrieval.embed import LazyEmbedder
 from hooklab_core.retrieval.examples import library_lookup
 from hooklab_core.scoring import load_scorer
+from hooklab_core.script.service import ScriptService, build_script_service
 from hooklab_core.storage import Storage
 from hooklab_core.surgeon import store as surgeon_store
 
@@ -35,11 +36,38 @@ def conninfo_for(engine: Engine) -> tuple[str, str]:
     return url, schema
 
 
+def build_llm(settings: Settings, engine: Engine, embedder: LazyEmbedder) -> LlmService:
+    return LlmService(
+        make_model(settings),
+        PgLedger(engine),
+        budgets=Budgets(
+            run_inr=settings.agent_run_budget_inr,
+            workspace_month_inr=settings.workspace_monthly_budget_inr,
+        ),
+        usd_inr=settings.usd_inr,
+        cache=PgPromptCache(engine),
+        embedder=embedder,
+        tracer=make_tracer(settings),
+    )
+
+
+def build_script(settings: Settings, engine: Engine) -> ScriptService:
+    """Script Doctor and Creator Voice with the served model, E5 and the configured LLM."""
+    embedder = LazyEmbedder(settings)
+    return build_script_service(
+        engine=engine,
+        scorer=load_scorer(settings),
+        embedder=embedder,
+        llm=build_llm(settings, engine, embedder),
+    )
+
+
 def build_agent_service(
     settings: Settings,
     engine: Engine,
     storage: Storage,
     checkpointer: BaseCheckpointSaver[Any],
+    script: ScriptService | None = None,
 ) -> AgentService:
     source = PgReportSource(engine, storage)
     audit = PgAudit(engine)
@@ -54,21 +82,11 @@ def build_agent_service(
             scorer=scorer,
             library=library,
             surgeon=partial(surgeon_store.latest_result, engine),
+            script=script,
         )
         return ToolGateway(ctx, audit, caller="agent", run_id=run_id)
 
-    llm = LlmService(
-        make_model(settings),
-        PgLedger(engine),
-        budgets=Budgets(
-            run_inr=settings.agent_run_budget_inr,
-            workspace_month_inr=settings.workspace_monthly_budget_inr,
-        ),
-        usd_inr=settings.usd_inr,
-        cache=PgPromptCache(engine),
-        embedder=embedder,
-        tracer=make_tracer(settings),
-    )
+    llm = build_llm(settings, engine, embedder)
     config = AgentConfig(
         interval_width_max=settings.agent_interval_width_max,
         surgeon_percentile=settings.agent_surgeon_percentile,

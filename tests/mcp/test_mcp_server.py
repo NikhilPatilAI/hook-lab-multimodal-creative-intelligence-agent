@@ -88,10 +88,12 @@ async def test_another_workspace_cannot_read_the_report() -> None:
 async def test_later_milestone_tools_answer_unavailable() -> None:
     server, _, _ = _server(WS)
     async with Client(server) as client:
-        result = await client.call_tool("analyze_script", {"script": "Ruko! Ye galti mat karna"})
+        result = await client.call_tool(
+            "extract_cover_candidates", {"report_id": str(uuid.UUID(int=1))}
+        )
     assert result.structured_content is not None
     assert result.structured_content["status"] == "unavailable"
-    assert result.structured_content["lands_in"] == "M10"
+    assert result.structured_content["lands_in"] == "the cover lab"
 
 
 async def test_a_flooding_client_is_slowed_down_before_any_tool_runs() -> None:

@@ -21,8 +21,10 @@ from hooklab_core.db import repo
 from hooklab_core.db.engine import make_engine
 from hooklab_core.db.migrate import upgrade
 from hooklab_core.ratelimit import Limit, hit
+from hooklab_core.retrieval.embed import LazyEmbedder
 from hooklab_core.retrieval.examples import library_lookup
 from hooklab_core.scoring import load_scorer
+from hooklab_core.script.service import build_script_service
 from hooklab_core.storage import LocalStorage
 from hooklab_core.surgeon import store as surgeon_store
 from hooklab_mcp.server import ApiKeyVerifier, build_server, token_key
@@ -38,6 +40,11 @@ def create_app(settings: Settings) -> object:
     audit = PgAudit(engine)
     scorer = load_scorer(settings)
     library = library_lookup(settings, engine)
+    # The MCP tools never call the server's language model: the client writes rewrites and
+    # Hook Lab scores them, so no LLM is passed here.
+    script = build_script_service(
+        engine=engine, scorer=scorer, embedder=LazyEmbedder(settings), llm=None
+    )
 
     def make_gateway(workspace_id: uuid.UUID) -> ToolGateway:
         ctx = ToolContext(
@@ -46,6 +53,7 @@ def create_app(settings: Settings) -> object:
             scorer=scorer,
             library=library,
             surgeon=partial(surgeon_store.latest_result, engine),
+            script=script,
         )
         return ToolGateway(ctx, audit, caller="mcp")
 

@@ -28,7 +28,11 @@ export function agentError(status: number, detail: string | null): string {
 }
 
 /** A JSON call to the API through the same-origin proxy; errors become plain sentences. */
-export async function call<T>(path: string, init?: RequestInit): Promise<T> {
+export async function call<T>(
+  path: string,
+  init?: RequestInit,
+  describe: (status: number, detail: string | null) => string = agentError,
+): Promise<T> {
   const response = await fetch(`/api/hl${path}`, {
     ...init,
     headers: { "content-type": "application/json", accept: "application/json" },
@@ -42,7 +46,7 @@ export async function call<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       detail = null;
     }
-    throw new AgentHttpError(response.status, agentError(response.status, detail));
+    throw new AgentHttpError(response.status, describe(response.status, detail));
   }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;

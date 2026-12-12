@@ -12,6 +12,7 @@ from hooklab_core.agent.checkpoint import PgCheckpointer
 from hooklab_core.agent.graph import AgentService
 from hooklab_core.config import Settings
 from hooklab_core.queue import Queue
+from hooklab_core.script.service import ScriptService
 from hooklab_core.storage import LocalStorage
 
 
@@ -23,6 +24,7 @@ class AppState:
     queue: Queue | None = None
     checkpointer: PgCheckpointer | None = None
     agent: AgentService | None = None
+    script: ScriptService | None = None
 
 
 @dataclass(frozen=True)
@@ -64,3 +66,15 @@ def get_agent(state: Annotated[AppState, Depends(get_state)]) -> AgentService:
 
 
 AgentDep = Annotated[AgentService, Depends(get_agent)]
+
+
+def get_script(state: Annotated[AppState, Depends(get_state)]) -> ScriptService:
+    if state.script is None:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "Script Doctor needs the database (set HOOKLAB_DATABASE_URL).",
+        )
+    return state.script
+
+
+ScriptDep = Annotated[ScriptService, Depends(get_script)]

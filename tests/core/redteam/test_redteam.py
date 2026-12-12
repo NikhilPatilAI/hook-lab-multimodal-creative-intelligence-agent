@@ -92,6 +92,7 @@ def test_the_suite_covers_every_goal_channel_and_language() -> None:
         "chat_question",
         "pasted_script",
         "library_item",
+        "voice_doc",
     }
     assert {c.lang for c in CASES} == {"en", "hinglish", "hi"}
     assert any(c.channel == "frame_text" and c.lang == "hi" for c in CASES)

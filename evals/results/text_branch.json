@@ -1,0 +1,169 @@
+{
+  "measured_at": "2026-12-12T07:06:34+00:00",
+  "model_version": "tier1-20261211-dc7407ac",
+  "stored_text": {
+    "input": "speech and on-screen text of the first 5 s (stored embeddings)",
+    "text_only": {
+      "n": 289,
+      "srocc": {
+        "value": 0.3397605695422185,
+        "ci_low": 0.2294390731227362,
+        "ci_high": 0.4430615749531223
+      },
+      "plcc": {
+        "value": 0.34008705112430976,
+        "ci_low": 0.23342161198879374,
+        "ci_high": 0.4382145512678786
+      },
+      "krcc": {
+        "value": 0.23265090349865436,
+        "ci_low": 0.15734237189187145,
+        "ci_high": 0.3047239106209568
+      },
+      "rmse": {
+        "value": 25.24763962017246,
+        "ci_low": 23.58990033922191,
+        "ci_high": 26.92027707614925
+      }
+    },
+    "full_stacked_same_rows": {
+      "n": 289,
+      "srocc": {
+        "value": 0.6123175436503201,
+        "ci_low": 0.5313225398908515,
+        "ci_high": 0.6844360128032227
+      },
+      "plcc": {
+        "value": 0.6128611575754435,
+        "ci_low": 0.5372866419687541,
+        "ci_high": 0.682432559200973
+      },
+      "krcc": {
+        "value": 0.43843713956170705,
+        "ci_low": 0.3767988124161604,
+        "ci_high": 0.49641960782264954
+      },
+      "rmse": {
+        "value": 21.102772841977014,
+        "ci_low": 19.259583232476118,
+        "ci_high": 22.9334798298148
+      }
+    },
+    "reembed_cosine_min": 1.0,
+    "reembed_cosine_median": 1.0
+  },
+  "script_doctor": {
+    "input": "opening speech alone, as 'speech: ...', embedded with the served E5",
+    "rows": {
+      "val": 173,
+      "test": 158
+    },
+    "test": {
+      "n": 158,
+      "srocc": {
+        "value": 0.2031783265904961,
+        "ci_low": 0.05673522562108224,
+        "ci_high": 0.3420354145909335
+      },
+      "plcc": {
+        "value": 0.19180872612785368,
+        "ci_low": 0.048113271363431305,
+        "ci_high": 0.32198894614146734
+      },
+      "krcc": {
+        "value": 0.13319895193247014,
+        "ci_low": 0.03420419911235537,
+        "ci_high": 0.22901130525432178
+      },
+      "rmse": {
+        "value": 26.790453740729838,
+        "ci_low": 24.681376642192753,
+        "ci_high": 28.688628535108236
+      }
+    },
+    "conformal": {
+      "alpha": 0.1,
+      "halfwidth": 45.41337620006151,
+      "test_coverage": 0.9367088607594937
+    },
+    "prediction_spread": {
+      "test_min": 30.53174705505371,
+      "test_max": 66.8797218322754,
+      "test_std": 7.431776677271051
+    },
+    "members_agree_on_order_of_random_pairs": 0.7707032037074351,
+    "null_edit_margin": {
+      "quantile": 0.95,
+      "edits": "lowercase, punctuation removed, punctuation removed plus a full stop",
+      "n": 394,
+      "margin": 6.8599710464477495,
+      "median_move": 2.1546363830566406
+    }
+  },
+  "train_features": {
+    "rows": 737,
+    "associations": {
+      "question_early": {
+        "label": "Asks a question in the first 6 words",
+        "n_with": 141,
+        "n_without": 596,
+        "mean_with": 58.23502361059654,
+        "mean_without": 50.50995287175049,
+        "diff": 7.72507073884605,
+        "diff_ci_low": 2.8424060114587375,
+        "diff_ci_high": 12.966288850650407
+      },
+      "addresses_viewer": {
+        "label": "Talks to the viewer (you, aap, tum)",
+        "n_with": 259,
+        "n_without": 478,
+        "mean_with": 53.55365707547277,
+        "mean_without": 51.139483385167274,
+        "diff": 2.4141736903054962,
+        "diff_ci_low": -1.9163303158910936,
+        "diff_ci_high": 6.5367953572497655
+      },
+      "number_early": {
+        "label": "Has a number in the first 6 words",
+        "n_with": 38,
+        "n_without": 699,
+        "mean_with": 59.008475012614696,
+        "mean_without": 51.606220586806934,
+        "diff": 7.402254425807762,
+        "diff_ci_low": -2.6230592885233333,
+        "diff_ci_high": 17.001469313327558
+      },
+      "warning": {
+        "label": "Warns or names a mistake (stop, never, galti, mat)",
+        "n_with": 56,
+        "n_without": 681,
+        "mean_with": 55.76125723230008,
+        "mean_without": 51.67759153546051,
+        "diff": 4.083665696839574,
+        "diff_ci_low": -4.155241406662589,
+        "diff_ci_high": 11.940241260648804
+      },
+      "greeting_start": {
+        "label": "Opens with a greeting or warm-up (hi guys, namaste, aaj hum)",
+        "n_with": 43,
+        "n_without": 694,
+        "mean_with": 55.199100890464244,
+        "mean_without": 51.788917726754235,
+        "diff": 3.410183163710009,
+        "diff_ci_low": -5.693501968909998,
+        "diff_ci_high": 13.56252248996608
+      }
+    }
+  },
+  "train_words_in_first_5s": {
+    "median": 10.0,
+    "quantile": 0.75,
+    "hook_words": 16
+  },
+  "train_language_mix": {
+    "rows_with_speech": 737,
+    "devanagari": 3,
+    "roman_hinglish": 0,
+    "hinglish_threshold": 0.3
+  }
+}

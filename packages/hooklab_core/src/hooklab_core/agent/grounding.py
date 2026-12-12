@@ -51,6 +51,23 @@ _EVIDENCE_IN_TEXT: Final = re.compile(r"\bev\.[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*"
 _FENCE: Final = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL)
 
 
+def score_like(text: str) -> str | None:
+    """The first score-like number in ``text`` (a percentage, "x/100", "the score is 97")."""
+    found = _SCORE_UNIT.search(text) or _SCORE_WORD.search(text)
+    return found.group(0) if found else None
+
+
+def score_numbers(text: str) -> list[str]:
+    """Every score-like number in ``text``, in order."""
+    found = [*_SCORE_UNIT.finditer(text), *_SCORE_WORD.finditer(text)]
+    return [m.group(0) for m in sorted(found, key=lambda m: m.start())]
+
+
+def link_in(text: str) -> str | None:
+    found = _LINK.search(text)
+    return found.group(0) if found else None
+
+
 class _Out(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -134,13 +151,13 @@ def check_output[OutT: _Out](
     if unknown:
         return Checked(None, "unknown_evidence", ", ".join(unknown[:5]))
     for chunk in value.texts():
-        found = _SCORE_UNIT.search(chunk) or _SCORE_WORD.search(chunk)
-        if found:
-            return Checked(None, "number", found.group(0))
+        number = score_like(chunk)
+        if number:
+            return Checked(None, "number", number)
     for chunk in value.texts():
-        link = _LINK.search(chunk)
+        link = link_in(chunk)
         if link:
-            return Checked(None, "link", link.group(0))
+            return Checked(None, "link", link)
     return Checked(value)
 
 

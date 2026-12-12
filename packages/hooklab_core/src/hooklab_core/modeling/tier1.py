@@ -22,9 +22,16 @@ from typing import Final
 import numpy as np
 from numpy.typing import NDArray
 
-from hooklab_core.modeling.embeddings import ClipEmbedding
+from hooklab_core.modeling.embeddings import (
+    AUDIO_DIM,
+    N_FRAMES,
+    TEXT_DIM,
+    VISUAL_DIM,
+    ClipEmbedding,
+)
 from hooklab_core.modeling.fusion import (
     PARAM_SHAPES,
+    FusionInputs,
     ensemble_forward,
     fusion_forward,
     prepare_inputs,
@@ -116,6 +123,24 @@ class Tier1Scorer:
             )
             for m in self._members
         ]
+
+    def text_member_scores(self, text: F32) -> F32:
+        """Each member's score from E5 text embeddings alone, shape ``(members, n)``: frames and
+        audio are masked, as modality dropout trained the model to accept. Script Doctor scores
+        a hook this way before anything is filmed; ``ml/eval/text_branch.py`` measures it. Not
+        blended with Tier 0, which needs a video."""
+        if text.ndim != 2 or text.shape[1] != TEXT_DIM:
+            raise ValueError(f"text embeddings must have shape (n, {TEXT_DIM}), got {text.shape}")
+        n = text.shape[0]
+        mask = np.zeros((n, 3), np.float32)
+        mask[:, 2] = 1.0
+        x = FusionInputs(
+            visual=np.zeros((n, N_FRAMES, VISUAL_DIM), np.float32),
+            audio=np.zeros((n, AUDIO_DIM), np.float32),
+            text=text.astype(np.float32),
+            mask=mask,
+        )
+        return np.stack([fusion_forward(m, x) for m in self._members]).astype(np.float32)
 
     def score(self, timeline: Timeline) -> ScoreResult:
         clip = self._clip(timeline)
