@@ -12,7 +12,8 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL: process.env.HOOKLAB_WEB_URL ?? "http://127.0.0.1:3000",
-    channel: process.env.PLAYWRIGHT_CHANNEL ?? "msedge",
+    // Locally the Edge that ships with Windows; in CI the Chromium Playwright installs.
+    channel: process.env.CI ? undefined : (process.env.PLAYWRIGHT_CHANNEL ?? "msedge"),
     trace: "retain-on-failure",
   },
 });
