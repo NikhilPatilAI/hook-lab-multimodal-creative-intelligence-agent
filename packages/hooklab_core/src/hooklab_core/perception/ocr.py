@@ -114,8 +114,18 @@ class OcrEngine(Protocol):
     def read(self, rgb: NDArray[np.uint8]) -> list[tuple[Quad, str, float]]: ...
 
 
+DET_LIMIT: Final = 800
+"""The detector sees the frame with its long side at most this many pixels. RapidOCR's default
+(short side up to 736, so 736 x 1308 for a 720 x 1280 proxy) spent about 1 s a frame on detection;
+see ``docs/PERFORMANCE.md`` for the measured trade."""
+
+
 def _params(
-    root: Path, det: tuple[str, str, str], rec: tuple[str, str, str], threads: int
+    root: Path,
+    det: tuple[str, str, str],
+    rec: tuple[str, str, str],
+    threads: int,
+    det_limit: int = DET_LIMIT,
 ) -> dict[str, Any]:
     """RapidOCR settings; it insists on its own enum types for the model fields."""
     from rapidocr import LangDet, LangRec, ModelType, OCRVersion
@@ -127,6 +137,8 @@ def _params(
         "Det.ocr_version": OCRVersion(det[0]),
         "Det.model_type": ModelType(det[1]),
         "Det.lang_type": LangDet(det[2]),
+        "Det.limit_side_len": det_limit,
+        "Det.limit_type": "max",
         "Rec.ocr_version": OCRVersion(rec[0]),
         "Rec.model_type": ModelType(rec[1]),
         "Rec.lang_type": LangRec(rec[2]),
@@ -137,12 +149,20 @@ def _params(
 class RapidOcrEngine:
     name = "rapidocr"
 
-    def __init__(self, cache_dir: Path, *, allow_download: bool = True, threads: int = 0) -> None:
+    def __init__(
+        self,
+        cache_dir: Path,
+        *,
+        allow_download: bool = True,
+        threads: int = 0,
+        det_limit: int = DET_LIMIT,
+    ) -> None:
         rapidocr_version = package_version("rapidocr")
         self.root = cache_dir / "models" / f"rapidocr-{rapidocr_version}"
         self.allow_download = allow_download
         self.threads = threads
-        self._version = f"rapidocr-{rapidocr_version}-det6s-rec5m-en-deva-2"
+        self.det_limit = det_limit
+        self._version = f"rapidocr-{rapidocr_version}-det6s{det_limit}-rec5m-en-deva-3"
         self._engines: dict[str, RapidOCR] = {}
         self._lock = threading.Lock()
 
@@ -161,7 +181,7 @@ class RapidOcrEngine:
             self.root.mkdir(parents=True, exist_ok=True)
             for key, rec in REC_MODELS.items():
                 self._engines[key] = RapidOCR(
-                    params=_params(self.root, DET_MODEL, rec, self.threads)
+                    params=_params(self.root, DET_MODEL, rec, self.threads, self.det_limit)
                 )
         return self._engines
 

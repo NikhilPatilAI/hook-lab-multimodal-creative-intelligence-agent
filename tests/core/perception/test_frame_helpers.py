@@ -158,3 +158,20 @@ def test_proxy_size_scales_the_short_side_to_720_without_upscaling(
     size: tuple[int, int], expected: tuple[int, int]
 ) -> None:
     assert proxy_size(*size) == expected
+
+
+def test_ocr_detector_resize_is_configurable() -> None:
+    """The detector's input size is the main OCR cost (perf pass, 2026-12-12): it is a setting,
+    and the engine version changes with it so cached stages are not reused across sizes."""
+    pytest.importorskip("rapidocr")
+    from pathlib import Path
+
+    from hooklab_core.perception.ocr import DET_LIMIT, RapidOcrEngine, _params
+
+    params = _params(Path("x"), ("PP-OCRv6", "small", "ch"), ("PP-OCRv5", "mobile", "en"), 2, 960)
+    assert params["Det.limit_side_len"] == 960
+    assert params["Det.limit_type"] == "max"
+    default = RapidOcrEngine(Path("x"))
+    smaller = RapidOcrEngine(Path("x"), det_limit=640)
+    assert default.det_limit == DET_LIMIT
+    assert default.version != smaller.version

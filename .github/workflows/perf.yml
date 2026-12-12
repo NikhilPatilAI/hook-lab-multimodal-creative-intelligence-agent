@@ -1,0 +1,56 @@
+name: perf
+
+# Perception timings of this commit against an earlier one, on the same runner (perf pass, M14).
+# Manual only: it downloads the real models and runs every fixture four times.
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Commit whose perception code is the "before"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  UV_VERSION: "0.13.13"
+  HOOKLAB_ASR_MODEL: small
+
+jobs:
+  timings:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.2  # no floating v10 tag exists
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - name: System packages
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Install workspace
+        run: uv sync --locked --all-packages
+      # Only the perception package is swapped, so the timing script itself never changes.
+      # Before and after alternate, so a runner that slows down over time hurts both alike.
+      - name: Timings, before and after, twice each
+        env:
+          BASE: ${{ inputs.base }}
+        run: |
+          mkdir -p perf
+          PKG=packages/hooklab_core/src/hooklab_core/perception
+          for round in 1 2; do
+            git checkout "$BASE" -- "$PKG"
+            uv run python scripts/perception_timings.py
+            cp evals/results/perception_timings.json "perf/base$round.json"
+            git checkout HEAD -- "$PKG"
+            uv run python scripts/perception_timings.py
+            cp evals/results/perception_timings.json "perf/head$round.json"
+          done
+          uv run python scripts/perf_compare.py perf/compare.md perf/base1.json perf/base2.json -- perf/head1.json perf/head2.json
+          cat perf/compare.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: perf
+          path: perf/
