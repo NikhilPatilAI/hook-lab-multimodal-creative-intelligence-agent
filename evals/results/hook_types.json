@@ -1,0 +1,89 @@
+{
+  "generated_at": "2026-12-12T17:52:32+00:00",
+  "source": "hook library (SnapUGC; label is a rank among Spotlight videos, ADR 0010)",
+  "unit": "rank points out of 100 (stored on the 0 to 1 scale)",
+  "splits": [
+    "train",
+    "val"
+  ],
+  "n": 1596,
+  "mean_all": 0.4914478918878099,
+  "min_examples": 30,
+  "n_boot": 2000,
+  "seed": 0,
+  "ci": 0.95,
+  "types": [
+    {
+      "type": "question",
+      "n_with": 300,
+      "n_without": 1296,
+      "mean_with": 0.5897053675079893,
+      "mean_ci_low": 0.5581217126459271,
+      "mean_ci_high": 0.6222537435596426,
+      "diff": 0.12100226164336902,
+      "ci_low": 0.08631493172556892,
+      "ci_high": 0.15600591870354658,
+      "shown": true
+    },
+    {
+      "type": "number",
+      "n_with": 517,
+      "n_without": 1079,
+      "mean_with": 0.5063304050466491,
+      "mean_ci_low": 0.48189203436135586,
+      "mean_ci_high": 0.5296229537914016,
+      "diff": 0.022013430029200476,
+      "ci_low": -0.006627056322726434,
+      "ci_high": 0.04918475772530371,
+      "shown": false
+    },
+    {
+      "type": "you",
+      "n_with": 453,
+      "n_without": 1143,
+      "mean_with": 0.5415310871284417,
+      "mean_ci_low": 0.5167093050827912,
+      "mean_ci_high": 0.5680133810855952,
+      "diff": 0.06993244059846748,
+      "ci_low": 0.04021809616187651,
+      "ci_high": 0.10076227642168147,
+      "shown": true
+    },
+    {
+      "type": "command",
+      "n_with": 27,
+      "n_without": 1569,
+      "mean_with": null,
+      "mean_ci_low": null,
+      "mean_ci_high": null,
+      "diff": null,
+      "ci_low": null,
+      "ci_high": null,
+      "shown": false
+    },
+    {
+      "type": "story",
+      "n_with": 689,
+      "n_without": 907,
+      "mean_with": 0.515933129233484,
+      "mean_ci_low": 0.4945349053622072,
+      "mean_ci_high": 0.5377438133238903,
+      "diff": 0.04308537905589399,
+      "ci_low": 0.01540200617282669,
+      "ci_high": 0.07046175106296088,
+      "shown": true
+    },
+    {
+      "type": "curiosity",
+      "n_with": 26,
+      "n_without": 1570,
+      "mean_with": null,
+      "mean_ci_low": null,
+      "mean_ci_high": null,
+      "diff": null,
+      "ci_low": null,
+      "ci_high": null,
+      "shown": false
+    }
+  ]
+}

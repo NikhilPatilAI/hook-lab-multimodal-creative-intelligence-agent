@@ -204,3 +204,10 @@ def test_the_report_checklist_comes_from_the_measured_asset(
     for item in body["items"]:
         if item["shown"]:
             assert item["ci_low_points"] > 0 or item["ci_high_points"] < 0
+    measured_types = {"question", "number", "you", "command", "story", "curiosity"}
+    for hook_type in body["hook_types"]:
+        assert hook_type["type"] in measured_types
+        assert hook_type["label"]
+        if hook_type["mean_points"] is not None:
+            assert hook_type["mean_ci_low_points"] <= hook_type["mean_points"]
+            assert hook_type["mean_points"] <= hook_type["mean_ci_high_points"]

@@ -639,7 +639,8 @@ export interface paths {
         /**
          * Get Checklist
          * @description The six hook rules for this video, each with its measured link to Hook Rank in the
-         *     labelled library (make eval-checklist). Observed, not causal.
+         *     labelled library (make eval-checklist), and the video's hook types with how each type ranks
+         *     there (make eval-hook-types). Observed, not causal.
          */
         get: operations["get_checklist_v1_reports__report_id__checklist_get"];
         put?: never;
@@ -1341,6 +1342,11 @@ export interface components {
          *     links, not causes.
          */
         ChecklistOut: {
+            /**
+             * Hook Types
+             * @description This hook's types (make eval-hook-types).
+             */
+            hook_types?: components["schemas"]["HookTypeOut"][];
             /** Items */
             items: components["schemas"]["ChecklistItemOut"][];
             /**
@@ -1660,6 +1666,45 @@ export interface components {
             status: string;
             /** Version */
             version: string;
+        };
+        /**
+         * HookTypeOut
+         * @description One of this hook's types (question, number, ...) and how hooks of that type rank in the
+         *     labelled library. Means are None when too few library hooks have the type.
+         */
+        HookTypeOut: {
+            /** Ci High Points */
+            ci_high_points: number | null;
+            /** Ci Low Points */
+            ci_low_points: number | null;
+            /**
+             * Diff Points
+             * @description Mean minus the other hooks' mean, out of 100.
+             */
+            diff_points: number | null;
+            /** Label */
+            label: string;
+            /**
+             * Library Hooks
+             * @description Library hooks of this type.
+             */
+            library_hooks: number;
+            /** Mean Ci High Points */
+            mean_ci_high_points: number | null;
+            /** Mean Ci Low Points */
+            mean_ci_low_points: number | null;
+            /**
+             * Mean Points
+             * @description Their mean Hook Rank, out of 100.
+             */
+            mean_points: number | null;
+            /**
+             * Shown
+             * @description True when the difference's 95% interval excludes zero.
+             */
+            shown: boolean;
+            /** Type */
+            type: string;
         };
         /** InterruptOut */
         InterruptOut: {

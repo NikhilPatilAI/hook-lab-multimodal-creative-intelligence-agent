@@ -336,12 +336,31 @@ class ChecklistItemOut(BaseModel):
     ci_high_points: float | None
 
 
+class HookTypeOut(BaseModel):
+    """One of this hook's types (question, number, ...) and how hooks of that type rank in the
+    labelled library. Means are None when too few library hooks have the type."""
+
+    type: str
+    label: str
+    library_hooks: int = Field(description="Library hooks of this type.")
+    mean_points: float | None = Field(description="Their mean Hook Rank, out of 100.")
+    mean_ci_low_points: float | None
+    mean_ci_high_points: float | None
+    diff_points: float | None = Field(description="Mean minus the other hooks' mean, out of 100.")
+    ci_low_points: float | None
+    ci_high_points: float | None
+    shown: bool = Field(description="True when the difference's 95% interval excludes zero.")
+
+
 class ChecklistOut(BaseModel):
     """Measured on the labelled hook library (SnapUGC, a rank among Spotlight videos): observed
     links, not causes."""
 
     status: Literal["ok", "unavailable"]
     items: list[ChecklistItemOut]
+    hook_types: list[HookTypeOut] = Field(
+        default_factory=list, description="This hook's types (make eval-hook-types)."
+    )
 
 
 # Prediction Ledger and Hook Arena (M12).

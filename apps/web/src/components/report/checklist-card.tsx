@@ -41,6 +41,23 @@ export function ChecklistCard({ checklist }: { checklist: Checklist }) {
           );
         })}
       </ul>
+      {(checklist.hook_types ?? []).length > 0 && (
+        <div className="mt-5 border-t border-ink/10 pt-4" data-testid="hook-types">
+          <h4 className="text-[15px] font-semibold">Your hook&apos;s type</h4>
+          <ul className="mt-2 grid gap-2">
+            {(checklist.hook_types ?? []).map((t) => (
+              <li key={t.type} className="text-[13px] leading-snug text-ink-2" data-type={t.type}>
+                <span className="font-medium text-ink">{t.label}.</span>{" "}
+                {t.mean_points === null || t.mean_points === undefined
+                  ? "Too few hooks like this in our library to measure."
+                  : t.shown
+                    ? `Hooks like this in our library rank ${t.mean_points.toFixed(1)} on average (95% interval ${t.mean_ci_low_points?.toFixed(1)} to ${t.mean_ci_high_points?.toFixed(1)}), ${points(t.diff_points)} points against the rest.`
+                    : `Hooks like this in our library rank ${t.mean_points.toFixed(1)} on average, no clear difference from the rest.`}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {unclear.length > 0 && (
         <p className="mt-4 text-[13px] leading-snug text-ink-3">
           No clear link in our data: {unclear.map((i) => i.label.toLowerCase()).join(", ")}.

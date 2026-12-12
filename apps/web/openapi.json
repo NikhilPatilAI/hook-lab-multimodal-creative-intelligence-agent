@@ -702,6 +702,14 @@
       "ChecklistOut": {
         "description": "Measured on the labelled hook library (SnapUGC, a rank among Spotlight videos): observed\nlinks, not causes.",
         "properties": {
+          "hook_types": {
+            "description": "This hook's types (make eval-hook-types).",
+            "items": {
+              "$ref": "#/components/schemas/HookTypeOut"
+            },
+            "title": "Hook Types",
+            "type": "array"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/ChecklistItemOut"
@@ -1566,6 +1574,111 @@
           "version"
         ],
         "title": "Health",
+        "type": "object"
+      },
+      "HookTypeOut": {
+        "description": "One of this hook's types (question, number, ...) and how hooks of that type rank in the\nlabelled library. Means are None when too few library hooks have the type.",
+        "properties": {
+          "ci_high_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci High Points"
+          },
+          "ci_low_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Low Points"
+          },
+          "diff_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean minus the other hooks' mean, out of 100.",
+            "title": "Diff Points"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "library_hooks": {
+            "description": "Library hooks of this type.",
+            "title": "Library Hooks",
+            "type": "integer"
+          },
+          "mean_ci_high_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Ci High Points"
+          },
+          "mean_ci_low_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Ci Low Points"
+          },
+          "mean_points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Their mean Hook Rank, out of 100.",
+            "title": "Mean Points"
+          },
+          "shown": {
+            "description": "True when the difference's 95% interval excludes zero.",
+            "title": "Shown",
+            "type": "boolean"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "label",
+          "library_hooks",
+          "mean_points",
+          "mean_ci_low_points",
+          "mean_ci_high_points",
+          "diff_points",
+          "ci_low_points",
+          "ci_high_points",
+          "shown"
+        ],
+        "title": "HookTypeOut",
         "type": "object"
       },
       "InterruptOut": {
@@ -6719,7 +6832,7 @@
     },
     "/v1/reports/{report_id}/checklist": {
       "get": {
-        "description": "The six hook rules for this video, each with its measured link to Hook Rank in the\nlabelled library (make eval-checklist). Observed, not causal.",
+        "description": "The six hook rules for this video, each with its measured link to Hook Rank in the\nlabelled library (make eval-checklist), and the video's hook types with how each type ranks\nthere (make eval-hook-types). Observed, not causal.",
         "operationId": "get_checklist_v1_reports__report_id__checklist_get",
         "parameters": [
           {
