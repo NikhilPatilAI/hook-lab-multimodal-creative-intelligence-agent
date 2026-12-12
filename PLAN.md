@@ -174,7 +174,7 @@ DoD: the F2 acceptance criteria pass.
 
 * [x] Plans and quotas, usage meter in rupees, Razorpay stub, share links and card, external MCP access, export and deletion (2026-12-12, ADR 0014)
 * [ ] Live Razorpay payments. TODO(blocked: Razorpay keys and Nikhil's go-ahead)
-* [ ] Plan prices and paid quotas confirmed by Nikhil (provisional: Creator Rs 499, Agency Rs 1,999)
+* [ ] Final plan prices and paid quotas before launch. Nikhil kept the provisional ones for now (2026-12-12): Creator Rs 499 with 60 analyses, Agency Rs 1,999 with 300; revisit with real creators
 
 ### M14. Deploy and polish
 
