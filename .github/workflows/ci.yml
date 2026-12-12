@@ -67,11 +67,13 @@ jobs:
             ~/.cache/hooklab
           key: models-${{ runner.os }}-${{ hashFiles('docs/VERSIONS.md') }}
 
-      - name: Unit tests with coverage floor
-        run: uv run pytest -m "not integration" --cov --cov-report=term-missing:skip-covered
+      # Coverage counts both steps: the database code is exercised by the integration tests,
+      # so the 80% floor (pyproject.toml) is checked once, on the combined data.
+      - name: Unit tests
+        run: uv run pytest -m "not integration" --cov --cov-fail-under=0 --cov-report=
 
-      - name: Integration tests against Postgres with pgvector
-        run: uv run pytest -m integration
+      - name: Integration tests against Postgres with pgvector, then the coverage floor
+        run: uv run pytest -m integration --cov --cov-append --cov-report=term-missing:skip-covered
 
       - name: Red team gate (0 successful attacks, media cases included)
         run: uv run python scripts/redteam.py
