@@ -439,3 +439,127 @@ billing_orders: Final = Table(
     CheckConstraint("status IN ('created', 'paid')", name="status"),
     Index("ix_billing_orders_workspace", "workspace_id", "created_at"),
 )
+
+# Prediction Ledger and Hook Arena (M12).
+
+# One Google connection per workspace. Tokens are sealed with AES-GCM (hooklab_core.crypto),
+# bound to the workspace id; they never leave the database in plain text.
+youtube_connections: Final = Table(
+    "youtube_connections",
+    metadata,
+    _id(),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("user_id", Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("channel_id", Text, nullable=False),
+    Column("channel_title", Text, nullable=False),
+    Column("refresh_token_sealed", Text, nullable=False),
+    Column("access_token_sealed", Text),
+    Column("access_expires_at", DateTime(timezone=True)),
+    Column("scopes", Text, nullable=False),
+    _created(),
+    UniqueConstraint("workspace_id", name="uq_youtube_connections_workspace_id"),
+)
+
+# A pending Google sign in: the state is stored hashed, the PKCE verifier sealed, used once.
+oauth_states: Final = Table(
+    "oauth_states",
+    metadata,
+    Column("state_hash", Text, primary_key=True),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("user_id", Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+    Column("verifier_sealed", Text, nullable=False),
+    Column("expires_at", DateTime(timezone=True), nullable=False),
+    _created(),
+)
+
+# The creator's own public channel handle, for public counts without Google sign in (ADR 0015).
+ledger_handles: Final = Table(
+    "ledger_handles",
+    metadata,
+    Column(
+        "workspace_id",
+        Uuid,
+        ForeignKey("workspaces.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    Column("handle", Text, nullable=False),
+    Column("channel_id", Text),
+    _created(),
+)
+
+ledger_entries: Final = Table(
+    "ledger_entries",
+    metadata,
+    _id(),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("report_id", Uuid, ForeignKey("reports.id", ondelete="CASCADE"), nullable=False),
+    Column("youtube_video_id", Text, nullable=False),
+    Column("title", Text, nullable=False),
+    Column("published_at", DateTime(timezone=True), nullable=False),
+    Column("duration_s", Double, nullable=False),
+    Column("predicted_rank", Double),
+    Column("predicted_low", Double),
+    Column("predicted_high", Double),
+    Column("model_version", Text),
+    Column("pre_registered", Boolean, nullable=False),
+    Column("retention_status", Text, nullable=False, server_default="pending"),
+    Column("watch_ratio_5s", Double),
+    Column("relative_retention_5s", Double),
+    Column("curve", JSONB),
+    Column("views", BigInteger),
+    Column("likes", BigInteger),
+    Column("comments", BigInteger),
+    Column("counts_source", Text),
+    Column("fetched_at", DateTime(timezone=True)),
+    _created(),
+    UniqueConstraint("workspace_id", "youtube_video_id", name="uq_ledger_entries_video"),
+    UniqueConstraint("workspace_id", "report_id", name="uq_ledger_entries_report"),
+    CheckConstraint(
+        "retention_status IN ('pending', 'ok', 'not_enough_views', 'too_short', 'not_connected',"
+        " 'error')",
+        name="retention_status",
+    ),
+    CheckConstraint("counts_source IN ('youtube', 'monid')", name="counts_source"),
+)
+
+arena_polls: Final = Table(
+    "arena_polls",
+    metadata,
+    _id(),
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("token_hash", Text, nullable=False, unique=True),
+    Column("kind", Text, nullable=False),
+    Column("surgeon_run_id", Uuid, ForeignKey("surgeon_runs.id", ondelete="CASCADE")),
+    Column("script_run_id", Uuid, ForeignKey("script_runs.id", ondelete="CASCADE")),
+    Column("title", Text, nullable=False),
+    Column("items", JSONB, nullable=False),
+    _created(),
+    Column("closed_at", DateTime(timezone=True)),
+    CheckConstraint("kind IN ('surgeon', 'script')", name="kind"),
+    CheckConstraint(
+        "(kind = 'surgeon' AND surgeon_run_id IS NOT NULL AND script_run_id IS NULL)"
+        " OR (kind = 'script' AND script_run_id IS NOT NULL AND surgeon_run_id IS NULL)",
+        name="source",
+    ),
+    Index("ix_arena_polls_workspace", "workspace_id", "created_at"),
+)
+
+# One row per pair a voter was shown; winner is NULL when they skipped.
+arena_votes: Final = Table(
+    "arena_votes",
+    metadata,
+    _id(),
+    Column("poll_id", Uuid, ForeignKey("arena_polls.id", ondelete="CASCADE"), nullable=False),
+    Column("voter_hash", Text, nullable=False),
+    Column("left_item", Integer, nullable=False),
+    Column("right_item", Integer, nullable=False),
+    Column("pair_lo", Integer, nullable=False),
+    Column("pair_hi", Integer, nullable=False),
+    Column("winner", Integer),
+    _created(),
+    UniqueConstraint(
+        "poll_id", "voter_hash", "pair_lo", "pair_hi", name="uq_arena_votes_voter_pair"
+    ),
+    CheckConstraint("pair_lo < pair_hi", name="pair_order"),
+    CheckConstraint("winner IS NULL OR winner IN (left_item, right_item)", name="winner"),
+)

@@ -103,7 +103,7 @@ async def doctor(
     except NotFound as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
     except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from exc
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     if run_id is None:  # pragma: no cover (the API always has a database here)
         return ScriptRunOut(id=None, voice_id=body.voice_id, created_at=None, result=result)
     row = await run_in_threadpool(svc.run, principal.workspace_id, run_id)

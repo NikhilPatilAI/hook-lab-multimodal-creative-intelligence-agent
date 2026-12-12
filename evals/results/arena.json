@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-12-12T14:24:48+00:00",
+  "proven_edit": {
+    "polls": 0,
+    "votes": 0,
+    "preferred": 0,
+    "share": null,
+    "ci_low": null,
+    "ci_high": null
+  },
+  "voice_tests": {
+    "answered": 1,
+    "voiced_picked": 1,
+    "share": 1.0,
+    "ci_low": 0.20654931437723745,
+    "ci_high": 1.0
+  },
+  "votes_needed_60_40": 97
+}

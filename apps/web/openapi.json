@@ -429,6 +429,54 @@
         "title": "BBox",
         "type": "object"
       },
+      "BeatOut": {
+        "properties": {
+          "chance": {
+            "description": "Bradley-Terry chance to beat the original.",
+            "title": "Chance",
+            "type": "number"
+          },
+          "ci_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci High"
+          },
+          "ci_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Low"
+          },
+          "item": {
+            "title": "Item",
+            "type": "integer"
+          },
+          "votes": {
+            "title": "Votes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item",
+          "chance",
+          "ci_low",
+          "ci_high",
+          "votes"
+        ],
+        "title": "BeatOut",
+        "type": "object"
+      },
       "BlindTestOut": {
         "additionalProperties": false,
         "properties": {
@@ -749,6 +797,102 @@
           "order_id"
         ],
         "title": "ConfirmIn",
+        "type": "object"
+      },
+      "ConnectOut": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "ConnectOut",
+        "type": "object"
+      },
+      "ConnectionOut": {
+        "properties": {
+          "channel_id": {
+            "title": "Channel Id",
+            "type": "string"
+          },
+          "channel_title": {
+            "title": "Channel Title",
+            "type": "string"
+          },
+          "connected_at": {
+            "format": "date-time",
+            "title": "Connected At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel_id",
+          "channel_title",
+          "connected_at"
+        ],
+        "title": "ConnectionOut",
+        "type": "object"
+      },
+      "CorrelationOut": {
+        "properties": {
+          "ci_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci High"
+          },
+          "ci_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Low"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "rho": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rho"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "not_enough",
+              "no_variation"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "n",
+          "rho",
+          "ci_low",
+          "ci_high"
+        ],
+        "title": "CorrelationOut",
         "type": "object"
       },
       "DeleteAccountIn": {
@@ -1390,6 +1534,21 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HandleIn": {
+        "properties": {
+          "handle": {
+            "maxLength": 64,
+            "minLength": 2,
+            "title": "Handle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "handle"
+        ],
+        "title": "HandleIn",
+        "type": "object"
+      },
       "Health": {
         "description": "Liveness answer: the process is up.",
         "properties": {
@@ -1553,6 +1712,336 @@
           "updated_at"
         ],
         "title": "JobOut",
+        "type": "object"
+      },
+      "LedgerCalibrationOut": {
+        "properties": {
+          "excluded_after_posting": {
+            "title": "Excluded After Posting",
+            "type": "integer"
+          },
+          "half_width": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Approximate 95% interval half width of rho at this n (a plan, not a result).",
+            "title": "Half Width"
+          },
+          "min_points": {
+            "title": "Min Points",
+            "type": "integer"
+          },
+          "posts_for_0_2": {
+            "title": "Posts For 0 2",
+            "type": "integer"
+          },
+          "retention": {
+            "$ref": "#/components/schemas/CorrelationOut"
+          },
+          "views": {
+            "$ref": "#/components/schemas/CorrelationOut"
+          }
+        },
+        "required": [
+          "retention",
+          "views",
+          "half_width",
+          "posts_for_0_2",
+          "excluded_after_posting",
+          "min_points"
+        ],
+        "title": "LedgerCalibrationOut",
+        "type": "object"
+      },
+      "LedgerEntryOut": {
+        "properties": {
+          "comments": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comments"
+          },
+          "counts_source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "youtube",
+                  "monid"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counts Source"
+          },
+          "duration_s": {
+            "title": "Duration S",
+            "type": "number"
+          },
+          "fetched_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fetched At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "likes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Likes"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "pre_registered": {
+            "description": "The report was made before the Short was posted.",
+            "title": "Pre Registered",
+            "type": "boolean"
+          },
+          "predicted_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted High"
+          },
+          "predicted_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicted Low"
+          },
+          "predicted_rank": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Hook Rank out of 100 (ADR 0010).",
+            "title": "Predicted Rank"
+          },
+          "published_at": {
+            "format": "date-time",
+            "title": "Published At",
+            "type": "string"
+          },
+          "relative_retention_5s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relative Retention 5S"
+          },
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          },
+          "retention_status": {
+            "enum": [
+              "pending",
+              "ok",
+              "not_enough_views",
+              "too_short",
+              "not_connected",
+              "error"
+            ],
+            "title": "Retention Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "views": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Views"
+          },
+          "watch_ratio_5s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "YouTube's audienceWatchRatio at 5 s; above 1 when viewers replay.",
+            "title": "Watch Ratio 5S"
+          },
+          "youtube_video_id": {
+            "title": "Youtube Video Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "report_id",
+          "youtube_video_id",
+          "title",
+          "published_at",
+          "duration_s",
+          "predicted_rank",
+          "predicted_low",
+          "predicted_high",
+          "model_version",
+          "pre_registered",
+          "retention_status",
+          "watch_ratio_5s",
+          "relative_retention_5s",
+          "views",
+          "likes",
+          "comments",
+          "counts_source",
+          "fetched_at"
+        ],
+        "title": "LedgerEntryOut",
+        "type": "object"
+      },
+      "LedgerOut": {
+        "properties": {
+          "calibration": {
+            "$ref": "#/components/schemas/LedgerCalibrationOut"
+          },
+          "connection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerEntryOut"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "google_ready": {
+            "title": "Google Ready",
+            "type": "boolean"
+          },
+          "google_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Google Reason"
+          },
+          "handle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handle"
+          },
+          "monid_ready": {
+            "title": "Monid Ready",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "google_ready",
+          "google_reason",
+          "monid_ready",
+          "connection",
+          "handle",
+          "entries",
+          "calibration"
+        ],
+        "title": "LedgerOut",
+        "type": "object"
+      },
+      "LinkIn": {
+        "properties": {
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          },
+          "video_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Video Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_id",
+          "video_id"
+        ],
+        "title": "LinkIn",
         "type": "object"
       },
       "LoginIn": {
@@ -1813,6 +2302,24 @@
         "title": "OriginalOut",
         "type": "object"
       },
+      "PairOut": {
+        "properties": {
+          "left": {
+            "title": "Left",
+            "type": "integer"
+          },
+          "right": {
+            "title": "Right",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "left",
+          "right"
+        ],
+        "title": "PairOut",
+        "type": "object"
+      },
       "PlanOut": {
         "properties": {
           "analyses_per_month": {
@@ -1849,6 +2356,324 @@
           "surgeon_runs_per_month"
         ],
         "title": "PlanOut",
+        "type": "object"
+      },
+      "PollCreatedOut": {
+        "properties": {
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PollItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "surgeon",
+              "script"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "token": {
+            "description": "Shown once; Hook Lab keeps only its hash.",
+            "title": "Token",
+            "type": "string"
+          },
+          "voters": {
+            "title": "Voters",
+            "type": "integer"
+          },
+          "votes": {
+            "title": "Votes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "source_id",
+          "items",
+          "created_at",
+          "closed_at",
+          "votes",
+          "voters",
+          "token",
+          "path"
+        ],
+        "title": "PollCreatedOut",
+        "type": "object"
+      },
+      "PollIn": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "surgeon",
+              "script"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "kind",
+          "run_id"
+        ],
+        "title": "PollIn",
+        "type": "object"
+      },
+      "PollItemOut": {
+        "properties": {
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "model_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Score"
+          },
+          "proven": {
+            "description": "Hook Lab's model proved this edit before people voted.",
+            "title": "Proven",
+            "type": "boolean"
+          },
+          "role": {
+            "enum": [
+              "original",
+              "variant",
+              "rewrite"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "index",
+          "role",
+          "label",
+          "text",
+          "proven",
+          "model_score"
+        ],
+        "title": "PollItemOut",
+        "type": "object"
+      },
+      "PollOut": {
+        "properties": {
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PollItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "surgeon",
+              "script"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "voters": {
+            "title": "Voters",
+            "type": "integer"
+          },
+          "votes": {
+            "title": "Votes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "source_id",
+          "items",
+          "created_at",
+          "closed_at",
+          "votes",
+          "voters"
+        ],
+        "title": "PollOut",
+        "type": "object"
+      },
+      "PollResultsOut": {
+        "properties": {
+          "alpha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Krippendorff's alpha (nominal) over compared pairs.",
+            "title": "Alpha"
+          },
+          "alpha_units": {
+            "title": "Alpha Units",
+            "type": "integer"
+          },
+          "beat_original": {
+            "items": {
+              "$ref": "#/components/schemas/BeatOut"
+            },
+            "title": "Beat Original",
+            "type": "array"
+          },
+          "min_voters": {
+            "description": "People who must compare an item with the original before it gets a result.",
+            "title": "Min Voters",
+            "type": "integer"
+          },
+          "poll": {
+            "$ref": "#/components/schemas/PollOut"
+          },
+          "skips": {
+            "title": "Skips",
+            "type": "integer"
+          },
+          "strengths": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Strengths",
+            "type": "array"
+          },
+          "voters": {
+            "title": "Voters",
+            "type": "integer"
+          },
+          "votes": {
+            "title": "Votes",
+            "type": "integer"
+          },
+          "votes_needed_60_40": {
+            "title": "Votes Needed 60 40",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "poll",
+          "strengths",
+          "beat_original",
+          "votes",
+          "skips",
+          "voters",
+          "alpha",
+          "alpha_units",
+          "votes_needed_60_40",
+          "min_voters"
+        ],
+        "title": "PollResultsOut",
         "type": "object"
       },
       "PreviewOut": {
@@ -1973,6 +2798,82 @@
           "sample_lines"
         ],
         "title": "ProfileOut",
+        "type": "object"
+      },
+      "PublicPollItemOut": {
+        "properties": {
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "video",
+              "text"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "index",
+          "kind",
+          "text"
+        ],
+        "title": "PublicPollItemOut",
+        "type": "object"
+      },
+      "PublicPollOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PublicPollItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "surgeon",
+              "script"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "open": {
+            "title": "Open",
+            "type": "boolean"
+          },
+          "pair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PairOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The next pair for this voter; None when done."
+          }
+        },
+        "required": [
+          "kind",
+          "open",
+          "items",
+          "pair"
+        ],
+        "title": "PublicPollOut",
         "type": "object"
       },
       "PublicReportOut": {
@@ -2662,6 +3563,145 @@
           "revoked_at"
         ],
         "title": "ShareLinkOut",
+        "type": "object"
+      },
+      "ShortOut": {
+        "properties": {
+          "comments": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comments"
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "likes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Likes"
+          },
+          "linked_entry": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linked Entry"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "suggested_reports": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Suggested Reports",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "video_id": {
+            "title": "Video Id",
+            "type": "string"
+          },
+          "views": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Views"
+          }
+        },
+        "required": [
+          "video_id",
+          "title",
+          "published_at",
+          "duration_s",
+          "views",
+          "likes",
+          "comments",
+          "linked_entry",
+          "suggested_reports"
+        ],
+        "title": "ShortOut",
+        "type": "object"
+      },
+      "ShortsOut": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "shorts": {
+            "items": {
+              "$ref": "#/components/schemas/ShortOut"
+            },
+            "title": "Shorts",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "youtube",
+              "monid",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "note",
+          "shorts"
+        ],
+        "title": "ShortsOut",
         "type": "object"
       },
       "SignupIn": {
@@ -3917,6 +4957,42 @@
         "title": "VoiceOut",
         "type": "object"
       },
+      "VoteIn": {
+        "properties": {
+          "left": {
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Left",
+            "type": "integer"
+          },
+          "right": {
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Right",
+            "type": "integer"
+          },
+          "winner": {
+            "anyOf": [
+              {
+                "maximum": 20.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None to skip the pair.",
+            "title": "Winner"
+          }
+        },
+        "required": [
+          "left",
+          "right"
+        ],
+        "title": "VoteIn",
+        "type": "object"
+      },
       "Window": {
         "additionalProperties": false,
         "description": "One 0.5 s window of the hook. ``None`` flags mean the signal was unavailable, not absent.",
@@ -4426,6 +5502,351 @@
         ]
       }
     },
+    "/v1/arena/polls": {
+      "get": {
+        "operationId": "list_polls_v1_arena_polls_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PollOut"
+                  },
+                  "title": "Response List Polls V1 Arena Polls Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Polls",
+        "tags": [
+          "arena"
+        ]
+      },
+      "post": {
+        "operationId": "create_poll_v1_arena_polls_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PollIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollCreatedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Poll",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
+    "/v1/arena/polls/{poll_id}": {
+      "get": {
+        "operationId": "poll_results_v1_arena_polls__poll_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "poll_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Poll Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollResultsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Poll Results",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
+    "/v1/arena/polls/{poll_id}/close": {
+      "post": {
+        "operationId": "close_poll_v1_arena_polls__poll_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "poll_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Poll Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Poll",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
+    "/v1/arena/preferences.jsonl": {
+      "get": {
+        "description": "Text preference pairs (prompt, chosen, rejected) for future DPO training of the rewriter.",
+        "operationId": "export_preferences_v1_arena_preferences_jsonl_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Preferences",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
+    "/v1/arena/public/{poll_token}": {
+      "get": {
+        "operationId": "public_poll_v1_arena_public__poll_token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "poll_token",
+            "required": true,
+            "schema": {
+              "title": "Poll Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Hooklab-Voter",
+            "required": true,
+            "schema": {
+              "title": "X-Hooklab-Voter",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPollOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Poll",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
+    "/v1/arena/public/{poll_token}/items/{index}/media": {
+      "get": {
+        "description": "The opening of one video item (a 360p proxy), for an open poll only.",
+        "operationId": "public_media_v1_arena_public__poll_token__items__index__media_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "poll_token",
+            "required": true,
+            "schema": {
+              "title": "Poll Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "title": "Index",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Media",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
+    "/v1/arena/public/{poll_token}/votes": {
+      "post": {
+        "operationId": "cast_vote_v1_arena_public__poll_token__votes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "poll_token",
+            "required": true,
+            "schema": {
+              "title": "Poll Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Hooklab-Voter",
+            "required": true,
+            "schema": {
+              "title": "X-Hooklab-Voter",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPollOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cast Vote",
+        "tags": [
+          "arena"
+        ]
+      }
+    },
     "/v1/auth/login": {
       "post": {
         "operationId": "login_v1_auth_login_post",
@@ -4794,6 +6215,233 @@
         "summary": "Job Events",
         "tags": [
           "jobs"
+        ]
+      }
+    },
+    "/v1/ledger": {
+      "get": {
+        "operationId": "get_ledger_v1_ledger_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Ledger",
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/v1/ledger/entries": {
+      "post": {
+        "operationId": "link_short_v1_ledger_entries_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerEntryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Link Short",
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/v1/ledger/entries/{entry_id}": {
+      "delete": {
+        "operationId": "unlink_short_v1_ledger_entries__entry_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unlink Short",
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/v1/ledger/handle": {
+      "delete": {
+        "operationId": "clear_handle_v1_ledger_handle_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Clear Handle",
+        "tags": [
+          "ledger"
+        ]
+      },
+      "post": {
+        "description": "Your own channel handle, for public counts without Google sign in.",
+        "operationId": "set_handle_v1_ledger_handle_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Handle",
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/v1/ledger/refresh": {
+      "post": {
+        "description": "Fetch retention and counts again for every linked Short (at most 50).",
+        "operationId": "refresh_ledger_v1_ledger_refresh_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LedgerEntryOut"
+                  },
+                  "title": "Response Refresh Ledger V1 Ledger Refresh Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Refresh Ledger",
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/v1/ledger/shorts": {
+      "get": {
+        "operationId": "list_shorts_v1_ledger_shorts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShortsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Shorts",
+        "tags": [
+          "ledger"
         ]
       }
     },
@@ -6126,6 +7774,123 @@
         "summary": "Get Voice",
         "tags": [
           "voices"
+        ]
+      }
+    },
+    "/v1/youtube/callback": {
+      "get": {
+        "description": "Google sends the browser here (through the web proxy, with the session cookie).",
+        "operationId": "youtube_callback_v1_youtube_callback_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "code",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 2000,
+              "title": "Code",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "error",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Error",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Youtube Callback",
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/v1/youtube/connect": {
+      "post": {
+        "description": "A Google sign in URL with read-only YouTube scopes, PKCE and a one-time state.",
+        "operationId": "connect_youtube_v1_youtube_connect_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Connect Youtube",
+        "tags": [
+          "ledger"
+        ]
+      }
+    },
+    "/v1/youtube/connection": {
+      "delete": {
+        "description": "Revoke Hook Lab's access at Google and delete the sealed tokens.",
+        "operationId": "disconnect_youtube_v1_youtube_connection_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Disconnect Youtube",
+        "tags": [
+          "ledger"
         ]
       }
     }

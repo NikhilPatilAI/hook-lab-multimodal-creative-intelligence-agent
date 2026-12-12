@@ -26,6 +26,8 @@ Name = Literal[
     "voices",
     "share_public",
     "account",
+    "arena_public",
+    "ledger",
 ]
 
 
@@ -42,6 +44,8 @@ def limits(settings: Settings) -> dict[Name, Limit]:
         "voices": Limit("voices", settings.rate_voices_per_workspace_day, 86400),
         "share_public": Limit("share_public", settings.rate_share_per_ip_minute, 60),
         "account": Limit("account", settings.rate_account_per_workspace_day, 86400),
+        "arena_public": Limit("arena_public", settings.rate_arena_votes_per_ip_minute, 60),
+        "ledger": Limit("ledger", settings.rate_ledger_per_workspace_hour, 3600),
     }
 
 

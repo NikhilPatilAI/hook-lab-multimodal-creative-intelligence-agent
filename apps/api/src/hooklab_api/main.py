@@ -16,9 +16,11 @@ from hooklab_api.routes import (
     account,
     agent,
     api_keys,
+    arena,
     auth,
     billing,
     jobs,
+    ledger,
     reports,
     script,
     share,
@@ -135,6 +137,8 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
         billing,
         share,
         account,
+        ledger,
+        arena,
     ):
         api.include_router(module.router)
     return api

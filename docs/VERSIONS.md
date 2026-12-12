@@ -11,6 +11,7 @@ Locked by `uv.lock`, regenerated 2026-12-10 with `make versions`.
 | --- | --- | --- |
 | alembic | 1.20.1 | hooklab-core |
 | argon2-cffi | 25.1.0 | hooklab-core |
+| cryptography | 51.0.1 (PyPI latest, 2026-12-12) | hooklab-core |
 | fastapi | 0.166.0 | hooklab-api |
 | faster-whisper | 1.2.1 | hooklab-core |
 | httpx2 | 2.18.1 | hooklab |

@@ -14,6 +14,7 @@ from hooklab_api.state import DbDep
 from hooklab_core import account
 from hooklab_core.auth import dummy_verify, verify_password
 from hooklab_core.db import repo
+from hooklab_core.ledger.service import LedgerService, config_from_settings
 
 router = APIRouter(tags=["account"])
 
@@ -50,6 +51,10 @@ async def delete_account(body: DeleteAccountIn, principal: PrincipalDep, db: DbD
         email, stored = found
         if not verify_password(stored, body.password):
             return None
+        # Revoke Hook Lab's YouTube access at Google before the rows cascade away.
+        LedgerService(db.engine, config_from_settings(db.settings)).disconnect_user(
+            principal.user_id
+        )
         return account.delete_account(db.engine, db.storage, principal.user_id, email)
 
     done = await run_in_threadpool(go)

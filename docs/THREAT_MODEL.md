@@ -51,7 +51,13 @@ Open: Windows has no per-process memory limit in `run_tool` (dev only; productio
 | Tampering | A stolen session deletes the account | Deletion needs the password and the typed words "delete my account", and is rate limited per workspace | `tests/api/test_startup_api.py` |
 | Information disclosure | Deleting one account removes data a teammate still uses | Only workspaces where the user is the sole member are removed; files still referenced elsewhere stay | `tests/integration/test_account.py` |
 
-Open: OAuth tokens (M12) must be encrypted at rest with a key from the environment or Key Vault before the first one is stored. Video bytes go through the API proxy today; signed, short-lived storage URLs come with deployment (M14).
+| Information disclosure | A database leak exposes YouTube OAuth tokens | Tokens are sealed with AES-256-GCM, a key from `HOOKLAB_TOKEN_KEY` that never touches the database, and the workspace id as associated data (a sealed token copied to another row does not open); read-only scopes only; never in export or logs; revoked at Google on disconnect and account deletion | `tests/core/test_token_box.py`, `tests/integration/test_ledger.py`, `tests/api/test_ledger_arena_api.py` |
+| Spoofing | OAuth login CSRF or a replayed callback links someone else's channel | PKCE S256; a 256-bit `state` stored only as SHA-256, bound to the user and workspace, valid 10 minutes and deleted on first use | `tests/integration/test_ledger.py` |
+| Information disclosure | Monid used to read other people's channels | Only the creator's own handle, only public counts, only the free endpoint; a run with a nonzero price is refused; never video files (ADR 0015) | `tests/core/ledger/` |
+| Information disclosure | An Arena voting link exposes labels, scores or other files | 192-bit token stored as SHA-256; the public page shows only the clips in a shuffled order, no labels or scores; media is served only for items of an open poll, by recorded name matching `original` or `vN`; `noindex`; per-IP rate limit | `tests/integration/test_arena.py`, `tests/api/test_ledger_arena_api.py`, `tests/api/test_route_isolation.py` |
+| Tampering | Ballot stuffing in the Arena | One answer per voter per pair; voter ids are random, kept by the browser and stored only as a hash salted with the poll id (not linkable across polls); per-IP rate limit; results show how many different people voted. A determined attacker with many browsers and addresses can still stuff a poll: results are advice to the creator and never change a score | `tests/integration/test_arena.py` |
+
+Open: video bytes go through the API proxy today; signed, short-lived storage URLs come with deployment (M14).
 
 ## Agent and LLM
 

@@ -342,3 +342,177 @@ class ChecklistOut(BaseModel):
 
     status: Literal["ok", "unavailable"]
     items: list[ChecklistItemOut]
+
+
+# Prediction Ledger and Hook Arena (M12).
+
+
+class ConnectionOut(BaseModel):
+    channel_id: str
+    channel_title: str
+    connected_at: datetime
+
+
+class LedgerEntryOut(BaseModel):
+    id: uuid.UUID
+    report_id: uuid.UUID
+    youtube_video_id: str
+    title: str
+    published_at: datetime
+    duration_s: float
+    predicted_rank: float | None = Field(description="Hook Rank out of 100 (ADR 0010).")
+    predicted_low: float | None
+    predicted_high: float | None
+    model_version: str | None
+    pre_registered: bool = Field(description="The report was made before the Short was posted.")
+    retention_status: Literal[
+        "pending", "ok", "not_enough_views", "too_short", "not_connected", "error"
+    ]
+    watch_ratio_5s: float | None = Field(
+        description="YouTube's audienceWatchRatio at 5 s; above 1 when viewers replay."
+    )
+    relative_retention_5s: float | None
+    views: int | None
+    likes: int | None
+    comments: int | None
+    counts_source: Literal["youtube", "monid"] | None
+    fetched_at: datetime | None
+
+
+class CorrelationOut(BaseModel):
+    status: Literal["ok", "not_enough", "no_variation"]
+    n: int
+    rho: float | None
+    ci_low: float | None
+    ci_high: float | None
+
+
+class LedgerCalibrationOut(BaseModel):
+    retention: CorrelationOut
+    views: CorrelationOut
+    half_width: float | None = Field(
+        description="Approximate 95% interval half width of rho at this n (a plan, not a result)."
+    )
+    posts_for_0_2: int
+    excluded_after_posting: int
+    min_points: int
+
+
+class LedgerOut(BaseModel):
+    google_ready: bool
+    google_reason: str | None
+    monid_ready: bool
+    connection: ConnectionOut | None
+    handle: str | None
+    entries: list[LedgerEntryOut]
+    calibration: LedgerCalibrationOut
+
+
+class ConnectOut(BaseModel):
+    url: str
+
+
+class HandleIn(BaseModel):
+    handle: str = Field(min_length=2, max_length=64)
+
+
+class ShortOut(BaseModel):
+    video_id: str
+    title: str
+    published_at: datetime | None
+    duration_s: float | None
+    views: int | None
+    likes: int | None
+    comments: int | None
+    linked_entry: uuid.UUID | None
+    suggested_reports: list[uuid.UUID]
+
+
+class ShortsOut(BaseModel):
+    source: Literal["youtube", "monid", "none"]
+    note: str | None
+    shorts: list[ShortOut]
+
+
+class LinkIn(BaseModel):
+    report_id: uuid.UUID
+    video_id: str = Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+class PollIn(BaseModel):
+    kind: Literal["surgeon", "script"]
+    run_id: uuid.UUID
+    title: str | None = Field(default=None, max_length=120)
+
+
+class PollItemOut(BaseModel):
+    index: int
+    role: Literal["original", "variant", "rewrite"]
+    label: str
+    text: str | None
+    proven: bool = Field(description="Hook Lab's model proved this edit before people voted.")
+    model_score: float | None
+
+
+class PollOut(BaseModel):
+    id: uuid.UUID
+    kind: Literal["surgeon", "script"]
+    title: str
+    source_id: uuid.UUID
+    items: list[PollItemOut]
+    created_at: datetime
+    closed_at: datetime | None
+    votes: int
+    voters: int
+
+
+class PollCreatedOut(PollOut):
+    token: str = Field(description="Shown once; Hook Lab keeps only its hash.")
+    path: str
+
+
+class BeatOut(BaseModel):
+    item: int
+    chance: float = Field(description="Bradley-Terry chance to beat the original.")
+    ci_low: float | None
+    ci_high: float | None
+    votes: int
+
+
+class PollResultsOut(BaseModel):
+    poll: PollOut
+    strengths: list[float]
+    beat_original: list[BeatOut]
+    votes: int
+    skips: int
+    voters: int
+    alpha: float | None = Field(description="Krippendorff's alpha (nominal) over compared pairs.")
+    alpha_units: int
+    votes_needed_60_40: int
+    min_voters: int = Field(
+        description="People who must compare an item with the original before it gets a result."
+    )
+
+
+class PublicPollItemOut(BaseModel):
+    index: int
+    kind: Literal["video", "text"]
+    text: str | None
+
+
+class PairOut(BaseModel):
+    left: int
+    right: int
+
+
+class PublicPollOut(BaseModel):
+    kind: Literal["surgeon", "script"]
+    open: bool
+    items: list[PublicPollItemOut]
+    pair: PairOut | None = Field(description="The next pair for this voter; None when done.")
+
+
+class VoteIn(BaseModel):
+    left: int = Field(ge=0, le=20)
+    right: int = Field(ge=0, le=20)
+    winner: int | None = Field(default=None, ge=0, le=20, description="None to skip the pair.")

@@ -27,9 +27,13 @@ from sqlalchemy import Connection, Engine, Table, delete, func, select
 from hooklab_core.db.tables import (
     agent_threads,
     api_keys,
+    arena_polls,
+    arena_votes,
     billing_orders,
     creator_voices,
     jobs,
+    ledger_entries,
+    ledger_handles,
     llm_calls,
     memberships,
     rate_limits,
@@ -44,6 +48,7 @@ from hooklab_core.db.tables import (
     voice_lines,
     voice_tests,
     workspaces,
+    youtube_connections,
 )
 from hooklab_core.ratelimit import key_digest
 from hooklab_core.storage import Storage, StorageError
@@ -52,7 +57,17 @@ log = logging.getLogger(__name__)
 
 EXPORT_VERSION: Final = "1"
 # Columns that are secrets or hashes of secrets: never exported.
-_SECRET_COLUMNS: Final = frozenset({"password_hash", "key_hash", "token_hash"})
+_SECRET_COLUMNS: Final = frozenset(
+    {
+        "password_hash",
+        "key_hash",
+        "token_hash",
+        "refresh_token_sealed",
+        "access_token_sealed",
+        "verifier_sealed",
+        "voter_hash",
+    }
+)
 # Per-workspace tables in the export, with the file name each lands in.
 _WORKSPACE_TABLES: Final[tuple[tuple[str, Table], ...]] = (
     ("videos.json", videos),
@@ -66,6 +81,10 @@ _WORKSPACE_TABLES: Final[tuple[tuple[str, Table], ...]] = (
     ("agent_threads.json", agent_threads),
     ("api_keys.json", api_keys),
     ("share_links.json", share_links),
+    ("youtube_connections.json", youtube_connections),
+    ("ledger_handles.json", ledger_handles),
+    ("ledger_entries.json", ledger_entries),
+    ("arena_polls.json", arena_polls),
     ("billing_orders.json", billing_orders),
     ("llm_calls.json", llm_calls),
     ("tool_audit.json", tool_audit),
@@ -106,6 +125,8 @@ def export_zip(engine: Engine, user_id: uuid.UUID) -> bytes:
         files["memberships.json"] = _rows(conn, memberships, memberships.c.workspace_id.in_(ids))
         for name, table in _WORKSPACE_TABLES:
             files[name] = _rows(conn, table, table.c.workspace_id.in_(ids))
+        polls = select(arena_polls.c.id).where(arena_polls.c.workspace_id.in_(ids))
+        files["arena_votes.json"] = _rows(conn, arena_votes, arena_votes.c.poll_id.in_(polls))
     manifest = {
         "export_version": EXPORT_VERSION,
         "exported_at": datetime.now(UTC).isoformat(),
@@ -116,7 +137,9 @@ def export_zip(engine: Engine, user_id: uuid.UUID) -> bytes:
         ],
         "not_included": [
             "Video files (download each from the path listed above).",
-            "Password, session and API key hashes, and share link tokens: secrets stay secret.",
+            "Password, session and API key hashes, share and poll link tokens, and sealed"
+            " YouTube tokens: secrets stay secret.",
+            "Arena voters' ids: votes are listed without who cast them.",
             "Embeddings: numbers computed by Hook Lab's models, not your data.",
         ],
     }

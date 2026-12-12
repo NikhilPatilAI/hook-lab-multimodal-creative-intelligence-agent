@@ -10,6 +10,7 @@ import json
 import re
 import uuid
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -18,8 +19,10 @@ from sqlalchemy import Engine
 
 from hooklab_api.main import create_app
 from hooklab_core import share
+from hooklab_core.arena import service as arena
 from hooklab_core.config import Settings
 from hooklab_core.db import repo
+from hooklab_core.db.tables import ledger_entries
 from hooklab_core.queue import Queue
 from hooklab_core.report import Report
 from hooklab_core.script import store as script_store
@@ -37,7 +40,12 @@ BODIES = {
     "/v1/voice-tests/{test_id}": {"choice": 0},
 }
 # Public by design: the token is the capability (F10). Checked in test_startup_api instead.
-PUBLIC = {"/v1/share/{share_token}"}
+PUBLIC = {
+    "/v1/share/{share_token}",
+    "/v1/arena/public/{poll_token}",
+    "/v1/arena/public/{poll_token}/votes",
+    "/v1/arena/public/{poll_token}/items/{index}/media",
+}
 
 
 @pytest.fixture
@@ -114,6 +122,21 @@ def _owned(
     script_run_id = script_store.save_run(engine, ws, voice_id, "Hi", {"hook": "Hi"})
     test = script_store.create_test(engine, ws, script_run_id, voice_id, ["a", "b"], 0)
     _, link = share.create(engine, ws, report_id)
+    _, poll = arena.create_from_surgeon(engine, ws, run_id)
+    with engine.begin() as conn:
+        entry_id = conn.execute(
+            ledger_entries.insert()
+            .values(
+                workspace_id=ws,
+                report_id=report_id,
+                youtube_video_id="abc",
+                title="Short",
+                published_at=datetime.now(UTC),
+                duration_s=20.0,
+                pre_registered=True,
+            )
+            .returning(ledger_entries.c.id)
+        ).scalar_one()
     key = client.post("/v1/api-keys", json={"name": "owner key"}, headers=auth)
     assert key.status_code == 201, key.text
     return {
@@ -128,6 +151,8 @@ def _owned(
         "script_run_id": str(script_run_id),
         "test_id": str(test.id),
         "link_id": str(link.id),
+        "poll_id": str(poll.id),
+        "entry_id": str(entry_id),
     }
 
 

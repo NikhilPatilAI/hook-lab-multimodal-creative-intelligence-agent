@@ -14,7 +14,7 @@ N ?= 2000
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check eval-surgeon eval-text eval-voice eval-checklist \
+.PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check eval-surgeon eval-text eval-voice eval-checklist eval-arena \
 	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval agent-evals eval-retrieval library redteam seed demo-down demo-reset weights deploy mcp 	web-install web web-build web-check e2e openapi sample-report
 
 help: ## List every target
@@ -138,6 +138,9 @@ eval-voice: ## Creator Voice effect on synthetic personas (style distance with v
 
 eval-checklist: ## Measured brand checklist on the hook library, writes evals/results and the asset (M13)
 	$(RUN) python ml/eval/checklist.py
+
+eval-arena: ## Hook Arena Goodhart check: people vs the model, blind tests vs Creator Voice (M12)
+	$(RUN) python ml/eval/arena.py
 
 redteam: ## Prompt injection and score manipulation suite, fails on any success (M11)
 	$(RUN) python scripts/redteam.py

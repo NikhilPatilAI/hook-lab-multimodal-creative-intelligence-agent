@@ -37,6 +37,8 @@ retrieval = [
 server = [
     "alembic>=1.20.1",
     "argon2-cffi>=25.1",
+    # OAuth tokens at rest: AES-256-GCM (M12).
+    "cryptography>=51.0.1",
     "psycopg[binary]>=3.3.10",
     "sqlalchemy>=2.1.10",
 ]

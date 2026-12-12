@@ -8,7 +8,16 @@ const SEGMENT = /^[A-Za-z0-9_-]+$/;
 // x-forwarded-for passes through so the API can rate limit by client IP. The API reads it from
 // the right and only from trusted proxies: behind an ingress that appends the real IP, a value
 // a browser makes up is skipped. Without one (local dev) the header is the browser's word.
-const REQUEST_HEADERS = ["content-type", "range", "if-range", "last-event-id", "accept", "x-forwarded-for"] as const;
+const REQUEST_HEADERS = [
+  "content-type",
+  "range",
+  "if-range",
+  "last-event-id",
+  "accept",
+  "x-forwarded-for",
+  // Anonymous Arena voter id (a random value the vote page keeps in the browser).
+  "x-hooklab-voter",
+] as const;
 
 export const RESPONSE_HEADERS = [
   "content-type",
@@ -20,6 +29,8 @@ export const RESPONSE_HEADERS = [
   "etag",
   "last-modified",
   "x-content-type-options",
+  // The Google sign in callback answers 303 to a path of the web app.
+  "location",
 ] as const;
 
 export function targetPath(segments: string[]): string | null {

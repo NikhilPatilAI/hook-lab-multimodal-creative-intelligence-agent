@@ -136,7 +136,7 @@ make redteam         # 72 cases, about 6 minutes on a laptop CPU (media cases ru
 ## Plans, sharing and your data (M13)
 
 * **Plans and quotas.** Free has 5 analyses and 3 Hook Surgeon runs a month, counted in India time and enforced in Postgres (parallel uploads cannot overshoot). Over the quota the API answers `402` with the reset date. Failed and cancelled analyses give the quota back, and re-uploading a video that already has a report costs nothing. Creator (Rs 499) and Agency (Rs 1,999) are provisional prices.
-* **Payments are a stub.** Checkout on **Settings** (`/settings`) creates a test order and says that no money is charged. A plan changes only when `HOOKLAB_BILLING_STUB_GRANTS=true` (the local demo); Razorpay itself is not wired yet.
+* **Payments are a stub.** Checkout on **Settings** (`/settings`) creates a test order and says that no money is charged. A plan changes only when `HOOKLAB_BILLING_STUB_GRANTS=true` (the local demo); there are no real payments (a decision, not a gap).
 * **Cost before every run.** The upload page and Hook Surgeon show which allowance a run uses; Diagnosis, Ask and Script Doctor show the median rupee cost of that run in your workspace's last 30 days once there are 5 runs, otherwise only the cap. Settings shows the month's usage. An analysis calls no paid API (Rs 0, measured), and server compute is not metered per video yet. A running analysis can be cancelled in one step.
 * **Share.** A report can make a public link (`/s/<token>`) with the score, its interval and the dead stretches, plus a 1080 x 1920 Stories card and a 1200 x 630 link preview. The link never shows the video, the file name or the words; Hook Lab stores only a hash of it, and you can turn it off.
 * **Your data.** Settings downloads everything as a ZIP of JSON files and deletes the account with your password (workspaces shared with someone else stay).
@@ -144,6 +144,15 @@ make redteam         # 72 cases, about 6 minutes on a laptop CPU (media cases ru
 * **Claude and other MCP clients** can now call `list_videos` and `analyze_video` (which starts an analysis on your quota, or returns the score with its interval and evidence when ready). Setup: create a key on **API keys** (`/api-keys`), then follow [apps/mcp_server/README.md](apps/mcp_server/README.md) for Claude Desktop and Claude Code.
 
 Design: [ADR 0014](docs/adr/0014-startup-layer.md).
+
+## Prediction Ledger and Hook Arena (M12)
+
+* **Prediction Ledger** (`/ledger`). Connect YouTube (read only; tokens encrypted, Disconnect revokes them), pick a Short, and link it to the report you made before posting. The Ledger reads YouTube's watch ratio at 5 seconds (`audienceWatchRatio`, the average share of the video being watched then; it can go above 1 with replays, and it is not the share of viewers still watching) and compares its order with Hook Rank's: Spearman with a 95% bootstrap interval, shown from 5 Shorts, plus how many Shorts would pin it to ±0.2. Only reports made before posting count. Without Google, your channel handle gives public views, likes and comments through monid's free endpoint (your own channel only, ADR 0015).
+* **Hook Arena** (`/arena`). From a Hook Surgeon result or Script Doctor, make a voting link. Viewers see two openings at a time, blind, and pick the one they would keep watching; no sign in. Results use Bradley-Terry with intervals from resampling voters, and appear for an item only after 5 people compared it with the original. Krippendorff's alpha shows whether voters agree. Votes never change a score.
+* **Is the model gaming itself?** `make eval-arena` measures, across workspaces, how often people prefer edits the model proved, and how often creators pick the rewrite in their own voice ([evals/results/arena.md](evals/results/arena.md)). There are no real votes yet: TBD.
+* Setup for the real Ledger: a Google OAuth client and `HOOKLAB_TOKEN_KEY` (see `.env.example`). Until then the Ledger page says it is not set up; the flow was run end to end against a loopback stand-in for Google.
+
+Design: [ADR 0015](docs/adr/0015-ledger-and-arena.md).
 
 ## Repository layout
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { CostNote } from "@/components/billing/cost-note";
+import { AskPeople } from "@/components/arena/ask-people";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/field";
 import type { BlindTest, RankedRewrite, ScriptRun, Voice } from "@/lib/api/types";
@@ -163,6 +164,7 @@ export function DoctorPanel({ voices }: { voices: Voice[] }) {
             </ol>
 
             {result.voice && run.id && <BlindTestBox runId={run.id} />}
+            {run.id && result.rewrites.length > 0 && <AskPeople kind="script" runId={run.id} />}
           </section>
         )}
       </div>

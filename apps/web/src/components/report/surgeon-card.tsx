@@ -4,6 +4,7 @@ import { Download, Loader2, Scissors } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CostNote } from "@/components/billing/cost-note";
+import { AskPeople } from "@/components/arena/ask-people";
 import { Button } from "@/components/ui/button";
 import type { SurgeonRun, SurgeonVariant } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
@@ -145,6 +146,7 @@ export function SurgeonCard({ reportId }: { reportId: string }) {
             {selected && !selected.error && (
               <ExportRow run={run} variant={selected} busy={busy} onExport={() => void act(() => surgeonApi.exportVariant(run.id, selected.id))} />
             )}
+            {result.original?.file && variants.some((v) => v.file && !v.error) && <AskPeople kind="surgeon" runId={run.id} />}
           </>
         )}
         {error && <p className="mt-3 text-sm text-dead" role="alert">{error}</p>}

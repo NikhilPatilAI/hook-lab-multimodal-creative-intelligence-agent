@@ -145,6 +145,132 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/arena/polls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Polls */
+        get: operations["list_polls_v1_arena_polls_get"];
+        put?: never;
+        /** Create Poll */
+        post: operations["create_poll_v1_arena_polls_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/arena/polls/{poll_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Poll Results */
+        get: operations["poll_results_v1_arena_polls__poll_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/arena/polls/{poll_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Poll */
+        post: operations["close_poll_v1_arena_polls__poll_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/arena/preferences.jsonl": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Preferences
+         * @description Text preference pairs (prompt, chosen, rejected) for future DPO training of the rewriter.
+         */
+        get: operations["export_preferences_v1_arena_preferences_jsonl_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/arena/public/{poll_token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public Poll */
+        get: operations["public_poll_v1_arena_public__poll_token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/arena/public/{poll_token}/items/{index}/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Media
+         * @description The opening of one video item (a 360p proxy), for an open poll only.
+         */
+        get: operations["public_media_v1_arena_public__poll_token__items__index__media_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/arena/public/{poll_token}/votes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cast Vote */
+        post: operations["cast_vote_v1_arena_public__poll_token__votes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/login": {
         parameters: {
             query?: never;
@@ -284,6 +410,115 @@ export interface paths {
          * @description Stage by stage progress. Each `stage` event carries an id; reconnect with `Last-Event-ID` to resume. A final `done` event carries the job's status and report id. The stream closes after 15 minutes; reconnect to continue.
          */
         get: operations["job_events_v1_jobs__job_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ledger */
+        get: operations["get_ledger_v1_ledger_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ledger/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Link Short */
+        post: operations["link_short_v1_ledger_entries_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ledger/entries/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unlink Short */
+        delete: operations["unlink_short_v1_ledger_entries__entry_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ledger/handle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Handle
+         * @description Your own channel handle, for public counts without Google sign in.
+         */
+        post: operations["set_handle_v1_ledger_handle_post"];
+        /** Clear Handle */
+        delete: operations["clear_handle_v1_ledger_handle_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ledger/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Ledger
+         * @description Fetch retention and counts again for every linked Short (at most 50).
+         */
+        post: operations["refresh_ledger_v1_ledger_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ledger/shorts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Shorts */
+        get: operations["list_shorts_v1_ledger_shorts_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -752,6 +987,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/youtube/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Youtube Callback
+         * @description Google sends the browser here (through the web proxy, with the session cookie).
+         */
+        get: operations["youtube_callback_v1_youtube_callback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/youtube/connect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect Youtube
+         * @description A Google sign in URL with read-only YouTube scopes, PKCE and a one-time state.
+         */
+        post: operations["connect_youtube_v1_youtube_connect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/youtube/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect Youtube
+         * @description Revoke Hook Lab's access at Google and delete the sealed tokens.
+         */
+        delete: operations["disconnect_youtube_v1_youtube_connection_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -942,6 +1237,22 @@ export interface components {
             /** Y1 */
             y1: number;
         };
+        /** BeatOut */
+        BeatOut: {
+            /**
+             * Chance
+             * @description Bradley-Terry chance to beat the original.
+             */
+            chance: number;
+            /** Ci High */
+            ci_high: number | null;
+            /** Ci Low */
+            ci_low: number | null;
+            /** Item */
+            item: number;
+            /** Votes */
+            votes: number;
+        };
         /** BlindTestOut */
         BlindTestOut: {
             /** Choice */
@@ -1062,6 +1373,39 @@ export interface components {
         ConfirmIn: {
             /** Order Id */
             order_id: string;
+        };
+        /** ConnectOut */
+        ConnectOut: {
+            /** Url */
+            url: string;
+        };
+        /** ConnectionOut */
+        ConnectionOut: {
+            /** Channel Id */
+            channel_id: string;
+            /** Channel Title */
+            channel_title: string;
+            /**
+             * Connected At
+             * Format: date-time
+             */
+            connected_at: string;
+        };
+        /** CorrelationOut */
+        CorrelationOut: {
+            /** Ci High */
+            ci_high: number | null;
+            /** Ci Low */
+            ci_low: number | null;
+            /** N */
+            n: number;
+            /** Rho */
+            rho: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "not_enough" | "no_variation";
         };
         /** DeleteAccountIn */
         DeleteAccountIn: {
@@ -1302,6 +1646,11 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HandleIn */
+        HandleIn: {
+            /** Handle */
+            handle: string;
+        };
         /**
          * Health
          * @description Liveness answer: the process is up.
@@ -1364,6 +1713,109 @@ export interface components {
              * Video Id
              * Format: uuid
              */
+            video_id: string;
+        };
+        /** LedgerCalibrationOut */
+        LedgerCalibrationOut: {
+            /** Excluded After Posting */
+            excluded_after_posting: number;
+            /**
+             * Half Width
+             * @description Approximate 95% interval half width of rho at this n (a plan, not a result).
+             */
+            half_width: number | null;
+            /** Min Points */
+            min_points: number;
+            /** Posts For 0 2 */
+            posts_for_0_2: number;
+            retention: components["schemas"]["CorrelationOut"];
+            views: components["schemas"]["CorrelationOut"];
+        };
+        /** LedgerEntryOut */
+        LedgerEntryOut: {
+            /** Comments */
+            comments: number | null;
+            /** Counts Source */
+            counts_source: ("youtube" | "monid") | null;
+            /** Duration S */
+            duration_s: number;
+            /** Fetched At */
+            fetched_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Likes */
+            likes: number | null;
+            /** Model Version */
+            model_version: string | null;
+            /**
+             * Pre Registered
+             * @description The report was made before the Short was posted.
+             */
+            pre_registered: boolean;
+            /** Predicted High */
+            predicted_high: number | null;
+            /** Predicted Low */
+            predicted_low: number | null;
+            /**
+             * Predicted Rank
+             * @description Hook Rank out of 100 (ADR 0010).
+             */
+            predicted_rank: number | null;
+            /**
+             * Published At
+             * Format: date-time
+             */
+            published_at: string;
+            /** Relative Retention 5S */
+            relative_retention_5s: number | null;
+            /**
+             * Report Id
+             * Format: uuid
+             */
+            report_id: string;
+            /**
+             * Retention Status
+             * @enum {string}
+             */
+            retention_status: "pending" | "ok" | "not_enough_views" | "too_short" | "not_connected" | "error";
+            /** Title */
+            title: string;
+            /** Views */
+            views: number | null;
+            /**
+             * Watch Ratio 5S
+             * @description YouTube's audienceWatchRatio at 5 s; above 1 when viewers replay.
+             */
+            watch_ratio_5s: number | null;
+            /** Youtube Video Id */
+            youtube_video_id: string;
+        };
+        /** LedgerOut */
+        LedgerOut: {
+            calibration: components["schemas"]["LedgerCalibrationOut"];
+            connection: components["schemas"]["ConnectionOut"] | null;
+            /** Entries */
+            entries: components["schemas"]["LedgerEntryOut"][];
+            /** Google Ready */
+            google_ready: boolean;
+            /** Google Reason */
+            google_reason: string | null;
+            /** Handle */
+            handle: string | null;
+            /** Monid Ready */
+            monid_ready: boolean;
+        };
+        /** LinkIn */
+        LinkIn: {
+            /**
+             * Report Id
+             * Format: uuid
+             */
+            report_id: string;
+            /** Video Id */
             video_id: string;
         };
         /** LoginIn */
@@ -1455,6 +1907,13 @@ export interface components {
             /** Score */
             score: number | null;
         };
+        /** PairOut */
+        PairOut: {
+            /** Left */
+            left: number;
+            /** Right */
+            right: number;
+        };
         /** PlanOut */
         PlanOut: {
             /** Analyses Per Month */
@@ -1470,6 +1929,143 @@ export interface components {
             price_inr: number;
             /** Surgeon Runs Per Month */
             surgeon_runs_per_month: number;
+        };
+        /** PollCreatedOut */
+        PollCreatedOut: {
+            /** Closed At */
+            closed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: components["schemas"]["PollItemOut"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "surgeon" | "script";
+            /** Path */
+            path: string;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Token
+             * @description Shown once; Hook Lab keeps only its hash.
+             */
+            token: string;
+            /** Voters */
+            voters: number;
+            /** Votes */
+            votes: number;
+        };
+        /** PollIn */
+        PollIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "surgeon" | "script";
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Title */
+            title?: string | null;
+        };
+        /** PollItemOut */
+        PollItemOut: {
+            /** Index */
+            index: number;
+            /** Label */
+            label: string;
+            /** Model Score */
+            model_score: number | null;
+            /**
+             * Proven
+             * @description Hook Lab's model proved this edit before people voted.
+             */
+            proven: boolean;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "original" | "variant" | "rewrite";
+            /** Text */
+            text: string | null;
+        };
+        /** PollOut */
+        PollOut: {
+            /** Closed At */
+            closed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: components["schemas"]["PollItemOut"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "surgeon" | "script";
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /** Title */
+            title: string;
+            /** Voters */
+            voters: number;
+            /** Votes */
+            votes: number;
+        };
+        /** PollResultsOut */
+        PollResultsOut: {
+            /**
+             * Alpha
+             * @description Krippendorff's alpha (nominal) over compared pairs.
+             */
+            alpha: number | null;
+            /** Alpha Units */
+            alpha_units: number;
+            /** Beat Original */
+            beat_original: components["schemas"]["BeatOut"][];
+            /**
+             * Min Voters
+             * @description People who must compare an item with the original before it gets a result.
+             */
+            min_voters: number;
+            poll: components["schemas"]["PollOut"];
+            /** Skips */
+            skips: number;
+            /** Strengths */
+            strengths: number[];
+            /** Voters */
+            voters: number;
+            /** Votes */
+            votes: number;
+            /** Votes Needed 60 40 */
+            votes_needed_60_40: number;
         };
         /** PreviewOut */
         PreviewOut: {
@@ -1516,6 +2112,32 @@ export interface components {
             warning_rate: number;
             /** Word Count */
             word_count: number;
+        };
+        /** PublicPollItemOut */
+        PublicPollItemOut: {
+            /** Index */
+            index: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "video" | "text";
+            /** Text */
+            text: string | null;
+        };
+        /** PublicPollOut */
+        PublicPollOut: {
+            /** Items */
+            items: components["schemas"]["PublicPollItemOut"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "surgeon" | "script";
+            /** Open */
+            open: boolean;
+            /** @description The next pair for this voter; None when done. */
+            pair: components["schemas"]["PairOut"] | null;
         };
         /** PublicReportOut */
         PublicReportOut: {
@@ -1794,6 +2416,39 @@ export interface components {
             report_id: string;
             /** Revoked At */
             revoked_at: string | null;
+        };
+        /** ShortOut */
+        ShortOut: {
+            /** Comments */
+            comments: number | null;
+            /** Duration S */
+            duration_s: number | null;
+            /** Likes */
+            likes: number | null;
+            /** Linked Entry */
+            linked_entry: string | null;
+            /** Published At */
+            published_at: string | null;
+            /** Suggested Reports */
+            suggested_reports: string[];
+            /** Title */
+            title: string;
+            /** Video Id */
+            video_id: string;
+            /** Views */
+            views: number | null;
+        };
+        /** ShortsOut */
+        ShortsOut: {
+            /** Note */
+            note: string | null;
+            /** Shorts */
+            shorts: components["schemas"]["ShortOut"][];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "youtube" | "monid" | "none";
         };
         /** SignupIn */
         SignupIn: {
@@ -2211,6 +2866,18 @@ export interface components {
             name: string;
             profile: components["schemas"]["ProfileOut"];
         };
+        /** VoteIn */
+        VoteIn: {
+            /** Left */
+            left: number;
+            /** Right */
+            right: number;
+            /**
+             * Winner
+             * @description None to skip the pair.
+             */
+            winner?: number | null;
+        };
         /**
          * Window
          * @description One 0.5 s window of the hook. ``None`` flags mean the signal was unavailable, not absent.
@@ -2511,6 +3178,239 @@ export interface operations {
             };
         };
     };
+    list_polls_v1_arena_polls_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PollOut"][];
+                };
+            };
+        };
+    };
+    create_poll_v1_arena_polls_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PollIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PollCreatedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    poll_results_v1_arena_polls__poll_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                poll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PollResultsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_poll_v1_arena_polls__poll_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                poll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_preferences_v1_arena_preferences_jsonl_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    public_poll_v1_arena_public__poll_token__get: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Hooklab-Voter": string;
+            };
+            path: {
+                poll_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPollOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    public_media_v1_arena_public__poll_token__items__index__media_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                poll_token: string;
+                index: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cast_vote_v1_arena_public__poll_token__votes_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Hooklab-Voter": string;
+            };
+            path: {
+                poll_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPollOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     login_v1_auth_login_post: {
         parameters: {
             query?: never;
@@ -2752,6 +3652,177 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ledger_v1_ledger_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerOut"];
+                };
+            };
+        };
+    };
+    link_short_v1_ledger_entries_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unlink_short_v1_ledger_entries__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_handle_v1_ledger_handle_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clear_handle_v1_ledger_handle_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    refresh_ledger_v1_ledger_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntryOut"][];
+                };
+            };
+        };
+    };
+    list_shorts_v1_ledger_shorts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShortsOut"];
                 };
             };
         };
@@ -3640,6 +4711,77 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    youtube_callback_v1_youtube_callback_get: {
+        parameters: {
+            query?: {
+                state?: string;
+                code?: string;
+                error?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connect_youtube_v1_youtube_connect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectOut"];
+                };
+            };
+        };
+    };
+    disconnect_youtube_v1_youtube_connection_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

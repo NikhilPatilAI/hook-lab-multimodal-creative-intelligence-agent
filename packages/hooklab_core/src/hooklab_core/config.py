@@ -183,6 +183,33 @@ class Settings(BaseSettings):
         ),
     )
     rate_mcp_per_key_minute: int = Field(default=120, ge=0)
+
+    # Prediction Ledger and Hook Arena (M12). With no Google client the Ledger offers public
+    # counts only; with no token key, connecting Google is refused (tokens are never stored
+    # in plain text).
+    web_public_url: str = Field(
+        default="http://127.0.0.1:3000", description="Base URL of the web app (OAuth callback)."
+    )
+    google_client_id: str | None = Field(default=None, description="Google OAuth client id.")
+    google_client_secret: SecretStr | None = Field(default=None)
+    google_auth_url: str = Field(default="https://accounts.google.com/o/oauth2/v2/auth")
+    google_token_url: str = Field(default="https://oauth2.googleapis.com/token")
+    google_revoke_url: str = Field(default="https://oauth2.googleapis.com/revoke")
+    youtube_data_url: str = Field(default="https://www.googleapis.com/youtube/v3")
+    youtube_analytics_url: str = Field(default="https://youtubeanalytics.googleapis.com/v2")
+    token_key: SecretStr | None = Field(
+        default=None, description="32 random bytes, base64: seals OAuth tokens at rest."
+    )
+    monid_api_key: SecretStr | None = Field(
+        default=None, description="monid.ai key for public channel counts (free endpoint)."
+    )
+    monid_url: str = Field(default="https://api.monid.ai")
+    rate_arena_votes_per_ip_minute: int = Field(
+        default=60, ge=0, description="Public Arena page loads and votes per IP."
+    )
+    rate_ledger_per_workspace_hour: int = Field(
+        default=60, ge=0, description="Google and monid fetches started by a workspace."
+    )
     trusted_proxies: list[str] = Field(
         default_factory=lambda: ["127.0.0.1", "::1"],
         description="Peers whose X-Forwarded-For is believed (the web app, a load balancer).",
