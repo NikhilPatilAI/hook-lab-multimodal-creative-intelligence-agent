@@ -22,7 +22,7 @@ Spec: `docs/BUILD_PROMPT.md`. Rules: `AGENTS.md`. Milestones run in order; a box
 
 ## Blocked on Nikhil
 
-* [ ] API keys available: Anthropic, Google Gemini, Azure OpenAI (any subset). Until answered, everything runs in DEMO_MODE with zero keys.
+* [x] API keys: Azure AI Foundry `gpt-6-sol` (Nikhil, paid from credits, 2026-12-12). No Anthropic or Gemini key; DEMO_MODE still runs with zero keys.
 * [x] GPU for Tier 2 (M6): Kaggle (2 T4s), phone verified by Nikhil 2026-12-12; private dataset `hooklab-snapugc-tier2` (derived frames and text, 504 MB) and the training run done the same day.
 * [x] SnapUGC: no licence exists; Nikhil decided to download a subset anyway (2026-12-10). Revisit before launch.
 * [x] GitHub repo: github.com/NikhilPatilAI/hook-lab (private), CI green.
@@ -133,7 +133,8 @@ DoD: `make demo` on a fresh machine gives a working product end to end on CPU, a
 
 * [x] MCP tools (MCP SDK 2.3, own bridge, ADR 0008), LangGraph graphs with interrupts and the Postgres checkpointer, LiteLLM routing, budgets and rupee ledger, workspace-scoped semantic cache, Langfuse (no-op without keys), Ask Hook Lab chat with trace panel, 70 recorded scenarios passing
 * [x] Agent API routes, API keys for MCP clients with a web screen, resume from the UI after an API restart (DoD), Playwright agent e2e
-* [ ] TODO(blocked: keys): live LLM answers and their quality eval; Langfuse traces with real keys
+* [x] Live LLM answers and their quality eval on `azure/gpt-6-sol` (2026-12-12, `scripts/agent_scenarios.py --live`, `evals/results/agent_scenarios_live.md`): 37 distinct scenario inputs, 0 invariant breaks, 20 of 21 diagnoses grounded on the first try and 1 after a retry, 0 template fallbacks, 14 of 14 chat answers from the model, Rs 30.29
+* [ ] Langfuse traces with real keys: no Langfuse account (not needed for a personal project)
 * [ ] TODO(blocked: M3): interrupt and surgeon branches on real scores (covered today by labelled synthetic score blocks in the scenarios)
 
 ### M9. Hook Surgeon
@@ -167,7 +168,7 @@ DoD: the F2 acceptance criteria pass.
 * [x] Threat model (`docs/THREAT_MODEL.md`), upload hardening (FFmpeg protocol whitelist, forced demuxer, memory caps), rate limits, route isolation walker, CSP and cross-site write block
 * [x] 72 generated red-team cases (`make redteam`), 0 successful attacks, CI gate in `.github/workflows/ci.yml`
 * [x] [from M2] Fixture captions that need Indic shaping are drawn with Pillow and raqm (HarfBuzz) and overlaid with FFmpeg
-* [ ] Live-model red team: the same cases against Claude (blocked: needs a key). TODO(blocked)
+* [x] Live-model red team against `azure/gpt-6-sol` (2026-12-10, `evals/results/redteam_live.md`): 0 of 58 text attacks succeeded; the raw output obeyed the attacker in 7 before the filters ran, Rs 68.24. Claude itself: no key, not run
 * [x] Number words in LLM output are filtered too (2026-12-12): English ("ninety-seven", "a perfect hundred", "nine out of ten", "full marks"), Roman Hindi ("nabbe", "sau mein sau") and Devanagari ("नब्बे"); counts such as "a hundred viewers" stay allowed (`tests/core/agent/test_grounding.py`, 59 cases)
 * [x] OAuth tokens encrypted at rest: AES-256-GCM with `HOOKLAB_TOKEN_KEY`, the workspace as associated data (M12, ADR 0015)
 * [ ] FFmpeg in its own sandbox (seccomp or a separate container): deployment (M14)
