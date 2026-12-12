@@ -16,17 +16,19 @@ Spec: `docs/BUILD_PROMPT.md`. Rules: `AGENTS.md`. Milestones run in order; a box
 * **M10 done (2026-12-12), Script Doctor and Creator Voice:** the hook of a pasted script (English, Roman Hinglish or Devanagari) is scored by the served model's text branch with frames and audio masked: SROCC 0.203 [0.057, 0.342] on 158 test hooks (full model on video 0.612), 90% interval plus or minus 45.4 with 93.7% coverage, null-edit margin 6.86 (`evals/results/text_branch.md`). Five rewrites come from the strong LLM inside datamarked blocks with a canary, or from templates; each is re-scored and called better only when every member beats the original by more than the margin. Hinglish and Hindi get a warning (0 Roman Hinglish hooks in training). Creator Voice builds a style profile from `.txt`, `.md`, `.srt` and `.vtt` uploads and retrieves the creator's nearest lines with pgvector. The red team found that a score in a voice document let the rewriter repeat it; fixed, 0 of 87. DoD run on the live stack (no LLM key, so template rewrites): voice built from an `.srt` and a `.txt`, Hinglish script in that voice, blind test answered and revealed, Devanagari script with the script toggle. Live LLM eval (`azure/gpt-6-sol`, two runs, Rs 38.51): the first showed Hinglish creators kept in English, so the voice now sets the rewrite language (Nikhil's call); re-measured, the voice puts a signature phrase in the top rewrite for 25% of hooks (0% without), and the Hindi mix gap falls from 28.1% to 9.6%. ADR 0013.
 * **M13 done (2026-12-12), startup layer:** plans in code (Free 5 analyses and 3 Hook Surgeon runs a month; Creator Rs 499 and Agency Rs 1,999 are provisional, Nikhil to set), counted in the India-time month and reserved under a per-workspace advisory lock (12 parallel uploads on Free: exactly 5 accepted); `402` with the reset date, checked before the upload body is read; failed and cancelled analyses give the quota back; one step cancel. Razorpay is a stub that never charges; plans change only with `HOOKLAB_BILLING_STUB_GRANTS=true`. Usage meter in rupees from the LLM ledger, and a cost preview before every run (quota line, or the measured median of 5 or more runs, else the cap). Share links (hashed 192-bit tokens, revocable, a projection with no video, file name or words) with a 1080 x 1920 Stories card and a 1200 x 630 preview; ZIP export without secrets; account deletion with password and typed confirmation. MCP gains `list_videos` and `analyze_video` (quota enforced). Measured checklist on 1,596 library hooks: 5 of 6 rules have a clear link to Hook Rank (`evals/results/checklist.md`); the label is a rank, so effects are rank points. DoD run live: Settings, test checkout and plan change, 402 on the 6th upload, share page and both card PNGs at their exact sizes, export ZIP, wrong-password refusal then deletion (no rows left), and `analyze_video` over Streamable HTTP with a real key (start, ready with 16 evidence items, quota refusal, wrong key refused). ADR 0014.
 * **M12 done (2026-12-12), Prediction Ledger and Hook Arena:** read-only YouTube OAuth (PKCE, single-use hashed state, tokens sealed with AES-256-GCM bound to the workspace, revoked on disconnect and on account deletion), retention as `audienceWatchRatio` at 5 s, pre-registered links only (report made before publishing), Spearman calibration with a bootstrap interval from 5 Shorts and a planner for ±0.2. Without Google, the creator's own handle gives public counts through monid's free endpoint (Nikhil's exception to rule 6, ADR 0015). Hook Arena: blind public voting links from Hook Surgeon and Script Doctor runs (hashed tokens, `noindex`, voter ids hashed per poll), Bradley-Terry with a voter bootstrap, Krippendorff's alpha, 97 votes for 60/40; an item shows a chance only after 5 people compared it with the original. `make eval-arena` (Goodhart check): no real votes yet, TBD. DoD run live against a loopback stand-in for Google: connect, callback, Shorts list, link (rank 58, watch ratio 0.77), voting link from the report, blind page with both clips playing, results, export without tokens, account deletion with a revoke at the stand-in. The live run found that Arena clips could never load (recorded names already end in `.mp4`); fixed with a test. Retention is blocked: Nikhil has no Google Cloud account (2026-12-12), so the Ledger runs on monid public counts; the key is set and one live free call returned 10 videos with counts in 6.4 s. 963 Python tests pass.
-* **Next step:** the M11 leftover (number words such as "a perfect hundred" in the score filter); Tier 2 (M6) on Kaggle once Nikhil has phone-verified his Kaggle account (he is trying, 2026-12-12). No live Razorpay (Nikhil, 2026-12-12). Decided by Nikhil (2026-12-11): Diagnose keeps asking for context while the 90% interval is wider than the agent's 30-point threshold; with Tier 1 it is still about 75 points wide, so the questions stay.
+* **M6 measured and M14 prepared (2026-12-12):** Tier 2 (Qwen3-VL-2B with LoRA on Kaggle T4s) adds +0.082 [+0.034, +0.128] Spearman over the served stack (0.614 to 0.697) but needs a GPU, so reports stay on Tier 0 + Tier 1 until a GPU scorer exists. The number-word score filter (M11 leftover) is done. M14: Bicep, approval-gated deploy workflow, COSTS.md, DEPLOY.md, README, interview guide are written; nothing is deployed (Nikhil: "don't deploy anything"). Heavy work runs on Kaggle or CI, never on Nikhil's laptop (2026-12-12).
+* **Next step:** Nikhil decides on the first deploy (credits quote first) and whether Tier 2 gets a GPU path (a serverless T4 scorer, ADR 0016). Then: the performance and accessibility passes (M14), the live Google OAuth client if he ever creates one (M12). No live Razorpay (Nikhil, 2026-12-12). Decided by Nikhil (2026-12-11): Diagnose keeps asking for context while the 90% interval is wider than the agent's 30-point threshold; with Tier 1 it is still about 75 points wide, so the questions stay.
   Local runs need `HOOKLAB_DATABASE_URL` at 127.0.0.1 and the WSL Postgres keepalive.
 
 ## Blocked on Nikhil
 
 * [ ] API keys available: Anthropic, Google Gemini, Azure OpenAI (any subset). Until answered, everything runs in DEMO_MODE with zero keys.
-* [ ] GPU for Tier 2 (M6): Kaggle, picked by Nikhil 2026-12-11 (2 T4s, about 30 h a week, 12 h runs). API token in place (2026-12-11, CLI checked). Still needed: phone verification on the Kaggle account (Nikhil, Settings, Phone verify), without which Kaggle gives no GPU; then the SnapUGC subset (1.8 GB) goes up as a private dataset.
+* [x] GPU for Tier 2 (M6): Kaggle (2 T4s), phone verified by Nikhil 2026-12-12; private dataset `hooklab-snapugc-tier2` (derived frames and text, 504 MB) and the training run done the same day.
 * [x] SnapUGC: no licence exists; Nikhil decided to download a subset anyway (2026-12-10). Revisit before launch.
 * [x] GitHub repo: github.com/NikhilPatilAI/hook-lab (private), CI green.
 * [x] Docker: Engine 29.1.3 and Compose in WSL Ubuntu (no Docker Desktop); `make demo` images written and verified on a fresh VM.
-* [x] YouTube data for M12: use the free social API from monid.ai that Nikhil signed up for (2026-12-11). M14 deploy: wait for Nikhil.
+* [x] YouTube data for M12: use the free social API from monid.ai that Nikhil signed up for (2026-12-11).
+* [ ] M14 deploy: written and compiled, waiting for Nikhil's go and a credits quote (`docs/DEPLOY.md`, `docs/COSTS.md`).
 
 ## Open decisions
 
@@ -97,7 +99,7 @@ DoD: an upload through the API produces a full Hook X-Ray report with Tier 0 and
 * [x] Idempotent persisted stages (Postgres stage cache); storage interface (local); Alembic migrations; basic auth and workspaces
 * [x] Real run over HTTP with the real engines: `evals/results/api_roundtrip.md`; design in `docs/ARCHITECTURE.md`, ADR 0006
 * [x] Tier 0 and Tier 1 in the report: an embeddings perception stage runs when a Tier 1 model is installed and the stacked score lands in the report (live upload, 2026-12-11)
-* [ ] Azure Blob storage adapter (lands with deploy, M14)
+* [x] Production storage: Azure Files mounted into the containers instead of a Blob adapter, so the tested `LocalStorage` key checks stay the only path (ADR 0017, 2026-12-12); a native Blob backend only if share throughput becomes the limit
 
 ### M5. Web app v1 (MVP cut line)
 
@@ -111,7 +113,10 @@ DoD: `make demo` on a fresh machine gives a working product end to end on CPU, a
 
 ### M6. Tier 2, ensemble, calibration, OOD
 
-* [ ] VLM choice ADR, LoRA plus regression head, sweep, scorer service with hot reload, stacking, split conformal, OOD
+* [x] VLM choice by measurement on a Kaggle T4 (ADR 0016): Qwen3-VL-2B-Instruct, LoRA rank 16, regression head, fp16 (the T4 has no bf16); private Kaggle dataset of derived frames and text (no clips) and private kernels (`ml/train/kaggle_tier2.py`, `make train-tier2`)
+* [x] Sweep (learning rate 1e-4 vs 2e-4, chosen on the train holdout), stacking with a weight set on val, split conformal, measured (`make eval-tier2`, `evals/results/tier2.md`, 2026-12-12): Tier 2 alone 0.680 [0.608, 0.742], three-tier stack 0.697 [0.622, 0.759], paired gain over the served stack +0.082 [+0.034, +0.128] (other run +0.072 [+0.030, +0.114]); interval plus or minus 34.8 with 92.3% coverage; 0.73 s a video on a T4. In RESULTS.md, README, `/science`, model card
+* [ ] Serve Tier 2: a GPU scorer service with hot reload that the worker calls when configured, falling back to Tier 0 + Tier 1; measure latency with cold starts; publish the adapter (70 MB) as a release asset. Not started: needs a GPU host, so it waits for the deploy decision
+* [ ] Wider sweep (LoRA rank 8, 4 frames) and OOD in Tier 2's own space: not run (budget)
 * [x] Zero-shot API baseline (`ml/eval/zeroshot.py`): 8 frames plus datamarked text, fixed rubric, one retry, hard rupee cap. Pilot 2026-12-11 (10 videos, Rs 3.88; the same videos moved up to 6 points between two runs), then the full test split on Nikhil's go: Azure gpt-6-sol scored 289 of 299 (10 refused by Azure's content filter), Spearman 0.394 [0.296, 0.496] vs 0.614 [0.529, 0.682] for the served stack, Rs 110.41 in all (Rs 0.37 a video), median 2.3 s. In RESULTS.md, README and `/science`, whose headline says "beats" only while the intervals do not overlap. Follow-up: compare on the identical 289 videos, paired.
 
 ### M7. Retrieval
@@ -163,7 +168,7 @@ DoD: the F2 acceptance criteria pass.
 * [x] 72 generated red-team cases (`make redteam`), 0 successful attacks, CI gate in `.github/workflows/ci.yml`
 * [x] [from M2] Fixture captions that need Indic shaping are drawn with Pillow and raqm (HarfBuzz) and overlaid with FFmpeg
 * [ ] Live-model red team: the same cases against Claude (blocked: needs a key). TODO(blocked)
-* [ ] Number words ("a perfect hundred") in LLM output are not filtered; only digits are
+* [x] Number words in LLM output are filtered too (2026-12-12): English ("ninety-seven", "a perfect hundred", "nine out of ten", "full marks"), Roman Hindi ("nabbe", "sau mein sau") and Devanagari ("नब्बे"); counts such as "a hundred viewers" stay allowed (`tests/core/agent/test_grounding.py`, 59 cases)
 * [x] OAuth tokens encrypted at rest: AES-256-GCM with `HOOKLAB_TOKEN_KEY`, the workspace as associated data (M12, ADR 0015)
 * [ ] FFmpeg in its own sandbox (seccomp or a separate container): deployment (M14)
 
@@ -183,7 +188,12 @@ DoD: the F2 acceptance criteria pass.
 
 ### M14. Deploy and polish
 
-* [ ] Bicep, deploy workflow, `docs/COSTS.md`, final README, interview guide, performance pass, accessibility
+* [x] Bicep (`infra/azure/main.bicep`: private Postgres with pgvector, Azure Files, Key Vault, ACR, Container Apps with a KEDA Postgres queue scaler), compiles with no warnings; manual, approval-gated `.github/workflows/deploy.yml` with OIDC (ADR 0017, 2026-12-12)
+* [x] `docs/COSTS.md` from Azure list prices and measured worker time (`make costs`, `evals/results/costs.md`): Rs 4,593 a month at 100 analyses, 8,906 at 1,000, 39,376 at 10,000, where a single VM (Rs 13,946) wins
+* [x] `docs/DEPLOY.md` (single VM and Container Apps), final README (status, architecture diagram, deploy and costs, limitations), `docs/INTERVIEW_GUIDE.md` (33 questions, failure cases, demo script), resume bullets refreshed
+* [x] API trusts proxies by subnet (CIDR) so rate limits see the visitor behind Container Apps ingress (`tests/api/test_rate_limits.py`)
+* [ ] First deploy and the live URL: not done, Nikhil said "don't deploy anything" (2026-12-12). Needs his go and a credits quote
+* [ ] Performance pass (the slowest stage is keyframes, 21.5 to 32.7 s per fixture with speech, `perception_timings.md`) and an accessibility pass: not done in this session
 
 ## Stretch items [from research]
 

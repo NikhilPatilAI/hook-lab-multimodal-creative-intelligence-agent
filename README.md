@@ -4,9 +4,29 @@
 
 Hook Lab predicts how well a Reel or YouTube Short holds viewers past the first 5 seconds (today as a rank against 2,010 Snapchat Spotlight videos, because that dataset publishes ranks, not raw retention: ADR 0010), shows where in those seconds they are likely to drop and why, and recommends only the edits its model has re-scored and verified. Built Hinglish first, for Indian creators, small agencies and D2C brands.
 
-> **Status:** early build. The scaffold (M0), competitor research (M1), the perception pipeline (M2), the API with its Postgres job queue (M4), the web app (M5) and the agent with its MCP server (M8) are done, and `make demo` runs the whole product in Docker on a fresh machine. Tier 0 (hook features) and Tier 1 (what the first 5 seconds look, sound and read like) are trained, and every report is scored by the two stacked, as a Hook Rank with a 90% interval (M3). The live LLM is Azure gpt-6-sol when its key is set; without it, agent answers are written by code from the measured evidence and say so. The live checklist is in [PLAN.md](PLAN.md).
+> **Status:** feature complete and not deployed. Done: scaffold (M0), competitor research (M1), perception (M2), Tier 0 and Tier 1 models (M3), API and Postgres queue (M4), web app (M5), similar examples (M7), agent and MCP server (M8), Hook Surgeon (M9), Script Doctor and Creator Voice (M10), red team (M11), plans, sharing and data controls (M13), Prediction Ledger and Hook Arena (M12). Tier 2, a fine-tuned small vision language model (M6), is trained on Kaggle GPUs and judged in `evals/results/tier2.md`. The deployment (M14) is written and compiles; it goes live only when the owner approves the spend. Every report is scored by Tier 0 and Tier 1 stacked, as a Hook Rank with a 90% interval. The live LLM is Azure gpt-6-sol when its key is set; without it, agent answers are written by code from the measured evidence and say so. The live checklist is in [PLAN.md](PLAN.md).
 
-Live demo: coming with the deployment (M14).
+Live demo: not deployed yet. The Azure deployment is written and compiles (M14, [docs/DEPLOY.md](docs/DEPLOY.md)); it goes live when the owner approves the spend.
+
+Demo GIF: to be recorded from the deployed app (the 3-minute script is in [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md)).
+
+```mermaid
+flowchart LR
+  creator([Creator]) --> web[Web app<br/>Next.js]
+  claude([Claude / MCP client]) --> mcp[MCP server]
+  web --> api[API<br/>FastAPI]
+  mcp --> api
+  api --> pg[(Postgres<br/>queue, reports, pgvector,<br/>full text, checkpoints)]
+  worker[Worker] -->|claim SKIP LOCKED| pg
+  worker --> perc[Perception<br/>ASR, OCR, faces, cuts, audio]
+  perc --> score[Tier 0 + Tier 1<br/>score, 90% interval, OOD]
+  api --> agent[Agent<br/>LangGraph]
+  agent -->|explain, plan, rewrite| llm[LLM via LiteLLM]
+  agent -->|re-score edits| surgeon[Hook Surgeon]
+  surgeon --> score
+```
+
+Models make every number; the LLM only explains, plans and rewrites ([ADR 0001](docs/adr/0001-separate-measurement-from-generation.md)). More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## What makes it different
 
@@ -26,8 +46,11 @@ Test split: 299 held-out SnapUGC videos ([RESULTS.md](RESULTS.md), `evals/result
 | Baseline: title and description only | 0.130 [0.025, 0.243] | 0.121 [0.013, 0.237] | Rs 0.00 |
 | Tier 1 (SigLIP 2, Whisper encoder and E5 embeddings, fusion network) | 0.586 [0.493, 0.662] | 0.591 [0.502, 0.665] | Rs 0.00 (CPU, no API) |
 | Tier 0 + Tier 1, stacked (served) | 0.614 [0.529, 0.682] | 0.617 [0.533, 0.686] | Rs 0.00 (CPU, no API) |
-| Tier 2 (fine-tuned small VLM) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
+| Tier 2 (Qwen3-VL-2B, LoRA and a regression head, Kaggle T4) | 0.680 [0.608, 0.742] | 0.677 [0.608, 0.739] | GPU only: 0.73 s a video on a T4 |
+| Tier 0 + Tier 1 + Tier 2, stacked (measured, not served yet) | 0.697 [0.622, 0.759] | 0.695 [0.625, 0.757] | needs a GPU |
 | Zero-shot API baseline (gpt-6-sol shown 8 frames and the text of the first 5 s; 289 of 299 scored) | 0.394 [0.296, 0.496] | 0.400 [0.308, 0.496] | Rs 0.37 (one API call, median 2.3 s) |
+
+Adding Tier 2 to the served stack gains +0.082 [+0.034, +0.128] in Spearman on the same 299 test videos, paired bootstrap ([evals/results/tier2.md](evals/results/tier2.md)); the other learning rate in the sweep gives +0.072 [+0.030, +0.114], so the gain does not hinge on the pick. Reports are still scored by Tier 0 + Tier 1 on CPU: serving Tier 2 needs a GPU (ADR 0016).
 
 The served model's 90% conformal interval is plus or minus 37.3 rank points and covers 92.0% of test videos (Tier 0 alone: plus or minus 39.7, 91.3%): honest, and still wide. The frames carry most of Tier 1: masking them drops it to 0.400, masking audio to 0.545, text to 0.578. Asking a strong LLM is the obvious shortcut, and it ranks worse: the served model's interval sits above the zero-shot model's on the same test split, at no API cost (`evals/results/zeroshot.json`; Azure's content filter refused 10 of the 299 videos). Not comparable to published SnapUGC results (a 2,010-clip surviving subset, a hash split, first 10 s only).
 
@@ -154,6 +177,14 @@ Design: [ADR 0014](docs/adr/0014-startup-layer.md).
 
 Design: [ADR 0015](docs/adr/0015-ledger-and-arena.md).
 
+## Deploy and costs (M14)
+
+* **Single VM:** `make demo` on one 4 vCPU, 16 GB VM runs everything; measured end to end on a fresh Azure D4s_v5 (552 s, no restarts). About Rs 13,900 a month at list price.
+* **Azure Container Apps:** `infra/azure/main.bicep` (web, internal API, a worker that scales from zero on the Postgres queue, MCP; private Postgres with pgvector; Azure Files; Key Vault; ACR) and a manual, approval-gated `.github/workflows/deploy.yml`. Not deployed yet.
+* **Costs** ([evals/results/costs.md](evals/results/costs.md), `uv run python ml/eval/costs.py`, Azure list prices for Central India): about Rs 4,600 a month at 100 analyses, Rs 8,900 at 1,000 and Rs 39,400 at 10,000, where the single VM becomes cheaper. LLM spend is capped at Rs 5 per agent run and Rs 500 per workspace a month.
+
+Steps: [docs/DEPLOY.md](docs/DEPLOY.md). Decisions: [ADR 0017](docs/adr/0017-azure-deployment.md). Interview prep: [docs/INTERVIEW_GUIDE.md](docs/INTERVIEW_GUIDE.md).
+
 ## Repository layout
 
 ```text
@@ -169,7 +200,8 @@ infra/              Dockerfiles, Bicep, SQL    docs/            spec, ADRs, card
 * The score is a rank among Snapchat Spotlight videos, because the training data publishes ranks, not retention (ADR 0010): it is not a share of viewers. Its 90% interval is still about 75 rank points wide.
 * Trained weights are published as the release `weights-v1` of this (private) repository, with a model card (`docs/MODEL_CARD.md`). SnapUGC has no licence, so the Apache licence covers the code, not rights in the data the weights learned from. Without `make weights`, `make demo` shows reports whose score says it is unavailable and why.
 * Without an LLM key (the demo has none) the agent's answers are templates written by code from the evidence. With a key the live model writes them; live answer quality is not measured yet.
-* Sign in is email and password only; quotas and OAuth come in M12 and M13.
-* The red team's attacker obeys every attack that reaches it, which tests the code around the model, not a real model's judgement. Attacks that write numbers as words ("a perfect hundred") are not filtered yet.
+* Sign in is email and password only. Google sign in for the Ledger needs a Google Cloud OAuth client, which does not exist yet; the Ledger runs on public counts until then.
+* The red team's attacker obeys every attack that reaches it, which tests the code around the model, not a real model's judgement. The output filter also catches scores written as words in English, Roman Hindi and Devanagari ("a perfect hundred", "nabbe", "नब्बे"), but a paraphrase with no number at all ("flawless", "top of the charts") is not a number and is not blocked.
+* Not deployed: the Azure template has never run, so its first deploy may need fixes. The cost estimate is from list prices, not a bill ([docs/COSTS.md](docs/COSTS.md)).
 * The training data (SnapUGC) is mostly non-Indian content; how well predictions transfer to Indian creators is unmeasured until the Prediction Ledger (M12) has real channel data.
 * Predictions describe what tends to hold viewers on average. They are predicted, not guaranteed.

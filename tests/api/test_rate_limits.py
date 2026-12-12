@@ -98,3 +98,13 @@ def test_forwarded_for_is_trusted_only_from_a_trusted_proxy() -> None:
     assert client_ip("127.0.0.1", None, trusted) == "127.0.0.1"
     assert client_ip("127.0.0.1", "not an ip", trusted) == "127.0.0.1"
     assert client_ip(None, None, trusted) == "unknown"
+
+
+def test_a_trusted_proxy_can_be_a_subnet() -> None:
+    # Azure Container Apps: the ingress proxy's address changes, its subnet does not.
+    trusted = ["10.40.0.0/23", "::1"]
+    assert client_ip("10.40.1.17", "203.0.113.9, 10.40.0.4", trusted) == "203.0.113.9"
+    assert client_ip("10.40.2.1", "203.0.113.9", trusted) == "10.40.2.1"
+    assert client_ip("::1", "2001:db8::5", trusted) == "2001:db8::5"
+    # A malformed entry trusts nobody rather than everybody.
+    assert client_ip("10.40.0.9", "203.0.113.9", ["10.40.0.0/99"]) == "10.40.0.9"

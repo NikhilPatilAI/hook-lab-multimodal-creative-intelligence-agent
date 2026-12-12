@@ -14,7 +14,7 @@ N ?= 2000
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check eval-surgeon eval-text eval-voice eval-checklist eval-arena \
+.PHONY: help setup dev worker db-upgrade demo test test-fast test-integration lint format typecheck check eval-surgeon eval-text eval-voice eval-checklist eval-arena eval-tier2 costs \
 	fixtures perceive versions data train-tier0 train-tier1 train-tier2 eval agent-evals eval-retrieval library redteam seed demo-down demo-reset weights deploy mcp 	web-install web web-build web-check e2e openapi sample-report
 
 help: ## List every target
@@ -109,8 +109,14 @@ embed: ## Cache Tier 1 embeddings of the SnapUGC clips (hours on a laptop CPU; r
 train-tier1: ## Train Tier 1 fusion on the embedding cache and stack it on Tier 0 (needs torch)
 	uv run --group train python ml/train/tier1.py && $(RUN) python ml/eval/results.py
 
-train-tier2: ## Fine-tune the small VLM tier on a GPU (M6)
-	@$(RUN) python scripts/milestone_gate.py M6 train-tier2
+train-tier2: ## Fine-tune the Tier 2 VLM on Kaggle T4s (pack and upload first: ml/train/kaggle_tier2.py dataset) (M6)
+	$(RUN) --with kaggle python ml/train/kaggle_tier2.py push train
+
+eval-tier2: ## Pull the Kaggle Tier 2 run, score it against the served stack, refresh RESULTS.md (M6)
+	$(RUN) --with kaggle python ml/train/kaggle_tier2.py pull train && $(RUN) python ml/eval/tier2.py data/models/tier2_runs/train && $(RUN) python ml/eval/results.py
+
+costs: ## Monthly Azure cost at 100, 1,000 and 10,000 analyses from list prices (M14)
+	$(RUN) python ml/eval/costs.py
 
 eval: ## Metrics with bootstrap CIs, writes evals/results and RESULTS.md (M3)
 	$(RUN) python ml/train/tier0.py && $(RUN) python ml/eval/results.py

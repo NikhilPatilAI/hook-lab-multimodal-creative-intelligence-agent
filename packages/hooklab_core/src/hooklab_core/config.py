@@ -212,7 +212,8 @@ class Settings(BaseSettings):
     )
     trusted_proxies: list[str] = Field(
         default_factory=lambda: ["127.0.0.1", "::1"],
-        description="Peers whose X-Forwarded-For is believed (the web app, a load balancer).",
+        description="Peers whose X-Forwarded-For is believed (the web app, a load balancer): "
+        "addresses or subnets in CIDR form.",
     )
     langfuse_public_key: SecretStr | None = Field(default=None)
     langfuse_secret_key: SecretStr | None = Field(default=None)

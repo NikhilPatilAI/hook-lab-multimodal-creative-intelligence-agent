@@ -151,6 +151,30 @@ Every model file is fetched once into the cache (`HOOKLAB_CACHE_DIR`, default `%
 | Docker Engine (WSL Ubuntu, apt) | 29.1.3, Compose 2.40.3 | 2026-12-10 | local `make demo` |
 | Azure VM for perception | Standard_F64as_v6, Ubuntu 24.04 | 2026-12-11 | eastus2, sponsorship credits, $4.371 per hour list |
 
+## Tier 2 (M6, ADR 0016; Kaggle only, never in the lock file or an image)
+
+| Item | Version | Checked | Notes |
+| --- | --- | --- | --- |
+| `Qwen/Qwen3-VL-2B-Instruct` (chosen) | rev `89644892e4d85e24eaac8bacfd4f463576704203` | 2026-12-12 | Apache-2.0, Hugging Face |
+| `Qwen/Qwen3.5-2B` (probed) | rev `15852e8c16360a2fea060d615a32b45270f8a8fc` | 2026-12-12 | Apache-2.0; no fast linear attention kernel on a T4 |
+| `Qwen/Qwen3.5-0.8B` (probed) | rev `2fc06364715b967f1860aea9cf38778875588b17` | 2026-12-12 | Apache-2.0 |
+| transformers | 5.27.1 | 2026-12-12 | pip installed in the Kaggle kernel by `ml/train/tier2.py` |
+| peft | 0.22.0 | 2026-12-12 | LoRA |
+| torchvision | 0.29.2 | 2026-12-12 | needed by the Qwen3-VL processor; matches torch 2.15.0 for the local CPU smoke |
+| kaggle (CLI) | 2.2.5 | 2026-12-12 | `uv run --with kaggle`; GPU T4 x2, private dataset and kernels |
+
+## Deployment (M14, ADR 0017; compiled, not deployed)
+
+| Item | Version | Checked | Notes |
+| --- | --- | --- | --- |
+| Bicep CLI | 0.46.1 | 2026-12-12 | `az bicep build` with no warnings (0.49.2 is out) |
+| `Microsoft.App/containerApps` | API 2025-01-01 | 2026-12-12 | needed for `scale.cooldownPeriod` |
+| `Microsoft.App/managedEnvironments` | API 2024-03-01 | 2026-12-12 | workload profiles, custom virtual network |
+| `Microsoft.DBforPostgreSQL/flexibleServers` | API 2024-08-01, Postgres 16, B1ms | 2026-12-12 | private subnet, `azure.extensions` VECTOR, PG_TRGM |
+| azure/login | v3 (v3.1.0, 2026-09-10) | 2026-12-12 | OIDC |
+| docker/setup-buildx-action, docker/build-push-action | v4 (4.4.1), v7 (7.4.0) | 2026-12-12 | deploy workflow |
+| Azure Retail Prices API | Central India, INR | 2026-12-12 | inputs to `ml/eval/costs.py` |
+
 ## Benchmark only (never in the lock file)
 
 | Package | Version | Checked | Notes |

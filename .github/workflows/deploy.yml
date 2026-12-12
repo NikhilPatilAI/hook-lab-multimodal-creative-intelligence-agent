@@ -1,0 +1,112 @@
+# Deploy Hook Lab to Azure Container Apps (M14). Manual only: it never runs on push.
+#
+# Before the first run (docs/DEPLOY.md):
+#   * a resource group and an Entra app with a federated credential for this repo's
+#     "production" environment (OIDC, no client secret), with Contributor and
+#     User Access Administrator on the resource group;
+#   * a GitHub environment named "production" with required reviewers, so every deploy
+#     waits for a person to approve it;
+#   * environment secrets AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID,
+#     HOOKLAB_POSTGRES_PASSWORD, HOOKLAB_TOKEN_KEY, and optionally HOOKLAB_AZURE_API_KEY,
+#     HOOKLAB_AZURE_API_BASE and HOOKLAB_MONID_API_KEY; variable AZURE_RESOURCE_GROUP.
+#
+# Trained Tier 0 and Tier 1 weights are never in an image: upload them to the "weights" file
+# share once (docs/DEPLOY.md); without them reports say the score is unavailable.
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type "deploy" to deploy this commit to production
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: inputs.confirm == 'deploy'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 60
+    env:
+      RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # Pass 1: everything but the apps (registry, database, vault, storage, network).
+      - name: Infrastructure
+        id: infra
+        env:
+          PG_PASSWORD: ${{ secrets.HOOKLAB_POSTGRES_PASSWORD }}
+          TOKEN_KEY: ${{ secrets.HOOKLAB_TOKEN_KEY }}
+        run: |
+          az deployment group create --resource-group "$RG" --name "hooklab-infra-$TAG" \
+            --template-file infra/azure/main.bicep \
+            --parameters deployApps=false imageTag="$TAG" \
+              postgresPassword="$PG_PASSWORD" tokenKey="$TOKEN_KEY" \
+            --query properties.outputs -o json > outputs.json
+          echo "registry=$(jq -r .registryName.value outputs.json)" >> "$GITHUB_OUTPUT"
+          echo "server=$(jq -r .registryServer.value outputs.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Registry login
+        run: az acr login --name "${{ steps.infra.outputs.registry }}"
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: infra/docker/python.Dockerfile
+          target: app
+          push: true
+          tags: ${{ steps.infra.outputs.server }}/hooklab-python:${{ github.sha }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: infra/docker/web.Dockerfile
+          push: true
+          tags: ${{ steps.infra.outputs.server }}/hooklab-web:${{ github.sha }}
+
+      # Pass 2: the apps, on the images just pushed.
+      - name: Apps
+        env:
+          PG_PASSWORD: ${{ secrets.HOOKLAB_POSTGRES_PASSWORD }}
+          TOKEN_KEY: ${{ secrets.HOOKLAB_TOKEN_KEY }}
+          AZURE_API_KEY: ${{ secrets.HOOKLAB_AZURE_API_KEY }}
+          AZURE_API_BASE: ${{ secrets.HOOKLAB_AZURE_API_BASE }}
+          MONID_API_KEY: ${{ secrets.HOOKLAB_MONID_API_KEY }}
+        run: |
+          az deployment group create --resource-group "$RG" --name "hooklab-apps-$TAG" \
+            --template-file infra/azure/main.bicep \
+            --parameters deployApps=true imageTag="$TAG" \
+              postgresPassword="$PG_PASSWORD" tokenKey="$TOKEN_KEY" \
+              azureApiKey="$AZURE_API_KEY" azureApiBase="$AZURE_API_BASE" \
+              monidApiKey="$MONID_API_KEY" \
+            --query properties.outputs.webUrl.value -o tsv > web_url.txt
+          echo "Web: $(cat web_url.txt)" >> "$GITHUB_STEP_SUMMARY"
+
+      # The web app answers and the API behind it is ready (the API migrates on start).
+      - name: Smoke check
+        run: |
+          url="$(cat web_url.txt)"
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 20 "$url/" > /dev/null; then echo "web up: $url"; exit 0; fi
+            sleep 20
+          done
+          echo "web did not answer at $url" >&2
+          exit 1

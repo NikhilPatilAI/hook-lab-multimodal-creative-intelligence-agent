@@ -56,19 +56,37 @@ def _ip(value: str) -> str | None:
         return None
 
 
+def _networks(trusted: Sequence[str]) -> list[ipaddress.IPv4Network | ipaddress.IPv6Network]:
+    """Trusted proxies as networks: an address is a /32 or /128; a malformed entry is dropped."""
+    out: list[ipaddress.IPv4Network | ipaddress.IPv6Network] = []
+    for entry in trusted:
+        try:
+            out.append(ipaddress.ip_network(entry.strip(), strict=False))
+        except ValueError:
+            continue
+    return out
+
+
+def _trusted(ip: str, networks: Sequence[ipaddress.IPv4Network | ipaddress.IPv6Network]) -> bool:
+    addr = ipaddress.ip_address(ip)
+    return any(addr.version == net.version and addr in net for net in networks)
+
+
 def client_ip(peer: str | None, forwarded_for: str | None, trusted: Sequence[str]) -> str:
-    """The caller's IP. ``X-Forwarded-For`` is read only when the direct peer is a trusted proxy,
-    from the right, skipping trusted hops, so a client cannot choose its own IP."""
+    """The caller's IP. ``X-Forwarded-For`` is read only when the direct peer is a trusted proxy
+    (an address or a subnet such as the Container Apps infrastructure subnet), from the right,
+    skipping trusted hops, so a client cannot choose its own IP."""
     if peer is None:
         return "unknown"
-    trusted_set = {ip for t in trusted if (ip := _ip(t)) is not None}
-    if peer not in trusted_set or not forwarded_for:
+    networks = _networks(trusted)
+    peer_ip = _ip(peer)
+    if peer_ip is None or not _trusted(peer_ip, networks) or not forwarded_for:
         return peer
     for raw in reversed(forwarded_for.split(",")):
         ip = _ip(raw)
         if ip is None:
             return peer
-        if ip not in trusted_set:
+        if not _trusted(ip, networks):
             return ip
     return peer
 
