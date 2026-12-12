@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { results, type Tier0Eval, type Tier1Eval, type TierMetrics, type ZeroShotEval } from "@/lib/results";
+import { results, type Tier0Eval, type Tier1Eval, type Tier2Eval, type TierMetrics, type ZeroShotEval } from "@/lib/results";
 
 export const metadata: Metadata = { title: "Science" };
 export const dynamic = "force-dynamic";
@@ -22,7 +22,19 @@ function llmClaim(served: TierMetrics | undefined, zs: ZeroShotEval | null): { c
   };
 }
 
-function claims(t0: Tier0Eval | null, t1: Tier1Eval | null, zs: ZeroShotEval | null): { claim: string; metric: string; value: string }[] {
+/** Tier 2 is a measured research result, not the served model: worded as a gain only when its paired interval is above zero. */
+function tier2Claim(t2: Tier2Eval | null): { claim: string; metric: string; value: string } {
+  if (!t2) return { claim: "A fine-tuned vision language model on top", metric: "Paired Spearman gain over the served model, same test videos", value: TBD };
+  const g = t2.srocc_gain_from_tier2_paired;
+  const sign = (x: number) => `${x >= 0 ? "+" : ""}${x.toFixed(3)}`;
+  return {
+    claim: g.ci_low > 0 ? "A fine-tuned vision language model adds more (measured, not yet served: it needs a GPU)" : "A fine-tuned vision language model adds nothing measurable yet",
+    metric: `Paired Spearman gain of ${t2.tier2_config.model} stacked on the served model, same test videos`,
+    value: `${sign(g.value)} [${sign(g.ci_low)}, ${sign(g.ci_high)}]; ${ci(t2.tiers.stacked_tier0_tier1_same_rows.srocc)} to ${ci(t2.tiers.stacked_tier0_tier1_tier2.srocc)}`,
+  };
+}
+
+function claims(t0: Tier0Eval | null, t1: Tier1Eval | null, zs: ZeroShotEval | null, t2: Tier2Eval | null): { claim: string; metric: string; value: string }[] {
   const t = t0?.tiers;
   const served = t1 ? t1.tiers.stacked_tier0_tier1 : t?.tier0_lightgbm;
   const interval = t1
@@ -35,6 +47,7 @@ function claims(t0: Tier0Eval | null, t1: Tier1Eval | null, zs: ZeroShotEval | n
     { claim: "Looking and listening adds to the hook features", metric: "Spearman of hook features alone vs with embeddings, same test videos", value: t1 ? `${ci(t1.tiers.tier0_same_rows.srocc)} vs ${ci(t1.tiers.stacked_tier0_tier1.srocc)}` : TBD },
     { claim: "Its 90% interval holds 90% of the time", metric: "Split conformal, calibrated on validation, coverage on test", value: interval ? `${(interval.coverage * 100).toFixed(1)}% (plus or minus ${interval.halfwidth.toFixed(0)})` : TBD },
     llmClaim(served, zs),
+    tier2Claim(t2),
   ];
 }
 
@@ -51,7 +64,7 @@ function Panel({ title, source, children }: { title: string; source: string; chi
 }
 
 export default async function SciencePage() {
-  const [ocr, timings, roundtrip, tier0, tier1, zeroshot] = await Promise.all([results.ocr(), results.timings(), results.roundtrip(), results.tier0(), results.tier1(), results.zeroshot()]);
+  const [ocr, timings, roundtrip, tier0, tier1, zeroshot, tier2] = await Promise.all([results.ocr(), results.timings(), results.roundtrip(), results.tier0(), results.tier1(), results.zeroshot(), results.tier2()]);
   const chosen = ocr?.engines["rapidocr-dual"];
   return (
     <div className="mx-auto mt-14 max-w-4xl px-4 sm:mt-20">
@@ -61,7 +74,7 @@ export default async function SciencePage() {
       </p>
 
       <div className="mt-10 grid gap-5">
-        <Panel title="Hook Score accuracy" source={[tier1 && "evals/results/tier1.json", "evals/results/tier0.json", zeroshot && "evals/results/zeroshot.json"].filter(Boolean).join(", ")}>
+        <Panel title="Hook Score accuracy" source={[tier1 && "evals/results/tier1.json", "evals/results/tier0.json", zeroshot && "evals/results/zeroshot.json", tier2 && "evals/results/tier2.json"].filter(Boolean).join(", ")}>
           {tier0 === null ? (
             <p className="mb-4 max-w-[62ch] rounded-2xl bg-[#fff2d6] px-4 py-3 text-sm text-[#7a4b00]">
               No score model has been evaluated yet, so every accuracy number below is still to be measured.
@@ -79,7 +92,7 @@ export default async function SciencePage() {
             <table className="w-full min-w-[520px] text-left text-[14px]">
               <thead className="text-ink-3"><tr><th className="pb-2 pr-4 font-medium">What we want to claim</th><th className="pb-2 pr-4 font-medium">How it is measured</th><th className="pb-2 font-medium">Value</th></tr></thead>
               <tbody className="divide-y divide-white/70">
-                {claims(tier0, tier1, zeroshot).map((c) => (
+                {claims(tier0, tier1, zeroshot, tier2).map((c) => (
                   <tr key={c.claim}><td className="py-3 pr-4 font-medium">{c.claim}</td><td className="py-3 pr-4 text-ink-2">{c.metric}</td><td className="py-3 font-mono text-[13px] text-ink-2">{c.value}</td></tr>
                 ))}
               </tbody>

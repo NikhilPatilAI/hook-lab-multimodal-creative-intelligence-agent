@@ -13,7 +13,8 @@ The SnapUGC label is rank-normalised by its authors, so every score here is a **
 | Baseline: training median | 299 | n/a (constant) | n/a | n/a | 26.71 |
 | Tier 1: embedding fusion | 299 | 0.586 [0.493, 0.662] | 0.419 [0.351, 0.479] | 0.591 [0.502, 0.665] | 23.44 [21.27, 25.64] |
 | Tier 0 + Tier 1, stacked (served) | 299 | 0.614 [0.529, 0.682] | 0.440 [0.373, 0.496] | 0.617 [0.533, 0.686] | 20.95 [19.27, 22.60] |
-| Tier 2: fine-tuned VLM | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) | TBD (run make eval) |
+| Tier 2: fine-tuned VLM | 299 | 0.680 [0.608, 0.742] | 0.492 [0.436, 0.547] | 0.677 [0.608, 0.739] | 20.96 [19.04, 22.94] |
+| Tier 0 + Tier 1 + Tier 2, stacked | 299 | 0.697 [0.622, 0.759] | 0.509 [0.449, 0.562] | 0.695 [0.625, 0.757] | 19.17 [17.42, 20.96] |
 | Zero-shot API baseline | 289 | 0.394 [0.296, 0.496] | 0.275 [0.208, 0.349] | 0.400 [0.308, 0.496] | 25.96 [23.94, 27.87] |
 
 Model `tier0-20261211-94b9b42e`, measured 2026-12-11T06:41:29+00:00. Rows: train 1400, val 310, test 299; 1 near-duplicate excluded, 0 clips without a timeline.
@@ -73,6 +74,14 @@ Model `tier1-20261211-dc7407ac` stacked on `tier0-20261211-94b9b42e`, measured 2
 * Out of distribution: kNN cosine distance in SigLIP 2 space above 0.321 (99% quantile of validation distances); 2.0% of test videos flagged.
 * Embeddings stage (frames, audio, text, one video, laptop CPU, 20 clips): p50 3924 ms, p95 4380 ms. Fusion step: p50 1.36 ms, p95 2.63 ms.
 * Cost per video: Rs 0.00 (no API calls).
+
+## Tier 2: fine-tuned vision language model
+
+`Qwen/Qwen3-VL-2B-Instruct` with LoRA (rank 16, learning rate 0.0001, chosen on the train holdout), a regression head on mean-pooled hidden states, trained on Tesla T4 (ADR 0016), measured 2026-12-12T16:59:04+00:00. Weight on Tier 2 in the three-tier stack: 0.55, chosen on val.
+
+* Paired gain in SROCC from adding Tier 2 (same test rows, 1,000 resamples): +0.082 [+0.034, +0.128]. Tier 2 adds a measurable gain: the interval is above zero.
+* 90% split conformal interval with Tier 2: plus or minus 34.8 rank points, coverage on test 92.3%.
+* Inference: 0.73 GPU seconds per video on the training GPU.
 
 ## Zero-shot API baseline
 

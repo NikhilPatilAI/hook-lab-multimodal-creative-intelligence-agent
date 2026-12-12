@@ -74,6 +74,16 @@ export type ZeroShotEval = {
   metrics: TierMetrics | string;
 };
 
+/** Tier 2 (ADR 0016): measured offline on a GPU; reports are still scored by Tier 0 + Tier 1. */
+export type Tier2Eval = {
+  measured_at: string;
+  tier2_config: { model: string };
+  blend_weight_tier2: number;
+  tiers: { tier2_alone: TierMetrics; stacked_tier0_tier1_tier2: TierMetrics; stacked_tier0_tier1_same_rows: TierMetrics };
+  srocc_gain_from_tier2_paired: Interval;
+  gpu_seconds_per_video: number | null;
+};
+
 export const results = {
   ocr: () => load<OcrBenchmark>("ocr_benchmark.json"),
   timings: () => load<PerceptionTimings>("perception_timings.json"),
@@ -81,4 +91,5 @@ export const results = {
   tier0: () => load<Tier0Eval>("tier0.json"),
   tier1: () => load<Tier1Eval>("tier1.json"),
   zeroshot: () => load<ZeroShotEval>("zeroshot.json"),
+  tier2: () => load<Tier2Eval>("tier2.json"),
 };

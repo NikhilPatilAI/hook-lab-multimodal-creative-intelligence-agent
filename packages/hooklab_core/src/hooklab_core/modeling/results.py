@@ -125,12 +125,47 @@ def _zeroshot_section(z: dict[str, Any]) -> list[str]:
     ]
 
 
+def _tier2_section(t2: dict[str, Any]) -> list[str]:
+    gain = t2["srocc_gain_from_tier2_paired"]
+    conf = t2["conformal"]
+    cfg = t2["tier2_config"]
+    measurable = gain["ci_low"] > 0
+    verdict = (
+        "Tier 2 adds a measurable gain: the interval is above zero."
+        if measurable
+        else "no measurable gain: the interval includes zero, so the served stack stays "
+        "Tier 0 + Tier 1."
+    )
+    seconds = t2.get("gpu_seconds_per_video")
+    lines = [
+        "## Tier 2: fine-tuned vision language model",
+        "",
+        f"`{cfg['model']}` with LoRA (rank {cfg.get('lora_rank')}, learning rate "
+        f"{cfg.get('lr')}, chosen on the train holdout), a regression head on mean-pooled "
+        f"hidden states, trained on {t2.get('tier2_device')} (ADR 0016), measured "
+        f"{t2['measured_at']}. Weight on Tier 2 in the three-tier stack: "
+        f"{t2['blend_weight_tier2']:.2f}, chosen on val.",
+        "",
+        f"* Paired gain in SROCC from adding Tier 2 (same test rows, 1,000 resamples): "
+        f"{gain['value']:+.3f} [{gain['ci_low']:+.3f}, {gain['ci_high']:+.3f}]. {verdict}",
+        f"* 90% split conformal interval with Tier 2: plus or minus "
+        f"{conf['stacked_halfwidth']:.1f} rank points, coverage on test "
+        f"{conf['stacked_test_coverage']:.1%}.",
+    ]
+    if seconds is not None:
+        lines.append(f"* Inference: {seconds:.2f} GPU seconds per video on the training GPU.")
+    lines.append("")
+    return lines
+
+
 def render_results(
     tier0: dict[str, Any] | None,
     tier1: dict[str, Any] | None = None,
     zeroshot: dict[str, Any] | None = None,
+    tier2: dict[str, Any] | None = None,
 ) -> str:
     tiers = (tier0 or {}).get("tiers", {})
+    tiers2 = (tier2 or {}).get("tiers", {})
     tiers1 = (tier1 or {}).get("tiers", {})
     zs_metrics = (zeroshot or {}).get("metrics")
     zs_row = zs_metrics if isinstance(zs_metrics, dict) else None
@@ -152,7 +187,12 @@ def render_results(
         _row("Baseline: training median", tiers.get("baseline_train_median")),
         _row("Tier 1: embedding fusion", tiers1.get("tier1_fusion")),
         _row("Tier 0 + Tier 1, stacked (served)", tiers1.get("stacked_tier0_tier1")),
-        _row("Tier 2: fine-tuned VLM", tiers.get("tier2")),
+        _row("Tier 2: fine-tuned VLM", tiers2.get("tier2_alone")),
+        *(
+            [_row("Tier 0 + Tier 1 + Tier 2, stacked", tiers2["stacked_tier0_tier1_tier2"])]
+            if "stacked_tier0_tier1_tier2" in tiers2
+            else []
+        ),
         _row("Zero-shot API baseline", zs_row),
         "",
     ]
@@ -193,6 +233,8 @@ def render_results(
     lines.append("")
     if tier1 is not None:
         lines += _tier1_section(tier1)
+    if tier2 is not None:
+        lines += _tier2_section(tier2)
     if zeroshot is not None:
         lines += _zeroshot_section(zeroshot)
     lines += [

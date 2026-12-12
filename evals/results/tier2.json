@@ -1,0 +1,140 @@
+{
+  "measured_at": "2026-12-12T16:59:04+00:00",
+  "run": "run0",
+  "tier2_config": {
+    "model": "Qwen/Qwen3-VL-2B-Instruct",
+    "frames": 8,
+    "lora_rank": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "lr": 0.0001,
+    "head_lr": 0.001,
+    "weight_decay": 0.01,
+    "rank_weight": 0.2,
+    "epochs": 3,
+    "batch": 2,
+    "accum": 4,
+    "warmup": 0.06,
+    "seed": 20261212,
+    "four_bit": false,
+    "max_steps": null,
+    "extra": {}
+  },
+  "tier2_device": "Tesla T4",
+  "tier2_holdout_history": [
+    {
+      "epoch": 0,
+      "train_loss": 0.17408881876034993,
+      "holdout_srocc": 0.6015965141912372,
+      "seconds": 1859.2
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.13385038023087203,
+      "holdout_srocc": 0.6341806602114894,
+      "seconds": 3344.1
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.10454485862148341,
+      "holdout_srocc": 0.6511467097917729,
+      "seconds": 4834.2
+    }
+  ],
+  "label": "SnapUGC ECR, rank-normalised by the authors, x100: a rank among Spotlight videos",
+  "split": "snapugc_v1 test (hash split of the id, near-duplicates excluded)",
+  "rows": {
+    "val": 310,
+    "test": 299
+  },
+  "stack_rebuild_check": {
+    "rebuilt": 0.6142618571973693,
+    "committed": 0.6142618571973693
+  },
+  "blend_weight_tier2": 0.55,
+  "tiers": {
+    "tier2_alone": {
+      "n": 299,
+      "srocc": {
+        "value": 0.680205993316692,
+        "ci_low": 0.608193942288615,
+        "ci_high": 0.7420689050392129
+      },
+      "plcc": {
+        "value": 0.6768906081496273,
+        "ci_low": 0.6082085659255689,
+        "ci_high": 0.7394921319485789
+      },
+      "krcc": {
+        "value": 0.49231149321866924,
+        "ci_low": 0.4357040832528446,
+        "ci_high": 0.5469992653920708
+      },
+      "rmse": {
+        "value": 20.962694837388646,
+        "ci_low": 19.03985820625768,
+        "ci_high": 22.940802626803297
+      }
+    },
+    "stacked_tier0_tier1_tier2": {
+      "n": 299,
+      "srocc": {
+        "value": 0.6966056878633476,
+        "ci_low": 0.6218906032862711,
+        "ci_high": 0.7588599371052152
+      },
+      "plcc": {
+        "value": 0.6954231297694667,
+        "ci_low": 0.6250487429964348,
+        "ci_high": 0.7569471106960393
+      },
+      "krcc": {
+        "value": 0.5088774662746066,
+        "ci_low": 0.44918459768925895,
+        "ci_high": 0.561549717274173
+      },
+      "rmse": {
+        "value": 19.171289005522265,
+        "ci_low": 17.415450582912023,
+        "ci_high": 20.95573213196101
+      }
+    },
+    "stacked_tier0_tier1_same_rows": {
+      "n": 299,
+      "srocc": {
+        "value": 0.6142618571973693,
+        "ci_low": 0.5306565834516753,
+        "ci_high": 0.6870660758050978
+      },
+      "plcc": {
+        "value": 0.6167955399723255,
+        "ci_low": 0.5357391721870285,
+        "ci_high": 0.6876076519838444
+      },
+      "krcc": {
+        "value": 0.43956364615833543,
+        "ci_low": 0.37720893794436444,
+        "ci_high": 0.49919014510799764
+      },
+      "rmse": {
+        "value": 20.95382219050613,
+        "ci_low": 19.167457591400968,
+        "ci_high": 22.634748266098864
+      }
+    }
+  },
+  "srocc_gain_from_tier2_paired": {
+    "value": 0.08234383066597839,
+    "ci_low": 0.034420730129894765,
+    "ci_high": 0.12777587433386722
+  },
+  "conformal": {
+    "target": 0.9,
+    "calibrated_on": "val",
+    "stacked_halfwidth": 34.821982833941185,
+    "stacked_test_coverage": 0.9230769230769231,
+    "tier2_halfwidth": 38.24355946655274,
+    "tier2_test_coverage": 0.9297658862876255
+  },
+  "gpu_seconds_per_video": 0.731
+}

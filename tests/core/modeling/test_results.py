@@ -192,3 +192,47 @@ def test_a_zero_shot_run_too_small_to_rank_stays_tbd() -> None:
     md = render_results(_tier0(), _tier1(), _zeroshot(metrics="TBD: 10 scored videos"))
     row = next(x for x in md.splitlines() if x.startswith("| Zero-shot API"))
     assert "TBD (run make eval)" in row
+
+
+def _tier2(low: float) -> dict[str, Any]:
+    full = {
+        "n": 299,
+        "srocc": _metric(0.5512),
+        "plcc": _metric(0.55),
+        "krcc": _metric(0.39),
+        "rmse": _metric(22.0),
+    }
+    return {
+        "measured_at": "2026-12-12T18:00:00+00:00",
+        "run": "run1",
+        "tier2_config": {"model": "Qwen/Qwen3-VL-2B-Instruct", "lr": 0.0002, "lora_rank": 16},
+        "tier2_device": "Tesla T4",
+        "blend_weight_tier2": 0.35,
+        "tiers": {
+            "tier2_alone": full,
+            "stacked_tier0_tier1_tier2": {**full, "srocc": _metric(0.6402)},
+            "stacked_tier0_tier1_same_rows": {**full, "srocc": _metric(0.6143)},
+        },
+        "srocc_gain_from_tier2_paired": {"value": 0.026, "ci_low": low, "ci_high": 0.05},
+        "conformal": {"stacked_halfwidth": 36.1, "stacked_test_coverage": 0.913},
+        "gpu_seconds_per_video": 0.21,
+    }
+
+
+def test_tier2_rows_and_verdict_come_from_tier2_json() -> None:
+    md = render_results(_tier0(), _tier1(), _zeroshot(), _tier2(low=0.004))
+    alone = next(x for x in md.splitlines() if x.startswith("| Tier 2: fine-tuned VLM"))
+    three = next(x for x in md.splitlines() if x.startswith("| Tier 0 + Tier 1 + Tier 2"))
+    assert "| 299 | 0.551 [0.501, 0.601] |" in alone
+    assert "0.640 [0.590, 0.690]" in three
+    assert "Qwen/Qwen3-VL-2B-Instruct" in md
+    assert "+0.026 [+0.004, +0.050]" in md
+    assert "0.35" in md
+    assert "Tier 2 adds a measurable gain" in md
+
+
+def test_a_tier2_gain_whose_interval_crosses_zero_is_not_called_a_gain() -> None:
+    md = render_results(_tier0(), _tier1(), _zeroshot(), _tier2(low=-0.01))
+    assert "+0.026 [-0.010, +0.050]" in md
+    assert "no measurable gain" in md
+    assert "Tier 2 adds a measurable gain" not in md

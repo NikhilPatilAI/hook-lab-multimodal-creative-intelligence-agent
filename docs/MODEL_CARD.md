@@ -25,6 +25,12 @@ A **rank among Snapchat Spotlight videos** on a 0 to 100 scale, not a share of v
 
 Full tables: `RESULTS.md`.
 
+## Tier 2 (not in the weights v1 archive, not served yet)
+
+* `Qwen/Qwen3-VL-2B-Instruct` (Apache 2.0, revision `89644892`), LoRA rank 16 on the language model's projections plus a linear head on mean-pooled hidden states, 8 frames of the first 5 s and the hook text as input, 3 epochs on a Kaggle Tesla T4 in fp16 (ADR 0016). Learning rate 1e-4, chosen over 2e-4 on the train holdout (Spearman 0.651 against 0.650).
+* Test (299 videos, `evals/results/tier2.json`): alone 0.680 [0.608, 0.742]; stacked with Tier 0 + Tier 1 at weight 0.55 (set on val) 0.697 [0.622, 0.759]; paired gain over the served stack +0.082 [+0.034, +0.128]; 90% interval plus or minus 34.8 rank points with 92.3% test coverage.
+* Needs a GPU: 0.73 s a video on a T4. The LoRA adapter (about 70 MB) and head stay in `data/models/tier2_runs/` (gitignored) until serving is decided.
+
 ## Training data and its limits
 
 * 2,010 SnapUGC clips whose links still worked (1,400 train, 310 val, 299 test, split by a hash of the id; first 10 s only). See `docs/DATA_CARD.md`.
