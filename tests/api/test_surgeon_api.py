@@ -117,6 +117,27 @@ def test_a_search_runs_through_the_worker_and_says_when_it_cannot_prove_anything
     assert missing.status_code == 404
 
 
+def test_a_named_cold_open_moment_is_kept_with_the_run(
+    client: TestClient, worker: Worker, clip: Path
+) -> None:
+    auth = _signup(client, "coldopen@example.com")
+    report_id = _report(client, worker, auth, clip)
+    too_long = client.post(
+        f"/v1/reports/{report_id}/surgeon", json={"cold_open": "x" * 121}, headers=auth
+    )
+    assert too_long.status_code == 422
+    started = client.post(
+        f"/v1/reports/{report_id}/surgeon",
+        json={"cold_open": "  when the   cake explodes "},
+        headers=auth,
+    )
+    assert started.status_code == 202, started.text
+    assert started.json()["cold_open_phrase"] == "when the cake explodes"
+    assert worker.run_once()
+    done = client.get(f"/v1/surgeon/{started.json()['id']}", headers=auth).json()
+    assert done["cold_open_phrase"] == "when the cake explodes"
+
+
 def test_files_are_served_by_recorded_name_only(
     client: TestClient, worker: Worker, clip: Path, pg_engine: Engine, settings: Settings
 ) -> None:

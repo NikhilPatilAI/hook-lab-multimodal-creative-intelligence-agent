@@ -682,6 +682,7 @@ export interface paths {
         /**
          * Start Surgeon
          * @description Start a Hook Surgeon search on a report; a search already running is returned instead.
+         *     ``cold_open`` names a moment to open on; its words are found in the transcript.
          */
         post: operations["start_surgeon_v1_reports__report_id__surgeon_post"];
         delete?: never;
@@ -1374,6 +1375,19 @@ export interface components {
             evidence_ids: string[];
             /** Text */
             text: string;
+        };
+        /**
+         * ColdOpenOut
+         * @description The moment the creator asked to open on, and where its words were heard (None when the
+         *     transcript does not have them after the opening 3 s; the most salient moment is used).
+         */
+        ColdOpenOut: {
+            /** Matched */
+            matched?: string | null;
+            /** Phrase */
+            phrase: string;
+            /** Start S */
+            start_s?: number | null;
         };
         /** ConfirmIn */
         ConfirmIn: {
@@ -2536,8 +2550,17 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** SurgeonIn */
+        SurgeonIn: {
+            /**
+             * Cold Open
+             * @description Words from the moment to open on, as said in the video (optional).
+             */
+            cold_open?: string | null;
+        };
         /** SurgeonReport */
         SurgeonReport: {
+            cold_open?: components["schemas"]["ColdOpenOut"] | null;
             /** Compare Length S */
             compare_length_s?: number | null;
             /**
@@ -2572,6 +2595,11 @@ export interface components {
         };
         /** SurgeonRunOut */
         SurgeonRunOut: {
+            /**
+             * Cold Open Phrase
+             * @description The moment the creator asked to open on.
+             */
+            cold_open_phrase: string | null;
             /** Error */
             error: string | null;
             export: components["schemas"]["ExportOut"] | null;
@@ -4177,7 +4205,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SurgeonIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             202: {

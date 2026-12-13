@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CostNote } from "@/components/billing/cost-note";
 import { AskPeople } from "@/components/arena/ask-people";
 import { Button } from "@/components/ui/button";
+import { Input, Label } from "@/components/ui/field";
 import type { SurgeonRun, SurgeonVariant } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import {
@@ -37,6 +38,7 @@ export function SurgeonCard({ reportId }: { reportId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
+  const [moment, setMoment] = useState("");
 
   const runId = useRef<string | null>(null);
 
@@ -99,12 +101,32 @@ export function SurgeonCard({ reportId }: { reportId: string }) {
           <CostNote kind="surgeon" className="mt-1" />
         </div>
         {loaded && !searching && (
-          <Button size="sm" variant={result ? "glass" : "primary"} disabled={busy} onClick={() => void act(() => surgeonApi.start(reportId))}>
+          <Button size="sm" variant={result ? "glass" : "primary"} disabled={busy} onClick={() => void act(() => surgeonApi.start(reportId, moment))}>
             {busy ? <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" /> : <Scissors className="size-4" aria-hidden="true" />}
             {result ? "Run again" : "Try edits"}
           </Button>
         )}
       </div>
+
+      {loaded && !searching && (
+        <div className="mt-3">
+          <Label htmlFor="sg-moment" className="text-[13px]">
+            Open on a moment (optional)
+          </Label>
+          <Input
+            id="sg-moment"
+            className="mt-1 h-10 text-sm"
+            maxLength={120}
+            value={moment}
+            onChange={(e) => setMoment(e.target.value)}
+            placeholder="Words said in that moment, like: then the cake exploded"
+            aria-describedby="sg-moment-help"
+          />
+          <p id="sg-moment-help" className="mt-1 text-[12px] leading-snug text-ink-3">
+            We find these words in your speech and try opening on them. Left empty, we pick the busiest moment.
+          </p>
+        </div>
+      )}
 
       <div aria-live="polite">
         {searching && (
@@ -129,6 +151,14 @@ export function SurgeonCard({ reportId }: { reportId: string }) {
                 Proven means every model in the ensemble predicts a gain above {result.noise_margin.toFixed(1)} points, the most a do-nothing edit moved the score.
               </span>
             </p>
+
+            {result.cold_open && (
+              <p className="mt-2 text-[13px] leading-snug text-ink-2" data-testid="cold-open">
+                {result.cold_open.matched && result.cold_open.start_s !== null && result.cold_open.start_s !== undefined
+                  ? `Your moment, "${result.cold_open.matched}", starts at ${result.cold_open.start_s.toFixed(1)} s and was tried as the cold open.`
+                  : `We did not hear "${result.cold_open.phrase}" after the first 3 seconds, so the cold open used the busiest moment.`}
+              </p>
+            )}
 
             {selected?.file && result.original?.file && (
               <div className="mt-4 grid grid-cols-2 gap-3">

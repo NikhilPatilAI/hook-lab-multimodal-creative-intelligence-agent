@@ -9,12 +9,16 @@ libass (HarfBuzz shaping, so Devanagari renders correctly) with the bundled Noto
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
+from dataclasses import dataclass
+from difflib import SequenceMatcher
 from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from hooklab_core.perception.schema import Timeline
+from hooklab_core.perception.romanize import has_devanagari, romanize
+from hooklab_core.perception.schema import Timeline, Word
 
 EditKind = Literal[
     "trim_dead_start",
@@ -51,6 +55,9 @@ MIN_SPEECH_SPAN_S: Final = 1.0
 COLD_LENGTH_S: Final = 2.0
 COLD_EARLIEST_S: Final = 3.0
 COLD_MIN_DURATION_S: Final = 6.0
+COLD_LEAD_S: Final = 0.15  # a named moment starts just before its first word
+COLD_PHRASE_MAX_CHARS: Final = 120
+COLD_MIN_MATCHED: Final = 0.6  # share of the named words that must be heard in order
 PUNCH_ZOOM: Final = 1.15
 PUNCH_S: Final = 1.5
 HOOK_LINE_S: Final = 2.5
@@ -162,12 +169,116 @@ def salient_moment(timeline: Timeline) -> float | None:
     return None if best is None else best[0]
 
 
+# Prompted cold open (research idea, M9): the creator names the moment ("when the cake
+# explodes") and its word timestamps find it. Only matching, never an LLM: the words are the
+# creator's own and the times are the transcript's.
+
+_TOKEN = re.compile(r"[^\W_]+(?:'[^\W_]+)?")
+_VOWELS = re.compile(r"[aeiouy]")
+_SOUNDS: Final = (
+    ("ph", "f"), ("kh", "k"), ("gh", "g"), ("bh", "b"), ("dh", "d"), ("th", "t"),
+    ("sh", "s"), ("ch", "c"), ("ck", "k"), ("q", "k"), ("w", "v"), ("z", "j"),
+)  # fmt: skip
+
+
+_Cell = tuple[int, int, int, int]
+"""One alignment cell: score, first and last heard index, named words matched."""
+
+
+@dataclass(frozen=True, slots=True)
+class Located:
+    start_s: float
+    end_s: float
+    matched: str
+
+
+def _tokens(text: str) -> list[str]:
+    text = romanize(text) if has_devanagari(text) else text
+    return [t.lower() for t in _TOKEN.findall(text)]
+
+
+def _skeleton(token: str) -> str:
+    """Consonants only, with Roman Hinglish spellings folded (ph is f, c is k), so a Devanagari
+    word read back in Roman letters ("kek") still meets the English spelling ("cake")."""
+    t = token
+    for a, b in _SOUNDS:
+        t = t.replace(a, b)
+    t = t.replace("c", "k").replace("h", "")
+    return _VOWELS.sub("", t)
+
+
+def _same_word(a: str, b: str) -> bool:
+    if a == b:
+        return True
+    skeleton = _skeleton(a)
+    if len(skeleton) >= 2 and skeleton == _skeleton(b):
+        return True
+    return min(len(a), len(b)) >= 4 and SequenceMatcher(None, a, b).ratio() >= 0.75
+
+
+def locate_phrase(timeline: Timeline, phrase: str) -> Located | None:
+    """Where the creator's named moment is spoken, from word timestamps, or ``None``.
+
+    A local alignment of the phrase against the transcript: a word heard in order scores 2, a
+    missing or extra word costs 1, so a moment survives an ASR slip or a filler word. The best
+    alignment must hear at least 60% of the named words, start after the opening 3 s and leave
+    room for the 2 s teaser."""
+    named = _tokens(phrase[:COLD_PHRASE_MAX_CHARS])
+    if not named or timeline.transcript is None:
+        return None
+    heard: list[tuple[str, Word]] = []
+    for word in sorted(timeline.transcript.words, key=lambda w: w.start):
+        heard.extend((tok, word) for tok in _tokens(word.text))
+    if not heard:
+        return None
+    empty: _Cell = (0, -1, -1, 0)
+    prev: list[_Cell] = [empty] * (len(named) + 1)
+    best: _Cell = empty
+    for i, (tok, _) in enumerate(heard):
+        row: list[_Cell] = [empty]
+        for j, want in enumerate(named, start=1):
+            options: list[_Cell] = [empty]
+            diag = prev[j - 1]
+            if _same_word(tok, want):
+                begin = diag[1] if diag[0] > 0 else i
+                options.append((diag[0] + 2, begin, i, (diag[3] if diag[0] > 0 else 0) + 1))
+            elif diag[0] > 0:
+                options.append((diag[0] - 1, diag[1], diag[2], diag[3]))
+            for gap in (prev[j], row[j - 1]):  # an extra heard word, or a named word missed
+                if gap[0] > 0:
+                    options.append((gap[0] - 1, gap[1], gap[2], gap[3]))
+            cell = max(options, key=lambda c: (c[0], c[3]))
+            row.append(cell)
+            if (cell[0], cell[3]) > (best[0], best[3]):
+                best = cell
+        prev = row
+    if best[0] <= 0 or best[3] < max(1, round(COLD_MIN_MATCHED * len(named) + 1e-9)):
+        return None
+    first, last = heard[best[1]][1], heard[best[2]][1]
+    duration = timeline.video.duration_s
+    if first.start < COLD_EARLIEST_S or duration < COLD_MIN_DURATION_S:
+        return None
+    start = max(0.0, first.start - COLD_LEAD_S)
+    if start + COLD_LENGTH_S > duration:
+        return None
+    words: list[str] = []
+    for _, word in heard[best[1] : best[2] + 1]:
+        text = word.text.strip(".,!?;:\"'()[]")
+        if text and (not words or words[-1] != text):
+            words.append(text)
+    return Located(start_s=round(start, 3), end_s=last.end, matched=" ".join(words))
+
+
 def _text_on_screen_before(timeline: Timeline, t: float) -> bool:
     return any(line.t < t and line.text.strip() for line in timeline.ocr)
 
 
-def candidates(timeline: Timeline, *, hook_line: str | None) -> list[Edit]:
-    """The edits that apply to this video, with their parameters, from measured perception."""
+def candidates(
+    timeline: Timeline, *, hook_line: str | None, cold_open_at: float | None = None
+) -> list[Edit]:
+    """The edits that apply to this video, with their parameters, from measured perception.
+    ``cold_open_at`` is a moment the creator named (``locate_phrase``); it replaces the most
+    salient moment as the cold open."""
     out: list[Edit] = []
     cut = dead_start_s(timeline)
     if cut >= MIN_TRIM_S:
@@ -175,7 +286,7 @@ def candidates(timeline: Timeline, *, hook_line: str | None) -> list[Edit]:
     rate = speech_rate(timeline)
     if rate is not None and rate < SLOW_SPEECH_WPS:
         out.append(Edit(kind="speed_intro", factor=SPEED_FACTOR))
-    moment = salient_moment(timeline)
+    moment = cold_open_at if cold_open_at is not None else salient_moment(timeline)
     if moment is not None:
         out.append(Edit(kind="cold_open", start_s=moment, length_s=COLD_LENGTH_S))
     out.append(Edit(kind="punch_in"))

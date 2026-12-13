@@ -16,11 +16,13 @@ from hooklab_core.perception.pipeline import Engines, perceive
 from hooklab_core.perception.schema import Timeline
 from hooklab_core.scoring import Scorer, ScoreResult
 from hooklab_core.surgeon.edits import (
+    COLD_PHRASE_MAX_CHARS,
     LABELS,
     Edit,
     candidates,
     compare_length,
     default_hook_line,
+    locate_phrase,
 )
 from hooklab_core.surgeon.gain import gain, recommendable
 from hooklab_core.surgeon.render import render
@@ -60,6 +62,28 @@ class OriginalOut(BaseModel):
     file: str | None
 
 
+class ColdOpenOut(BaseModel):
+    """The moment the creator asked to open on, and where its words were heard (None when the
+    transcript does not have them after the opening 3 s; the most salient moment is used)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    phrase: str
+    matched: str | None = None
+    start_s: float | None = None
+
+
+def cold_open_for(timeline: Timeline, phrase: str | None) -> ColdOpenOut | None:
+    """Locate the creator's named moment, or ``None`` when they did not name one."""
+    text = " ".join((phrase or "").split())[:COLD_PHRASE_MAX_CHARS]
+    if not text:
+        return None
+    found = locate_phrase(timeline, text)
+    if found is None:
+        return ColdOpenOut(phrase=text)
+    return ColdOpenOut(phrase=text, matched=found.matched, start_s=found.start_s)
+
+
 class SurgeonReport(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -70,6 +94,7 @@ class SurgeonReport(BaseModel):
     compare_length_s: float | None = None
     noise_margin: float = Field(ge=0.0)
     hook_line: str | None = None
+    cold_open: ColdOpenOut | None = None
     original: OriginalOut | None = None
     variants: list[VariantOut] = Field(default_factory=list)
     recommended: str | None = None
@@ -99,6 +124,7 @@ def run_surgeon(
     margin: float,
     settings: Any = None,
     hook_line: str | None = None,
+    cold_open_phrase: str | None = None,
     cache: object | None = None,
     progress: Progress | None = None,
 ) -> SurgeonReport:
@@ -120,6 +146,7 @@ def run_surgeon(
             margin,
         )
     line = hook_line or default_hook_line(timeline)
+    named = cold_open_for(timeline, cold_open_phrase)
     workdir.mkdir(parents=True, exist_ok=True)
 
     def score_file(path: Path) -> tuple[list[float], ScoreResult]:
@@ -154,7 +181,8 @@ def run_surgeon(
             artifact=name,
         )
 
-    outcomes = beam_search(candidates(timeline, hook_line=line), evaluate)
+    moment = named.start_s if named is not None else None
+    outcomes = beam_search(candidates(timeline, hook_line=line, cold_open_at=moment), evaluate)
     variants = _variants(outcomes)
     best = next((v.id for v in variants if v.proven), None)
     return SurgeonReport(
@@ -168,6 +196,7 @@ def run_surgeon(
         compare_length_s=length,
         noise_margin=margin,
         hook_line=line,
+        cold_open=named,
         original=OriginalOut(
             score=_value(base_result),
             interval_90=base_result.interval_90,

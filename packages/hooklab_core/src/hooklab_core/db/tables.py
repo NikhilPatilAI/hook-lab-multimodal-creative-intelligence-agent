@@ -194,6 +194,7 @@ surgeon_runs: Final = Table(
     Column("export_variant", Text),
     Column("export_job_id", Uuid, ForeignKey("jobs.id", ondelete="SET NULL")),
     Column("export_key", Text),
+    Column("cold_open_phrase", Text),
     _created(),
     Index("ix_surgeon_runs_report", "workspace_id", "report_id", "created_at"),
     Index("ix_surgeon_runs_job", "job_id", unique=True),

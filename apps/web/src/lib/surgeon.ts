@@ -13,8 +13,11 @@ export const surgeonApi = {
       throw err;
     }
   },
-  start: (reportId: string) =>
-    call<SurgeonRun>(`/v1/reports/${reportId}/surgeon`, { method: "POST", body: "{}" }),
+  start: (reportId: string, coldOpen?: string) =>
+    call<SurgeonRun>(`/v1/reports/${reportId}/surgeon`, {
+      method: "POST",
+      body: JSON.stringify(coldOpen?.trim() ? { cold_open: coldOpen.trim() } : {}),
+    }),
   get: (runId: string) => call<SurgeonRun>(`/v1/surgeon/${runId}`),
   exportVariant: (runId: string, variantId: string) =>
     call<SurgeonRun>(`/v1/surgeon/${runId}/export`, {

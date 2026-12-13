@@ -197,3 +197,86 @@ def test_compared_length_leaves_room_for_every_edit() -> None:
     assert compare_length(9.0) == pytest.approx(9.0 - MAX_REMOVED_S)
     assert compare_length(60.0) == pytest.approx(15.0)
     assert compare_length(7.0) is None  # too short to compare at the same length past 5 s
+
+
+# Prompted cold open (research idea, M9): the creator names the moment, word times find it.
+
+STORY = [
+    ("So", 0.2), ("today", 0.5), ("I", 0.9), ("tried", 1.1), ("the", 1.4), ("viral", 1.6),
+    ("recipe", 2.0), ("and", 3.0), ("then", 3.4), ("the", 6.1), ("whole", 6.3), ("cake", 6.6),
+    ("exploded", 6.9), ("in", 7.4), ("the", 7.5), ("oven.", 7.7),
+]  # fmt: skip
+
+
+def test_the_named_moment_is_found_by_its_words() -> None:
+    from hooklab_core.surgeon.edits import COLD_LEAD_S, locate_phrase
+
+    tl = _timeline(dead=[False] * 24, words=STORY)
+    found = locate_phrase(tl, "the cake exploded")
+    assert found is not None
+    assert found.start_s == pytest.approx(6.1 - COLD_LEAD_S)
+    assert found.matched == "the whole cake exploded"
+
+
+def test_the_named_moment_tolerates_punctuation_case_and_small_asr_slips() -> None:
+    from hooklab_core.surgeon.edits import locate_phrase
+
+    tl = _timeline(dead=[False] * 24, words=STORY)
+    found = locate_phrase(tl, "Cake EXPLODES in the oven!")
+    assert found is not None
+    assert found.start_s == pytest.approx(6.6 - 0.15)
+
+
+def test_a_devanagari_transcript_matches_a_roman_hinglish_phrase() -> None:
+    from hooklab_core.surgeon.edits import locate_phrase
+
+    words = [
+        ("आज", 0.2),
+        ("मैंने", 0.6),
+        ("बनाया", 1.0),
+        ("और", 3.2),
+        ("फिर", 6.0),
+        ("केक", 6.4),
+        ("फट", 6.8),
+        ("गया", 7.1),
+    ]
+    tl = _timeline(dead=[False] * 24, words=words)
+    found = locate_phrase(tl, "cake phat gaya")
+    assert found is not None
+    assert 6.0 <= found.start_s + 0.15 <= 6.5
+
+
+def test_a_phrase_that_is_not_said_or_falls_in_the_opening_is_not_used() -> None:
+    from hooklab_core.surgeon.edits import locate_phrase
+
+    tl = _timeline(dead=[False] * 24, words=STORY)
+    assert locate_phrase(tl, "the dog barked loudly") is None
+    assert locate_phrase(tl, "tried the viral recipe") is None  # already in the first 3 s
+    assert locate_phrase(tl, "   ") is None
+    assert locate_phrase(_timeline(dead=[False] * 24, words=[]), "cake") is None
+
+
+def test_a_named_moment_replaces_the_salient_one_in_the_candidates() -> None:
+    motion = [0.05] * 24
+    motion[16:20] = [0.9] * 4
+    tl = _timeline(dead=[False] * 24, words=STORY, motion=motion)
+    cold = [e for e in candidates(tl, hook_line=None, cold_open_at=5.95) if e.kind == "cold_open"]
+    assert len(cold) == 1
+    assert cold[0].start_s == pytest.approx(5.95)
+
+
+def test_the_report_says_whether_the_named_moment_was_found() -> None:
+    from hooklab_core.surgeon.run import cold_open_for
+
+    tl = _timeline(dead=[False] * 24, words=STORY)
+    found = cold_open_for(tl, "  the cake   exploded ")
+    assert found is not None
+    assert found.phrase == "the cake exploded"
+    assert found.matched == "the whole cake exploded"
+    assert found.start_s == pytest.approx(5.95)
+    missing = cold_open_for(tl, "the dog barked")
+    assert missing is not None
+    assert missing.matched is None
+    assert missing.start_s is None
+    assert cold_open_for(tl, None) is None
+    assert cold_open_for(tl, "   ") is None

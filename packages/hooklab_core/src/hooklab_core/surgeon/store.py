@@ -30,6 +30,7 @@ class SurgeonRunRow:
     export_variant: str | None
     export_job_id: uuid.UUID | None
     export_key: str | None
+    cold_open_phrase: str | None
     created_at: datetime
     job_status: str
     job_error: str | None
@@ -56,6 +57,7 @@ def create_run(
     report_id: uuid.UUID,
     video_id: uuid.UUID,
     max_attempts: int = 2,
+    cold_open_phrase: str | None = None,
 ) -> tuple[uuid.UUID, uuid.UUID]:
     with engine.begin() as conn:
         quota.reserve(conn, workspace_id, "surgeon_runs")  # raises QuotaExceeded at the limit
@@ -63,7 +65,11 @@ def create_run(
         run_id: uuid.UUID = conn.execute(
             insert(surgeon_runs)
             .values(
-                workspace_id=workspace_id, report_id=report_id, video_id=video_id, job_id=job_id
+                workspace_id=workspace_id,
+                report_id=report_id,
+                video_id=video_id,
+                job_id=job_id,
+                cold_open_phrase=cold_open_phrase,
             )
             .returning(surgeon_runs.c.id)
         ).scalar_one()
@@ -84,6 +90,7 @@ def _select() -> Select[Any]:
             surgeon_runs.c.export_variant,
             surgeon_runs.c.export_job_id,
             surgeon_runs.c.export_key,
+            surgeon_runs.c.cold_open_phrase,
             surgeon_runs.c.created_at,
             search.c.status.label("job_status"),
             search.c.last_error.label("job_error"),

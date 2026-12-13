@@ -22,6 +22,7 @@ from hooklab_core.billing.quota import QuotaExceeded
 from hooklab_core.db import repo
 from hooklab_core.storage import StorageError
 from hooklab_core.surgeon import store
+from hooklab_core.surgeon.edits import COLD_PHRASE_MAX_CHARS
 from hooklab_core.surgeon.run import SurgeonReport
 
 router = APIRouter(tags=["surgeon"])
@@ -50,8 +51,19 @@ class SurgeonRunOut(BaseModel):
     status: RunStatus
     progress: str | None
     error: str | None
+    cold_open_phrase: str | None = Field(description="The moment the creator asked to open on.")
     result: SurgeonReport | None
     export: ExportOut | None
+
+
+class SurgeonIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    cold_open: str | None = Field(
+        default=None,
+        max_length=COLD_PHRASE_MAX_CHARS,
+        description="Words from the moment to open on, as said in the video (optional).",
+    )
 
 
 class ExportIn(BaseModel):
@@ -83,14 +95,19 @@ def _out(db: DbDep, run: store.SurgeonRunRow) -> SurgeonRunOut:
         status=st,
         progress=store.last_event(db.engine, run.job_id) if st in _ACTIVE else None,
         error=run.job_error if st == "failed" else None,
+        cold_open_phrase=run.cold_open_phrase,
         result=None if run.result is None else SurgeonReport.model_validate(run.result),
         export=export,
     )
 
 
 @router.post("/v1/reports/{report_id}/surgeon", status_code=status.HTTP_202_ACCEPTED)
-async def start_surgeon(report_id: uuid.UUID, principal: PrincipalDep, db: DbDep) -> SurgeonRunOut:
-    """Start a Hook Surgeon search on a report; a search already running is returned instead."""
+async def start_surgeon(
+    report_id: uuid.UUID, principal: PrincipalDep, db: DbDep, body: SurgeonIn | None = None
+) -> SurgeonRunOut:
+    """Start a Hook Surgeon search on a report; a search already running is returned instead.
+    ``cold_open`` names a moment to open on; its words are found in the transcript."""
+    phrase = " ".join((body.cold_open or "").split()) if body is not None else ""
     report = await run_in_threadpool(repo.get_report, db.engine, principal.workspace_id, report_id)
     if report is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such report.")
@@ -107,6 +124,7 @@ async def start_surgeon(report_id: uuid.UUID, principal: PrincipalDep, db: DbDep
                 workspace_id=principal.workspace_id,
                 report_id=report_id,
                 video_id=report.video_id,
+                cold_open_phrase=phrase or None,
             )
         )
     except QuotaExceeded as exc:

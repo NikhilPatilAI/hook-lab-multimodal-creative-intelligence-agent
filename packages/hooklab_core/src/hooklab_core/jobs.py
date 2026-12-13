@@ -121,6 +121,7 @@ class AnalysisRunner:
                         workdir=work,
                         margin=self.settings.surgeon_noise_margin,
                         settings=self.settings,
+                        cold_open_phrase=run.cold_open_phrase,
                         cache=PgStageCache(self.engine),
                         progress=progress,
                     )
