@@ -417,6 +417,25 @@ class LedgerCalibrationOut(BaseModel):
     min_points: int
 
 
+class OutlierOut(BaseModel):
+    entry_id: uuid.UUID
+    title: str
+    watch_ratio_5s: float
+    robust_z: float
+
+
+class OwnOutliersOut(BaseModel):
+    """The creator's own outliers by watch ratio at 5 s (median and MAD of their own Shorts)."""
+
+    status: Literal["ok", "not_enough_posts"]
+    n: int
+    needed: int
+    median: float | None
+    threshold: float
+    above: list[OutlierOut]
+    below: list[OutlierOut]
+
+
 class LedgerOut(BaseModel):
     google_ready: bool
     google_reason: str | None
@@ -425,6 +444,7 @@ class LedgerOut(BaseModel):
     handle: str | None
     entries: list[LedgerEntryOut]
     calibration: LedgerCalibrationOut
+    outliers: OwnOutliersOut
 
 
 class ConnectOut(BaseModel):

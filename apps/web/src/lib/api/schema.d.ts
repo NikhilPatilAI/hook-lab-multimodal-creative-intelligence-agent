@@ -1951,6 +1951,7 @@ export interface components {
             handle: string | null;
             /** Monid Ready */
             monid_ready: boolean;
+            outliers: components["schemas"]["OwnOutliersOut"];
         };
         /** LinkIn */
         LinkIn: {
@@ -2050,6 +2051,43 @@ export interface components {
             ] | null;
             /** Score */
             score: number | null;
+        };
+        /** OutlierOut */
+        OutlierOut: {
+            /**
+             * Entry Id
+             * Format: uuid
+             */
+            entry_id: string;
+            /** Robust Z */
+            robust_z: number;
+            /** Title */
+            title: string;
+            /** Watch Ratio 5S */
+            watch_ratio_5s: number;
+        };
+        /**
+         * OwnOutliersOut
+         * @description The creator's own outliers by watch ratio at 5 s (median and MAD of their own Shorts).
+         */
+        OwnOutliersOut: {
+            /** Above */
+            above: components["schemas"]["OutlierOut"][];
+            /** Below */
+            below: components["schemas"]["OutlierOut"][];
+            /** Median */
+            median: number | null;
+            /** N */
+            n: number;
+            /** Needed */
+            needed: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "not_enough_posts";
+            /** Threshold */
+            threshold: number;
         };
         /** PairOut */
         PairOut: {

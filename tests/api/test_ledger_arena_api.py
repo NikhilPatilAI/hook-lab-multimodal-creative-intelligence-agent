@@ -172,6 +172,8 @@ def test_ledger_status_without_google_setup(tmp_path: Path, pg_engine: Engine) -
         body = c.get("/v1/ledger", headers=auth).json()
         assert body["google_ready"] is False
         assert body["calibration"]["retention"]["status"] == "not_enough"
+        assert body["outliers"]["status"] == "not_enough_posts"
+        assert body["outliers"]["needed"] == 8
         assert c.post("/v1/youtube/connect", headers=auth).status_code == 503
         listing = c.get("/v1/ledger/shorts", headers=auth).json()
         assert listing["source"] == "none"

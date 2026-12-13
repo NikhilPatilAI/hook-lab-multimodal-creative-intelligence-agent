@@ -2277,6 +2277,9 @@
           "monid_ready": {
             "title": "Monid Ready",
             "type": "boolean"
+          },
+          "outliers": {
+            "$ref": "#/components/schemas/OwnOutliersOut"
           }
         },
         "required": [
@@ -2286,7 +2289,8 @@
           "connection",
           "handle",
           "entries",
-          "calibration"
+          "calibration",
+          "outliers"
         ],
         "title": "LedgerOut",
         "type": "object"
@@ -2569,6 +2573,96 @@
           "file"
         ],
         "title": "OriginalOut",
+        "type": "object"
+      },
+      "OutlierOut": {
+        "properties": {
+          "entry_id": {
+            "format": "uuid",
+            "title": "Entry Id",
+            "type": "string"
+          },
+          "robust_z": {
+            "title": "Robust Z",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "watch_ratio_5s": {
+            "title": "Watch Ratio 5S",
+            "type": "number"
+          }
+        },
+        "required": [
+          "entry_id",
+          "title",
+          "watch_ratio_5s",
+          "robust_z"
+        ],
+        "title": "OutlierOut",
+        "type": "object"
+      },
+      "OwnOutliersOut": {
+        "description": "The creator's own outliers by watch ratio at 5 s (median and MAD of their own Shorts).",
+        "properties": {
+          "above": {
+            "items": {
+              "$ref": "#/components/schemas/OutlierOut"
+            },
+            "title": "Above",
+            "type": "array"
+          },
+          "below": {
+            "items": {
+              "$ref": "#/components/schemas/OutlierOut"
+            },
+            "title": "Below",
+            "type": "array"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "not_enough_posts"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "threshold": {
+            "title": "Threshold",
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "n",
+          "needed",
+          "median",
+          "threshold",
+          "above",
+          "below"
+        ],
+        "title": "OwnOutliersOut",
         "type": "object"
       },
       "PairOut": {

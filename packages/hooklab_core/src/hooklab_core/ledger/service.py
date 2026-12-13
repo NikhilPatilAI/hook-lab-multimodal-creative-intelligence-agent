@@ -37,6 +37,7 @@ from hooklab_core.ledger.calibration import Calibration, Point, calibrate, half_
 from hooklab_core.ledger.google import SCOPES, GoogleClient, GoogleConfig, GoogleError, pkce_pair
 from hooklab_core.ledger.http import Transport, urllib_transport
 from hooklab_core.ledger.monid import MonidClient, MonidError
+from hooklab_core.ledger.outliers import OwnOutliers, Post, own_outliers
 from hooklab_core.ledger.retention import HOOK_SECONDS, watch_ratio_at
 
 STATE_TTL: Final = timedelta(minutes=10)
@@ -673,6 +674,18 @@ class LedgerService:
             half_width=half_width(retention.n, rho),
             posts_for_0_2=posts_needed(0.2, rho=rho),
             excluded_after_posting=sum(1 for e in entries if not e.pre_registered),
+        )
+
+    def outliers(self, ws: uuid.UUID) -> OwnOutliers:
+        """The creator's Shorts whose watch ratio at 5 s is far from their own median. Every
+        measured entry counts, made before posting or not: this is about the channel, not the
+        model."""
+        return own_outliers(
+            [
+                Post(entry_id=e.id, title=e.title, value=e.watch_ratio_5s)
+                for e in self.entries(ws)
+                if e.retention_status == "ok" and e.watch_ratio_5s is not None
+            ]
         )
 
 

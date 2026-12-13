@@ -119,6 +119,28 @@ export function LedgerView({ initial }: { initial: Ledger }) {
           </p>
         )}
       </section>
+
+      <section aria-labelledby="ledger-own" className="glass-strong rounded-[var(--radius-glass)] p-5 sm:p-6" data-testid="ledger-outliers">
+        <h2 id="ledger-own" className="text-lg font-semibold tracking-[-0.01em]">Your own outliers</h2>
+        {ledger.outliers.status === "not_enough_posts" ? (
+          <p className="mt-2 text-[15px] text-ink-2">
+            Not enough measured Shorts yet: {ledger.outliers.n} of {ledger.outliers.needed}. Your own baseline needs at least {ledger.outliers.needed}.
+          </p>
+        ) : (
+          <>
+            <p className="mt-2 text-[15px] text-ink">
+              {ledger.outliers.above.length + ledger.outliers.below.length === 0
+                ? `None of your ${ledger.outliers.n} measured Shorts is far from your usual.`
+                : `Against your own usual watch ratio at 5 s of ${ledger.outliers.median?.toFixed(2)}, over ${ledger.outliers.n} Shorts:`}
+            </p>
+            {ledger.outliers.above.length > 0 && <OutlierList label="Held far better than usual" items={ledger.outliers.above} />}
+            {ledger.outliers.below.length > 0 && <OutlierList label="Held far worse than usual" items={ledger.outliers.below} />}
+          </>
+        )}
+        <p className="mt-3 text-[13px] leading-relaxed text-ink-3">
+          Far means more than {ledger.outliers.threshold} robust deviations from your median, using medians so one viral Short does not move the baseline. It compares you with yourself and says nothing about why; open the Short&apos;s report to look for a reason.
+        </p>
+      </section>
     </div>
   );
 }
@@ -201,5 +223,21 @@ function EntryList({ entries, busy, onUnlink }: { entries: LedgerEntry[]; busy: 
         </li>
       ))}
     </ul>
+  );
+}
+
+function OutlierList({ label, items }: { label: string; items: { entry_id: string; title: string; watch_ratio_5s: number }[] }) {
+  return (
+    <div className="mt-3">
+      <h3 className="text-[13px] font-semibold text-ink-2">{label}</h3>
+      <ul className="mt-1.5 grid gap-1">
+        {items.map((o) => (
+          <li key={o.entry_id} className="flex items-baseline justify-between gap-3 text-[14px]">
+            <span className="min-w-0 truncate text-ink">{o.title}</span>
+            <span className="shrink-0 tabular-nums text-ink-2">{o.watch_ratio_5s.toFixed(2)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

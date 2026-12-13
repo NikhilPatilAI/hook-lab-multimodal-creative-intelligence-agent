@@ -71,7 +71,8 @@ Exact pins in `apps/web/package.json` and `package-lock.json`. Checked against n
 | openapi-typescript | 7.13.0 | generates `src/lib/api/schema.d.ts` from `openapi.json` |
 | openapi-fetch | 0.17.0 | typed client |
 | vitest | 5.1.2 | unit tests; needs the `@rolldown/binding-*` optional deps recorded in the lockfile |
-| @playwright/test | 1.65.2 | smoke test runs in the Edge that ships with Windows (`channel: msedge`) |
+| @playwright/test | 1.65.2 | smoke test runs in the Edge that ships with Windows (`channel: msedge`); CI uses Playwright's own Chromium |
+| @axe-core/playwright | 4.14.1 (npm latest, checked 2026-12-12) | WCAG 2.2 AA audit of public and signed-in screens at 1440 and 390 px in CI (`e2e/a11y.spec.ts`) |
 | geist | 1.9.2 | self-hosted Geist Sans and Mono (body, controls, data) |
 | Unbounded (font files) | Google Fonts, variable 200 to 900, latin and latin-ext WOFF2 | display face for headings, fetched 2026-12-10, `apps/web/src/fonts`, SIL OFL 1.1 |
 | lucide-react | 1.89.0 | icons |
@@ -91,6 +92,8 @@ Exact pins in `apps/web/package.json` and `package-lock.json`. Checked against n
 | astral-sh/setup-uv | v10 (v10.4.2) | 2026-12-09 | GitHub releases |
 | actions/cache | v6 (v6.1.0) | 2026-12-09 | GitHub releases |
 | pre-commit-hooks | v6.0.0 | 2026-12-09 | GitHub releases |
+| actions/setup-node | v7 (v7.2.0), Node 22 | 2026-12-12 | GitHub releases; `web` and `a11y` CI jobs |
+| actions/upload-artifact | v7 (v7.0.2) | 2026-12-12 | GitHub releases; perf workflow |
 
 ## Models
 
@@ -174,6 +177,12 @@ Every model file is fetched once into the cache (`HOOKLAB_CACHE_DIR`, default `%
 | azure/login | v3 (v3.1.0, 2026-09-10) | 2026-12-12 | OIDC |
 | docker/setup-buildx-action, docker/build-push-action | v4 (4.4.1), v7 (7.4.0) | 2026-12-12 | deploy workflow |
 | Azure Retail Prices API | Central India, INR | 2026-12-12 | inputs to `ml/eval/costs.py` |
+
+## Outside APIs not yet connected
+
+| API | What is used | Checked | Notes |
+| --- | --- | --- | --- |
+| Instagram API media insights | `reels_skip_rate` on `REELS` media: share of initial views skipped in the first 3 s, "estimated and in development", added 2025-12-03 | 2026-12-13 | Meta developer docs and changelog. `ledger/instagram.py` only; TODO(blocked): no Meta app, so the Graph API version is not pinned |
 
 ## Benchmark only (never in the lock file)
 

@@ -22,12 +22,16 @@ from hooklab_api.schemas import (
     LedgerEntryOut,
     LedgerOut,
     LinkIn,
+    OutlierOut,
+    OwnOutliersOut,
     ShortOut,
     ShortsOut,
 )
 from hooklab_api.security import PrincipalDep
 from hooklab_api.state import Db, DbDep
 from hooklab_core.ledger.calibration import MIN_POINTS, Calibration
+from hooklab_core.ledger.outliers import THRESHOLD as OUTLIER_THRESHOLD
+from hooklab_core.ledger.outliers import Outlier
 from hooklab_core.ledger.service import (
     Entry,
     LedgerError,
@@ -87,6 +91,7 @@ async def get_ledger(principal: PrincipalDep, db: DbDep) -> LedgerOut:
     status_ = await run_in_threadpool(svc.status, ws)
     entries = await run_in_threadpool(svc.entries, ws)
     cal = await run_in_threadpool(svc.calibration, ws)
+    own = await run_in_threadpool(svc.outliers, ws)
     conn = status_.connection
     return LedgerOut(
         google_ready=status_.google_ready,
@@ -111,6 +116,21 @@ async def get_ledger(principal: PrincipalDep, db: DbDep) -> LedgerOut:
             excluded_after_posting=cal.excluded_after_posting,
             min_points=MIN_POINTS,
         ),
+        outliers=OwnOutliersOut(
+            status=own.status,
+            n=own.n,
+            needed=own.needed,
+            median=own.median,
+            threshold=OUTLIER_THRESHOLD,
+            above=[_outlier(o) for o in own.above],
+            below=[_outlier(o) for o in own.below],
+        ),
+    )
+
+
+def _outlier(o: Outlier) -> OutlierOut:
+    return OutlierOut(
+        entry_id=o.entry_id, title=o.title, watch_ratio_5s=o.value, robust_z=round(o.robust_z, 2)
     )
 
 
