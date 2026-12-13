@@ -15,7 +15,8 @@ export function SamplePlayer({ timeline, current, playing, onToggle }: { timelin
   const words = timeline.transcript?.words ?? [];
   const spoken = words.filter((w) => w.start <= current && current - w.start < 1.6).slice(-6).map((w) => w.text.trim()).join(" ");
   return (
-    <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[1.25rem] bg-[#0b0c1d] shadow-[0_30px_60px_-30px_rgb(14_15_44/0.8)]" role="img" aria-label={`Drawn preview of ${timeline.video.filename}`}>
+    <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[1.25rem] bg-[#0b0c1d] shadow-[0_30px_60px_-30px_rgb(14_15_44/0.8)]">
+      <div className="absolute inset-0" role="img" aria-label={`Drawn preview of ${timeline.video.filename}`}>
       <div className="absolute inset-x-0 top-0 h-1 bg-white/15"><div className="h-full bg-white" style={{ width: `${Math.min(current / timeline.hook_horizon_s, 1) * 100}%` }} /></div>
       <span className="absolute left-3 top-3 rounded-full bg-black/50 px-2.5 py-1 text-xs font-semibold tabular-nums text-white">{current.toFixed(1)}s</span>
       <span className="absolute right-3 top-3 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-medium text-white/90">Drawn from the analysis</span>
@@ -26,6 +27,7 @@ export function SamplePlayer({ timeline, current, playing, onToggle }: { timelin
           {text.text}
         </p>
       )}
+      </div>
       <button type="button" onClick={onToggle} className="absolute bottom-3 left-3 grid size-10 place-items-center rounded-full bg-white/90 text-ink shadow-lg transition-transform hover:scale-105" aria-label={playing ? "Pause preview" : "Play preview"}>
         {playing ? <Pause className="size-4" fill="currentColor" /> : <Play className="size-4" fill="currentColor" />}
       </button>

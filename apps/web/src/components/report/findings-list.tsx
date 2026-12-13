@@ -12,6 +12,7 @@ function chip(t: number) {
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 text-xs font-semibold tabular-nums text-ink">
       <Play className="size-3" fill="currentColor" aria-hidden="true" />
+      <span className="sr-only">Play from </span>
       {formatSeconds(t)}
     </span>
   );
@@ -50,7 +51,6 @@ export function FindingsList({ items, onSeek }: { items: Finding[]; onSeek: (t: 
               <button
                 type="button"
                 onClick={() => onSeek(f.t as number)}
-                aria-label={`${f.title}. Play from ${formatSeconds(f.t)}`}
                 data-evidence={f.ids.join(" ")}
                 className={cn(base, "cursor-pointer transition-colors duration-200 hover:bg-white/70")}
               >

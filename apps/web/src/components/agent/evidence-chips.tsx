@@ -16,10 +16,10 @@ export function EvidenceChips({ items, onSeek }: { items: Cite[]; onSeek: (t: nu
               type="button"
               onClick={() => onSeek(c.t as number)}
               data-evidence={c.id}
-              aria-label={`Play from ${c.label}`}
               className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold tabular-nums text-accent-deep transition-colors duration-200 hover:bg-accent hover:text-white"
             >
               <Play className="size-3" fill="currentColor" aria-hidden="true" />
+              <span className="sr-only">Play from </span>
               {c.label}
             </button>
           ) : (
