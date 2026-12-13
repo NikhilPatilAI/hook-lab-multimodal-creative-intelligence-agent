@@ -5,9 +5,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CostNote } from "@/components/billing/cost-note";
 import { AskPeople } from "@/components/arena/ask-people";
+import { CaptionReview } from "@/components/report/caption-review";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/field";
-import type { SurgeonRun, SurgeonVariant } from "@/lib/api/types";
+import type { CaptionWord, SurgeonRun, SurgeonVariant } from "@/lib/api/types";
+import { captionFixes, captionsApi, mergeTerms } from "@/lib/captions";
 import { cn } from "@/lib/cn";
 import {
   VERDICT_LABELS,
@@ -39,6 +41,9 @@ export function SurgeonCard({ reportId }: { reportId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [moment, setMoment] = useState("");
+  const [words, setWords] = useState<CaptionWord[]>([]);
+  const [edits, setEdits] = useState<Record<number, string>>({});
+  const [remember, setRemember] = useState<Record<number, boolean>>({});
 
   const runId = useRef<string | null>(null);
 
@@ -62,6 +67,29 @@ export function SurgeonCard({ reportId }: { reportId: string }) {
       .finally(() => { if (live) setLoaded(true); });
     return () => { live = false; };
   }, [reportId, adopt]);
+
+  useEffect(() => {
+    let live = true;
+    captionsApi
+      .forReport(reportId)
+      .then((found) => { if (live) setWords(found.words); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [reportId]);
+
+  /** Save remembered spellings, then start the search with this video's caption fixes. */
+  async function start(): Promise<SurgeonRun> {
+    const fixes = captionFixes(words, edits);
+    const keep = fixes.filter((f) => remember[f.index]);
+    if (keep.length > 0) {
+      const heard = new Map(words.map((w) => [w.index, w.heard]));
+      const current = await captionsApi.dictionary();
+      await captionsApi.saveDictionary(
+        mergeTerms(current.terms, keep.map((f) => ({ heard: heard.get(f.index) ?? "", write: f.text }))),
+      );
+    }
+    return surgeonApi.start(reportId, moment, fixes);
+  }
 
   // Follow a search or an export while it runs; stop when the tab is hidden and on unmount.
   useEffect(() => {
@@ -101,7 +129,7 @@ export function SurgeonCard({ reportId }: { reportId: string }) {
           <CostNote kind="surgeon" className="mt-1" />
         </div>
         {loaded && !searching && (
-          <Button size="sm" variant={result ? "glass" : "primary"} disabled={busy} onClick={() => void act(() => surgeonApi.start(reportId, moment))}>
+          <Button size="sm" variant={result ? "glass" : "primary"} disabled={busy} onClick={() => void act(start)}>
             {busy ? <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" /> : <Scissors className="size-4" aria-hidden="true" />}
             {result ? "Run again" : "Try edits"}
           </Button>
@@ -125,6 +153,13 @@ export function SurgeonCard({ reportId }: { reportId: string }) {
           <p id="sg-moment-help" className="mt-1 text-[12px] leading-snug text-ink-3">
             We find these words in your speech and try opening on them. Left empty, we pick the busiest moment.
           </p>
+          <CaptionReview
+            words={words}
+            edits={edits}
+            remember={remember}
+            onEdit={(i, text) => setEdits((e) => ({ ...e, [i]: text }))}
+            onRemember={(i, on) => setRemember((r) => ({ ...r, [i]: on }))}
+          />
         </div>
       )}
 

@@ -19,6 +19,7 @@ from hooklab_api.limits import enforce, quota_refused
 from hooklab_api.security import PrincipalDep
 from hooklab_api.state import DbDep
 from hooklab_core.billing.quota import QuotaExceeded
+from hooklab_core.captions import MAX_WORD_CHARS
 from hooklab_core.db import repo
 from hooklab_core.storage import StorageError
 from hooklab_core.surgeon import store
@@ -56,9 +57,21 @@ class SurgeonRunOut(BaseModel):
     export: ExportOut | None
 
 
+class CaptionFixIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    index: int = Field(ge=0, le=10_000)
+    text: str = Field(min_length=1, max_length=MAX_WORD_CHARS)
+
+
 class SurgeonIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    caption_fixes: list[CaptionFixIn] = Field(
+        default_factory=list,
+        max_length=500,
+        description="Caption review: words to write differently, by transcript word index.",
+    )
     cold_open: str | None = Field(
         default=None,
         max_length=COLD_PHRASE_MAX_CHARS,
@@ -108,6 +121,7 @@ async def start_surgeon(
     """Start a Hook Surgeon search on a report; a search already running is returned instead.
     ``cold_open`` names a moment to open on; its words are found in the transcript."""
     phrase = " ".join((body.cold_open or "").split()) if body is not None else ""
+    fixes = {f.index: f.text for f in body.caption_fixes} if body is not None else {}
     report = await run_in_threadpool(repo.get_report, db.engine, principal.workspace_id, report_id)
     if report is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such report.")
@@ -125,6 +139,7 @@ async def start_surgeon(
                 report_id=report_id,
                 video_id=report.video_id,
                 cold_open_phrase=phrase or None,
+                caption_fixes=fixes or None,
             )
         )
     except QuotaExceeded as exc:

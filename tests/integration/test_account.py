@@ -83,7 +83,13 @@ def test_export_holds_the_data_and_no_secrets(
         keys = json.loads(zf.read("api_keys.json"))
         vids = json.loads(zf.read("videos.json"))
         everything = b"".join(zf.read(n) for n in names).decode("utf-8")
-    assert {"manifest.json", "account.json", "reports.json", "creator_voices.json"} <= names
+    assert {
+        "manifest.json",
+        "account.json",
+        "reports.json",
+        "creator_voices.json",
+        "caption_terms.json",
+    } <= names
     assert account_rows[0]["email"] == EMAIL
     assert "password_hash" not in account_rows[0]
     assert keys[0]["name"] == "laptop"

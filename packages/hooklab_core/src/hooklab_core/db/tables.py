@@ -195,9 +195,22 @@ surgeon_runs: Final = Table(
     Column("export_job_id", Uuid, ForeignKey("jobs.id", ondelete="SET NULL")),
     Column("export_key", Text),
     Column("cold_open_phrase", Text),
+    Column("caption_fixes", JSONB),
     _created(),
     Index("ix_surgeon_runs_report", "workspace_id", "report_id", "created_at"),
     Index("ix_surgeon_runs_job", "job_id", unique=True),
+)
+
+
+# Caption review (research idea, M9): one heard word and how the creator writes it.
+caption_terms: Final = Table(
+    "caption_terms",
+    metadata,
+    Column("workspace_id", Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False),
+    Column("heard", Text, nullable=False),
+    Column("write", Text, nullable=False),
+    _created(),
+    PrimaryKeyConstraint("workspace_id", "heard"),
 )
 
 

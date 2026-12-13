@@ -192,3 +192,64 @@ def test_files_are_served_by_recorded_name_only(
     assert export.json()["export"]["status"] == "queued"
     bad = client.post(f"/v1/surgeon/{run_id}/export", json={"variant_id": "../x"}, headers=auth)
     assert bad.status_code == 422
+
+
+def test_caption_review_lists_words_keeps_a_dictionary_and_sends_fixes(
+    client: TestClient, worker: Worker, clip: Path, pg_engine: Engine
+) -> None:
+    auth = _signup(client, "captions@example.com")
+    report_id = _report(client, worker, auth, clip)
+    assert client.get("/v1/captions/dictionary", headers=auth).json() == {"terms": []}
+    saved = client.put(
+        "/v1/captions/dictionary",
+        json={
+            "terms": [
+                {"heard": " Hook  lab", "write": "Hook Lab"},
+                {"heard": "hook lab", "write": "dup"},
+            ]
+        },
+        headers=auth,
+    )
+    assert saved.status_code == 200, saved.text
+    assert saved.json() == {"terms": [{"heard": "hook lab", "write": "Hook Lab"}]}
+    too_many = [{"heard": f"w{i}", "write": "v"} for i in range(201)]
+    assert (
+        client.put("/v1/captions/dictionary", json={"terms": too_many}, headers=auth).status_code
+        == 422
+    )
+
+    other = _signup(client, "captions-other@example.com")
+    assert client.get("/v1/captions/dictionary", headers=other).json() == {"terms": []}
+    assert client.get(f"/v1/reports/{report_id}/captions", headers=other).status_code == 404
+
+    body = client.get(f"/v1/reports/{report_id}/captions", headers=auth).json()
+    assert body["low_confidence_below"] == 0.6
+    for word in body["words"]:
+        assert set(word) >= {
+            "index",
+            "start",
+            "end",
+            "heard",
+            "text",
+            "low_confidence",
+            "from_dictionary",
+        }
+
+    started = client.post(
+        f"/v1/reports/{report_id}/surgeon",
+        json={"caption_fixes": [{"index": 0, "text": "Hello"}]},
+        headers=auth,
+    )
+    assert started.status_code == 202, started.text
+    with pg_engine.connect() as conn:
+        fixes = conn.execute(
+            select(surgeon_runs.c.caption_fixes).where(
+                surgeon_runs.c.id == uuid.UUID(started.json()["id"])
+            )
+        ).scalar_one()
+    assert fixes == {"0": "Hello"}
+    assert worker.run_once()
+    assert (
+        client.get(f"/v1/surgeon/{started.json()['id']}", headers=auth).json()["status"]
+        == "succeeded"
+    )

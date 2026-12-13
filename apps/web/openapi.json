@@ -561,6 +561,107 @@
         "title": "CancelOut",
         "type": "object"
       },
+      "CaptionFixIn": {
+        "additionalProperties": false,
+        "properties": {
+          "index": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Index",
+            "type": "integer"
+          },
+          "text": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "text"
+        ],
+        "title": "CaptionFixIn",
+        "type": "object"
+      },
+      "CaptionWordOut": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "number"
+          },
+          "from_dictionary": {
+            "title": "From Dictionary",
+            "type": "boolean"
+          },
+          "heard": {
+            "description": "What speech recognition wrote.",
+            "title": "Heard",
+            "type": "string"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "low_confidence": {
+            "title": "Low Confidence",
+            "type": "boolean"
+          },
+          "probability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probability"
+          },
+          "start": {
+            "title": "Start",
+            "type": "number"
+          },
+          "text": {
+            "description": "What the caption will say, after the dictionary.",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "start",
+          "end",
+          "heard",
+          "text",
+          "probability",
+          "low_confidence",
+          "from_dictionary"
+        ],
+        "title": "CaptionWordOut",
+        "type": "object"
+      },
+      "CaptionsOut": {
+        "properties": {
+          "low_confidence_below": {
+            "title": "Low Confidence Below",
+            "type": "number"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/CaptionWordOut"
+            },
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "low_confidence_below",
+          "words"
+        ],
+        "title": "CaptionsOut",
+        "type": "object"
+      },
       "ChatIn": {
         "properties": {
           "question": {
@@ -1019,6 +1120,24 @@
           "claims"
         ],
         "title": "Diagnosis",
+        "type": "object"
+      },
+      "DictionaryIO": {
+        "additionalProperties": false,
+        "properties": {
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/TermIO"
+            },
+            "maxItems": 200,
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "terms"
+        ],
+        "title": "DictionaryIO",
         "type": "object"
       },
       "DocIn": {
@@ -3935,6 +4054,15 @@
       "SurgeonIn": {
         "additionalProperties": false,
         "properties": {
+          "caption_fixes": {
+            "description": "Caption review: words to write differently, by transcript word index.",
+            "items": {
+              "$ref": "#/components/schemas/CaptionFixIn"
+            },
+            "maxItems": 500,
+            "title": "Caption Fixes",
+            "type": "array"
+          },
           "cold_open": {
             "anyOf": [
               {
@@ -4177,6 +4305,27 @@
           "picked_voiced"
         ],
         "title": "TallyOut",
+        "type": "object"
+      },
+      "TermIO": {
+        "additionalProperties": false,
+        "properties": {
+          "heard": {
+            "maxLength": 80,
+            "title": "Heard",
+            "type": "string"
+          },
+          "write": {
+            "maxLength": 80,
+            "title": "Write",
+            "type": "string"
+          }
+        },
+        "required": [
+          "heard",
+          "write"
+        ],
+        "title": "TermIO",
         "type": "object"
       },
       "TextScore": {
@@ -6234,6 +6383,77 @@
         ]
       }
     },
+    "/v1/captions/dictionary": {
+      "get": {
+        "operationId": "get_dictionary_v1_captions_dictionary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DictionaryIO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Dictionary",
+        "tags": [
+          "captions"
+        ]
+      },
+      "put": {
+        "description": "Replace the workspace's caption dictionary: one heard word and how to write it.",
+        "operationId": "put_dictionary_v1_captions_dictionary_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DictionaryIO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DictionaryIO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Dictionary",
+        "tags": [
+          "captions"
+        ]
+      }
+    },
     "/v1/jobs/{job_id}": {
       "get": {
         "operationId": "get_job_v1_jobs__job_id__get",
@@ -6849,6 +7069,55 @@
         "summary": "Start Analysis",
         "tags": [
           "agent"
+        ]
+      }
+    },
+    "/v1/reports/{report_id}/captions": {
+      "get": {
+        "description": "Every spoken word with the caption it becomes; unsure words are flagged for review.",
+        "operationId": "get_captions_v1_reports__report_id__captions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Captions",
+        "tags": [
+          "captions"
         ]
       }
     },

@@ -360,6 +360,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/captions/dictionary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Dictionary */
+        get: operations["get_dictionary_v1_captions_dictionary_get"];
+        /**
+         * Put Dictionary
+         * @description Replace the workspace's caption dictionary: one heard word and how to write it.
+         */
+        put: operations["put_dictionary_v1_captions_dictionary_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/jobs/{job_id}": {
         parameters: {
             query?: never;
@@ -606,6 +627,26 @@ export interface paths {
         put?: never;
         /** Start Analysis */
         post: operations["start_analysis_v1_reports__report_id__analysis_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/{report_id}/captions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Captions
+         * @description Every spoken word with the caption it becomes; unsure words are flagged for review.
+         */
+        get: operations["get_captions_v1_reports__report_id__captions_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1286,6 +1327,45 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** CaptionFixIn */
+        CaptionFixIn: {
+            /** Index */
+            index: number;
+            /** Text */
+            text: string;
+        };
+        /** CaptionWordOut */
+        CaptionWordOut: {
+            /** End */
+            end: number;
+            /** From Dictionary */
+            from_dictionary: boolean;
+            /**
+             * Heard
+             * @description What speech recognition wrote.
+             */
+            heard: string;
+            /** Index */
+            index: number;
+            /** Low Confidence */
+            low_confidence: boolean;
+            /** Probability */
+            probability: number | null;
+            /** Start */
+            start: number;
+            /**
+             * Text
+             * @description What the caption will say, after the dictionary.
+             */
+            text: string;
+        };
+        /** CaptionsOut */
+        CaptionsOut: {
+            /** Low Confidence Below */
+            low_confidence_below: number;
+            /** Words */
+            words: components["schemas"]["CaptionWordOut"][];
+        };
         /** ChatIn */
         ChatIn: {
             /** Question */
@@ -1459,6 +1539,11 @@ export interface components {
             first_fix: string;
             /** Summary */
             summary: string;
+        };
+        /** DictionaryIO */
+        DictionaryIO: {
+            /** Terms */
+            terms: components["schemas"]["TermIO"][];
         };
         /** DocIn */
         DocIn: {
@@ -2553,6 +2638,11 @@ export interface components {
         /** SurgeonIn */
         SurgeonIn: {
             /**
+             * Caption Fixes
+             * @description Caption review: words to write differently, by transcript word index.
+             */
+            caption_fixes?: components["schemas"]["CaptionFixIn"][];
+            /**
              * Cold Open
              * @description Words from the moment to open on, as said in the video (optional).
              */
@@ -2633,6 +2723,13 @@ export interface components {
             answered: number;
             /** Picked Voiced */
             picked_voiced: number;
+        };
+        /** TermIO */
+        TermIO: {
+            /** Heard */
+            heard: string;
+            /** Write */
+            write: string;
         };
         /** TextScore */
         TextScore: {
@@ -3634,6 +3731,59 @@ export interface operations {
             };
         };
     };
+    get_dictionary_v1_captions_dictionary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DictionaryIO"];
+                };
+            };
+        };
+    };
+    put_dictionary_v1_captions_dictionary_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DictionaryIO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DictionaryIO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_job_v1_jobs__job_id__get: {
         parameters: {
             query?: never;
@@ -4024,6 +4174,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_captions_v1_reports__report_id__captions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaptionsOut"];
                 };
             };
             /** @description Validation Error */

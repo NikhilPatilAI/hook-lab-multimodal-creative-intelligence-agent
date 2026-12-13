@@ -11,6 +11,7 @@ from pathlib import Path
 
 from sqlalchemy import Connection, Engine
 
+from hooklab_core import caption_store, captions
 from hooklab_core.config import Settings
 from hooklab_core.db import repo
 from hooklab_core.db.stage_cache import PgStageCache
@@ -101,7 +102,10 @@ class AnalysisRunner:
         if video is None or report is None:
             raise PermanentJobError("the video or its report was deleted")
         timeline = Timeline.model_validate(report.payload["timeline"])
-        return run, video.storage_key, timeline
+        # Caption review: the creator's dictionary and fixes respell words, never move them.
+        terms = caption_store.load_terms(self.engine, job.workspace_id)
+        fixes = {int(k): v for k, v in (run.caption_fixes or {}).items() if k.isdigit()}
+        return run, video.storage_key, captions.corrected(timeline, terms, fixes)
 
     def surgeon(self, job: ClaimedJob) -> Callable[[Connection], uuid.UUID]:
         run, key, timeline = self._surgeon_inputs(job)
