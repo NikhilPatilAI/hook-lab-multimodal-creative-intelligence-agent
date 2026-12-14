@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-12",
+  "machine": "Linux x86_64, 2 logical CPUs, CPU only",
+  "asr_model": "small",
+  "warmup_s": 17.616,
+  "runs": [
+    {
+      "fixture": "slow_start",
+      "duration_s": 9.0,
+      "seconds": {
+        "validate": 0.089,
+        "normalize": 2.356,
+        "visual": 1.816,
+        "audio": 0.057,
+        "keyframes": 10.893,
+        "asr": 14.0
+      },
+      "status": {
+        "validate": "ok",
+        "normalize": "ok",
+        "visual": "ok",
+        "audio": "ok",
+        "keyframes": "ok",
+        "asr": "ok"
+      },
+      "total_s": 16.449
+    },
+    {
+      "fixture": "strong_start",
+      "duration_s": 8.0,
+      "seconds": {
+        "validate": 0.091,
+        "normalize": 2.23,
+        "visual": 1.619,
+        "audio": 0.053,
+        "keyframes": 18.367,
+        "asr": 19.194
+      },
+      "status": {
+        "validate": "ok",
+        "normalize": "ok",
+        "visual": "ok",
+        "audio": "ok",
+        "keyframes": "ok",
+        "asr": "ok"
+      },
+      "total_s": 21.519
+    },
+    {
+      "fixture": "static_slide",
+      "duration_s": 6.0,
+      "seconds": {
+        "validate": 0.089,
+        "normalize": 0.896,
+        "visual": 0.848,
+        "audio": 0.0,
+        "keyframes": 1.381,
+        "asr": 0.0
+      },
+      "status": {
+        "validate": "ok",
+        "normalize": "ok",
+        "visual": "ok",
+        "audio": "ok",
+        "keyframes": "ok",
+        "asr": "skipped"
+      },
+      "total_s": 2.369
+    },
+    {
+      "fixture": "hindi_text",
+      "duration_s": 7.0,
+      "seconds": {
+        "validate": 0.092,
+        "normalize": 2.429,
+        "visual": 1.641,
+        "audio": 0.057,
+        "keyframes": 13.812,
+        "asr": 15.805
+      },
+      "status": {
+        "validate": "ok",
+        "normalize": "ok",
+        "visual": "ok",
+        "audio": "ok",
+        "keyframes": "ok",
+        "asr": "ok"
+      },
+      "total_s": 18.33
+    },
+    {
+      "fixture": "short_landscape",
+      "duration_s": 4.0,
+      "seconds": {
+        "validate": 0.094,
+        "normalize": 1.256,
+        "visual": 1.066,
+        "audio": 0.049,
+        "keyframes": 11.5,
+        "asr": 14.217
+      },
+      "status": {
+        "validate": "ok",
+        "normalize": "ok",
+        "visual": "ok",
+        "audio": "ok",
+        "keyframes": "ok",
+        "asr": "ok"
+      },
+      "total_s": 15.571
+    }
+  ],
+  "median_total_s": 16.449,
+  "median_s_per_video_s": 2.619,
+  "versions": {
+    "faster-whisper": "1.2.1",
+    "rapidocr": "3.10.1",
+    "onnxruntime": "1.32.0",
+    "opencv-python-headless": "5.1.0.95"
+  }
+}

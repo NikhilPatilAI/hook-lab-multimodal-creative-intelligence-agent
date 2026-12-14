@@ -195,7 +195,7 @@ DoD: the F2 acceptance criteria pass.
 * [x] `docs/DEPLOY.md` (single VM and Container Apps), final README (status, architecture diagram, deploy and costs, limitations), `docs/INTERVIEW_GUIDE.md` (33 questions, failure cases, demo script), resume bullets refreshed
 * [x] API trusts proxies by subnet (CIDR) so rate limits see the visitor behind Container Apps ingress (`tests/api/test_rate_limits.py`)
 * [ ] First deploy and the live URL: not done, Nikhil said "don't deploy anything" (2026-12-12). Needs his go and a credits quote
-* [x] Performance pass (2026-12-12): the OCR detector now sees the frame at 800 px on its long side, same or better character error on 60 benchmark frames; a CI perf workflow alternates base and head on one runner: median perception per fixture 21.39 s to 16.57 s, keyframes 28 to 42% faster (`docs/PERFORMANCE.md`). ASR is now the longest stage
+* [x] Performance pass (2026-12-12): the OCR detector now sees the frame at 800 px on its long side, same or better character error on 60 benchmark frames; a CI perf workflow alternates base and head on one runner: median perception per fixture 21.39 s to 16.57 s, keyframes 28 to 42% faster (`docs/PERFORMANCE.md`, `evals/results/perf_ocr_detector/`). ASR is now the longest stage
 * [x] Accessibility pass (2026-12-13): axe (`@axe-core/playwright`, WCAG 2.0 to 2.2 A and AA) on 5 public and 8 signed-in screens at 1440 and 390 px, a skip link test and a focus outline test, in CI on every push. It found two real failures on the demo report (buttons whose names did not contain their visible text; Play nested inside an image role), both fixed; CI green
 
 ## Stretch items [from research]

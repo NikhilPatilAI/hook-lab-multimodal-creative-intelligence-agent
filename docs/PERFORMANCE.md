@@ -36,7 +36,7 @@ larger benchmark. Old and new text compared on every third frame: `hindi_text` i
 `strong_start` differs on 3 of 8, where the new setting also reads small counter digits and once
 reads "STOPSCROLLING" without its space.
 
-**Result.** CI perf run 49006255373, base `8b6d97c` against head `2d2ab81`, Linux x86_64, 2 logical
+**Result** (`evals/results/perf_ocr_detector/`). CI perf run 49006255373, base `8b6d97c` against head `2d2ab81`, Linux x86_64, 2 logical
 CPUs, CPU only, ASR model `small`, 2 runs each, median per fixture, seconds:
 
 | Fixture | Keyframes before | Keyframes after | ASR before | ASR after | Total before | Total after |
