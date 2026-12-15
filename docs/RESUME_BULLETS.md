@@ -6,7 +6,7 @@ below has the detail to fall back on in an interview.
 
 ## Short sets, one per role
 
-**Project line:** Hook Lab, a multimodal model and agent that predicts whether a Reel or Short holds
+**Project line:** Hook Lab Multimodal Creative Intelligence Agent, a multimodal model and agent that predicts whether a Reel or Short holds
 viewers past 5 seconds, explains where they drop, and proves suggested edits by re-scoring them.
 Personal project, built and evaluated, not deployed.
 

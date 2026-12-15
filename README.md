@@ -1,4 +1,4 @@
-# Hook Lab
+# Hook Lab Multimodal Creative Intelligence Agent
 
 **Know whether your first 5 seconds will hold viewers, before you post.**
 
