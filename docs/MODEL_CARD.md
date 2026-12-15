@@ -35,7 +35,7 @@ Full tables: `RESULTS.md`.
 
 * 2,010 SnapUGC clips whose links still worked (1,400 train, 310 val, 299 test, split by a hash of the id; first 10 s only). See `docs/DATA_CARD.md`.
 * Mostly English, non-Indian Spotlight content. Accuracy on Instagram Reels, YouTube Shorts and Hinglish videos has not been measured.
-* **Licence:** SnapUGC publishes no licence or terms of use. The Apache 2.0 licence of this repository covers the code that trains and serves these weights, not any rights in the data. Nikhil Patil decided to train on it and publish the weights (2026-12-10 and 2026-12-11), knowing this risk; revisit before a commercial launch.
+* **Licence:** SnapUGC publishes no licence or terms of use. The Apache 2.0 licence of this repository covers the code that trains and serves these weights, not any rights in the data. Nikhil Patil decided to train on it and publish the weights (2026-12-10 and 2026-12-11), and made the repository and the release public on 2026-12-15, knowing this risk; revisit before a commercial launch.
 
 ## Intended use
 

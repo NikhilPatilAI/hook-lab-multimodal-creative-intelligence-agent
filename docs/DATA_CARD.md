@@ -12,7 +12,8 @@ Checked 2026-12-10 and 2026-12-11.
 
 * The repository, the Drive folder and the paper state no licence or terms of use for the data. With no licence, all rights stay with the owners (Snap and the creators).
 * **Decision by Nikhil (2026-12-10):** download a subset for training anyway. This is a legal risk for a commercial product; revisit before launch (written permission from the authors or Snap, or retrain on licensed data).
-* What is never redistributed: videos, clips, frames, timelines, features and model weights trained on them. `data/` is gitignored. The repository holds only video ids (`ml/splits/snapugc_v1/*.txt`), which the authors already publish.
+* What is never redistributed: videos, clips, frames, timelines and features. `data/` is gitignored.
+* **Weights are public (decision by Nikhil, 2026-12-15):** the repository and its release `weights-v1` (Tier 0 and Tier 1 weights trained on this subset, including the out-of-distribution bank of one SigLIP 2 vector per training video) were made public together, knowing SnapUGC states no licence. Revisit, and take the release down if the authors or Snap object. The repository holds only video ids (`ml/splits/snapugc_v1/*.txt`), which the authors already publish.
 
 ## Labels
 
