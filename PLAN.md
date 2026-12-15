@@ -26,7 +26,7 @@ Spec: `docs/BUILD_PROMPT.md`. Rules: `AGENTS.md`. Milestones run in order; a box
 * [x] API keys: Azure AI Foundry `gpt-6-sol` (Nikhil, paid from credits, 2026-12-12). No Anthropic or Gemini key; DEMO_MODE still runs with zero keys.
 * [x] GPU for Tier 2 (M6): Kaggle (2 T4s), phone verified by Nikhil 2026-12-12; private dataset `hooklab-snapugc-tier2` (derived frames and text, 504 MB) and the training run done the same day.
 * [x] SnapUGC: no licence exists; Nikhil decided to download a subset anyway (2026-12-10). Revisit before launch.
-* [x] GitHub repo: github.com/NikhilPatilAI/hook-lab, public since 2026-12-15 with the weights release (Nikhil's decision, `docs/DATA_CARD.md`), CI green.
+* [x] GitHub repo: github.com/NikhilPatilAI/hook-lab-multimodal-creative-intelligence-agent (renamed from hook-lab on 2026-12-15), public since 2026-12-15 with the weights release (Nikhil's decision, `docs/DATA_CARD.md`), CI green.
 * [x] Docker: Engine 29.1.3 and Compose in WSL Ubuntu (no Docker Desktop); `make demo` images written and verified on a fresh VM.
 * [x] YouTube data for M12: use the free social API from monid.ai that Nikhil signed up for (2026-12-11).
 * [ ] M14 deploy: written and compiled, waiting for Nikhil's go and a credits quote (`docs/DEPLOY.md`, `docs/COSTS.md`).

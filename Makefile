@@ -95,7 +95,7 @@ demo-reset: ## Stop the make demo stack and delete its database, uploads, models
 	$(COMPOSE) --profile core --profile seed down --volumes
 
 weights: ## Download the published Tier 0 and Tier 1 weights (gh with access to the repo) and install them into data/models
-	gh release download $(WEIGHTS_TAG) --repo NikhilPatilAI/hook-lab -D data/weights --clobber && $(PYTHON) scripts/install_weights.py data/weights/hooklab-$(WEIGHTS_TAG).tar.gz --sums data/weights/SHA256SUMS
+	gh release download $(WEIGHTS_TAG) --repo NikhilPatilAI/hook-lab-multimodal-creative-intelligence-agent -D data/weights --clobber && $(PYTHON) scripts/install_weights.py data/weights/hooklab-$(WEIGHTS_TAG).tar.gz --sums data/weights/SHA256SUMS
 
 data: ## Download a SnapUGC subset: make data N=2000 (M3)
 	@$(RUN) python scripts/milestone_gate.py M3 data

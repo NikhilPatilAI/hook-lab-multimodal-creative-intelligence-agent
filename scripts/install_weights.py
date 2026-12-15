@@ -1,6 +1,6 @@
 """Install published Hook Lab weights into data/models: verify the checksum, then extract safely.
 
-    gh release download weights-v1 --repo NikhilPatilAI/hook-lab -D data/weights
+    gh release download weights-v1 --repo NikhilPatilAI/hook-lab-multimodal-creative-intelligence-agent -D data/weights
     python scripts/install_weights.py data/weights/hooklab-weights-v1.tar.gz \
         --sums data/weights/SHA256SUMS
 
